@@ -8,7 +8,7 @@ un rastreador privado de candidaturas y asistente de redacción, nacido de una h
 
 [**holly flax**](https://en.wikipedia.org/wiki/Holly_Flax) es la responsable de recursos humanos de la sede central de [dunder mifflin](https://en.wikipedia.org/wiki/Dunder_Mifflin) en la serie [*the office*](<https://en.wikipedia.org/wiki/The_Office_(American_TV_series)>). flax es también [la planta](https://es.wikipedia.org/wiki/Linum_usitatissimum) con la que se hace el lino: entra fibra en bruto, sale tela terminada. más o menos lo que esta app hace con una oferta de trabajo: entra una jd, salen una candidatura rastreada, un formulario relleno y una carta de presentación.
 
-> 🚧 primeros días — solo el andamiaje del repo y el pipeline de despliegue, aún sin funcionalidades. este readme crecerá junto con la app.
+> 🚧 primeros días — la autenticación, el esquema de la hoja y la api crud ya están listos; la vista de lista y el resto siguen pendientes. ver [docs/setup-checklist.md](docs/setup-checklist.md) para la configuración inicial necesaria. este readme crecerá junto con la app.
 
 ## cómo funciona
 
@@ -46,6 +46,13 @@ cpanel/       endpoints php: almacenamiento de markdown/pdf/memoria
 docs/         guías de mantenimiento, escritas a medida que cada pieza llega
 assets/       material gráfico
 ```
+
+## guías de mantenimiento
+
+- [checklist de configuración](docs/setup-checklist.md) — los pasos manuales únicos (hoja de google, cliente oauth, cpanel), agrupados por tarea
+- [configuración del inicio de sesión](docs/auth-setup.md) — inicio de sesión con google y la lista de acceso `Users`, en detalle
+- [configuración de la hoja](docs/sheet-setup.md) — el esquema de columnas de `Applications` / `Interviews`
+- [despliegue](docs/deployment.md) — el pipeline de despliegue ftp
 
 ## desarrollo
 

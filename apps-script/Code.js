@@ -3,12 +3,14 @@
  *
  * The ONLY thing that touches the spreadsheet. Runs as the sheet owner and
  * exposes a small JSON API:
- *   - doGet  → reads   (?action=health for now; applications/interviews land
- *              with the Sheets + Apps Script API step)
- *   - doPost → writes  (none yet — same step)
+ *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=])
+ *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
+ *              addInterview, updateInterview, deleteInterview)
  *
- * All pure logic (auth decisions) lives in auth.js and is unit-tested in Node.
- * This file is just the glue: read values → call pure fn → write values.
+ * All pure logic (auth decisions in auth.js; row↔object mapping and
+ * validation in applications.js) is unit-tested in Node. This file is just
+ * the glue: read values → call pure fn → write values. Columns are resolved
+ * by header name.
  *
  * Cross-origin note: browsers can't send a JSON preflight to Apps Script, so
  * the SPA POSTs with Content-Type text/plain and a JSON string body — hence
@@ -25,20 +27,27 @@
  */
 
 var USERS_SHEET = 'Users'
-var VERSION = '0.1.0'
+var APPLICATIONS_SHEET = 'Applications'
+var INTERVIEWS_SHEET = 'Interviews'
+var VERSION = '0.2.0'
 
 /**
- * GET entry point.
+ * GET entry point. Reads take the ID token as a query param.
  * @param {GoogleAppsScript.Events.DoGet} e
  * @return {GoogleAppsScript.Content.TextOutput}
  */
 function doGet(e) {
   try {
-    var action = (e && e.parameter && e.parameter.action) || 'health'
-    if (action !== 'health') requireUser_((e && e.parameter) || {})
+    var params = (e && e.parameter) || {}
+    var action = params.action || 'health'
+    if (action !== 'health') requireUser_(params)
     switch (action) {
       case 'health':
         return json({ ok: true, service: 'flax', version: VERSION })
+      case 'applications':
+        return json({ ok: true, applications: getApplications_() })
+      case 'interviews':
+        return json({ ok: true, interviews: getInterviews_(params.applicationId) })
       default:
         return json({ ok: false, error: 'unknown action: ' + action })
     }
@@ -48,7 +57,7 @@ function doGet(e) {
 }
 
 /**
- * POST entry point.
+ * POST entry point. Every write is admin-gated.
  * @param {GoogleAppsScript.Events.DoPost} e
  * @return {GoogleAppsScript.Content.TextOutput}
  */
@@ -61,12 +70,222 @@ function doPost(e) {
 
     requireUser_(body) // throws unless the caller is on the allowlist
     switch (body.action) {
+      case 'addApplication':
+        return json({ ok: true, application: addApplication_(body.application) })
+      case 'updateApplication':
+        return json({ ok: true, application: updateApplication_(body.id, body.patch) })
+      case 'deleteApplication':
+        deleteApplication_(body.id)
+        return json({ ok: true })
+      case 'addInterview':
+        return json({ ok: true, interview: addInterview_(body.interview) })
+      case 'updateInterview':
+        return json({ ok: true, interview: updateInterview_(body.id, body.patch) })
+      case 'deleteInterview':
+        deleteInterview_(body.id)
+        return json({ ok: true })
       default:
         return json({ ok: false, error: 'unknown action: ' + body.action })
     }
   } catch (err) {
     return json({ ok: false, error: errorMessage_(err) })
   }
+}
+
+// ---------------------------------------------------------------------------
+// Applications
+// ---------------------------------------------------------------------------
+
+/** @return {Array<Object>} every application row, newest sheet order first as stored. */
+function getApplications_() {
+  var values = readValues_(APPLICATIONS_SHEET)
+  if (values.length < 2) return []
+  var headerIndex = indexHeaders(values[0])
+  var out = []
+  for (var r = 1; r < values.length; r++) {
+    var app = mapRowToApplication(values[r], headerIndex)
+    if (app) out.push(app)
+  }
+  return out
+}
+
+/**
+ * Appends a new application. Generates an immutable id and stamps `created_at`.
+ * @param {Object} input company/role required; the rest defaults per
+ *   normalizeApplicationInput.
+ * @return {Object} the created application (with its assigned id)
+ */
+function addApplication_(input) {
+  if (!input || !cellToString(input.company) || !cellToString(input.role)) {
+    throw new Error('Company and role are required')
+  }
+  if (input.status !== undefined && !isValidStatus(input.status)) {
+    throw new Error('Invalid status: ' + input.status)
+  }
+  var sheet = getSheet_(APPLICATIONS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var header = values[0]
+  var headerIndex = indexHeaders(header)
+
+  var used = {}
+  var iId = headerIndex[APPLICATIONS_COLUMNS.id]
+  for (var r = 1; r < values.length; r++) {
+    var id = cellToString(values[r][iId])
+    if (id) used[id] = true
+  }
+
+  var app = normalizeApplicationInput(input)
+  app.id = generateId('APP', used)
+  app.createdAt = new Date().toISOString()
+
+  var cells = applicationToCells(app)
+  sheet.appendRow(
+    header.map(function (h) {
+      var name = cellToString(h)
+      return name in cells ? cells[name] : ''
+    }),
+  )
+  return app
+}
+
+/**
+ * Applies a partial patch to an existing application (found by id) and
+ * rewrites its known columns. `id` and `created_at` are immutable.
+ * @param {string} id
+ * @param {Object} patch
+ * @return {Object} the updated application
+ */
+function updateApplication_(id, patch) {
+  if (patch && patch.status !== undefined && !isValidStatus(patch.status)) {
+    throw new Error('Invalid status: ' + patch.status)
+  }
+  var sheet = getSheet_(APPLICATIONS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var header = values[0]
+  var headerIndex = indexHeaders(header)
+
+  var rowNumber = findRowById_(values, headerIndex, id, APPLICATIONS_COLUMNS.id)
+  if (rowNumber === -1) throw new Error('Application not found: ' + id)
+
+  var current = mapRowToApplication(values[rowNumber - 1], headerIndex)
+  var merged = Object.assign({}, current, patch || {})
+  merged.id = current.id // never regenerate
+  merged.createdAt = current.createdAt // never regenerate
+
+  var cells = applicationToCells(merged)
+  var rowValues = header.map(function (h, i) {
+    var name = cellToString(h)
+    return name in cells ? cells[name] : values[rowNumber - 1][i]
+  })
+  sheet.getRange(rowNumber, 1, 1, header.length).setValues([rowValues])
+  return merged
+}
+
+/**
+ * Deletes an application row outright — the sheet row is the source of truth
+ * for existence (no soft delete / archive here, unlike georgie's books).
+ * @param {string} id
+ */
+function deleteApplication_(id) {
+  var sheet = getSheet_(APPLICATIONS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var headerIndex = indexHeaders(values[0])
+  var rowNumber = findRowById_(values, headerIndex, id, APPLICATIONS_COLUMNS.id)
+  if (rowNumber === -1) throw new Error('Application not found: ' + id)
+  sheet.deleteRow(rowNumber)
+}
+
+// ---------------------------------------------------------------------------
+// Interviews
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {string=} applicationId when given, only that application's interviews.
+ * @return {Array<Object>}
+ */
+function getInterviews_(applicationId) {
+  var values = readValues_(INTERVIEWS_SHEET)
+  if (values.length < 2) return []
+  var headerIndex = indexHeaders(values[0])
+  var out = []
+  for (var r = 1; r < values.length; r++) {
+    var interview = mapRowToInterview(values[r], headerIndex)
+    if (!interview) continue
+    if (applicationId && interview.applicationId !== applicationId) continue
+    out.push(interview)
+  }
+  return out
+}
+
+/**
+ * @param {Object} input application_id required.
+ * @return {Object} the created interview (with its assigned id)
+ */
+function addInterview_(input) {
+  if (!input || !cellToString(input.applicationId)) {
+    throw new Error('application_id is required')
+  }
+  var sheet = getSheet_(INTERVIEWS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var header = values[0]
+  var headerIndex = indexHeaders(header)
+
+  var used = {}
+  var iId = headerIndex[INTERVIEWS_COLUMNS.id]
+  for (var r = 1; r < values.length; r++) {
+    var id = cellToString(values[r][iId])
+    if (id) used[id] = true
+  }
+
+  var interview = normalizeInterviewInput(input)
+  interview.id = generateId('INT', used)
+
+  var cells = interviewToCells(interview)
+  sheet.appendRow(
+    header.map(function (h) {
+      var name = cellToString(h)
+      return name in cells ? cells[name] : ''
+    }),
+  )
+  return interview
+}
+
+/**
+ * @param {string} id
+ * @param {Object} patch
+ * @return {Object} the updated interview
+ */
+function updateInterview_(id, patch) {
+  var sheet = getSheet_(INTERVIEWS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var header = values[0]
+  var headerIndex = indexHeaders(header)
+
+  var rowNumber = findRowById_(values, headerIndex, id, INTERVIEWS_COLUMNS.id)
+  if (rowNumber === -1) throw new Error('Interview not found: ' + id)
+
+  var current = mapRowToInterview(values[rowNumber - 1], headerIndex)
+  var merged = Object.assign({}, current, patch || {})
+  merged.id = current.id
+  merged.applicationId = current.applicationId // never reparent via patch
+
+  var cells = interviewToCells(merged)
+  var rowValues = header.map(function (h, i) {
+    var name = cellToString(h)
+    return name in cells ? cells[name] : values[rowNumber - 1][i]
+  })
+  sheet.getRange(rowNumber, 1, 1, header.length).setValues([rowValues])
+  return merged
+}
+
+/** @param {string} id */
+function deleteInterview_(id) {
+  var sheet = getSheet_(INTERVIEWS_SHEET)
+  var values = sheet.getDataRange().getValues()
+  var headerIndex = indexHeaders(values[0])
+  var rowNumber = findRowById_(values, headerIndex, id, INTERVIEWS_COLUMNS.id)
+  if (rowNumber === -1) throw new Error('Interview not found: ' + id)
+  sheet.deleteRow(rowNumber)
 }
 
 // ---------------------------------------------------------------------------
@@ -179,6 +398,30 @@ function setupUsersTab() {
   return USERS_SHEET + ' tab ready with ' + Math.max(0, sheet.getLastRow() - 1) + ' user(s).'
 }
 
+/**
+ * One-time setup: creates the `Applications` and `Interviews` tabs with their
+ * header row if missing. Safe to re-run (never touches existing data).
+ * @return {string} a human-readable status.
+ */
+function setupDataSheets() {
+  var ss = getSpreadsheet_()
+  var messages = []
+  ;[
+    { name: APPLICATIONS_SHEET, header: Object.values(APPLICATIONS_COLUMNS) },
+    { name: INTERVIEWS_SHEET, header: Object.values(INTERVIEWS_COLUMNS) },
+  ].forEach(function (spec) {
+    var sheet = ss.getSheetByName(spec.name)
+    if (!sheet) {
+      sheet = ss.insertSheet(spec.name)
+      sheet.appendRow(spec.header)
+      messages.push(spec.name + ' tab created.')
+    } else {
+      messages.push(spec.name + ' tab already exists — left untouched.')
+    }
+  })
+  return messages.join(' ')
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -191,6 +434,43 @@ function setupUsersTab() {
 function getSpreadsheet_() {
   var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID')
   return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActive()
+}
+
+/**
+ * @param {string} name
+ * @return {GoogleAppsScript.Spreadsheet.Sheet}
+ */
+function getSheet_(name) {
+  var sheet = getSpreadsheet_().getSheetByName(name)
+  if (!sheet) throw new Error('Missing sheet tab: ' + name)
+  return sheet
+}
+
+/**
+ * Reads a tab's full 2-D values (header row included).
+ * @param {string} name
+ * @return {Array<Array<*>>}
+ */
+function readValues_(name) {
+  return getSheet_(name).getDataRange().getValues()
+}
+
+/**
+ * Finds the 1-based row number of the row whose id column equals `id`.
+ * @param {Array<Array<*>>} values
+ * @param {Object<string, number>} headerIndex
+ * @param {string} id
+ * @param {string} idColumn header name of the id column for this tab
+ * @return {number} 1-based row number, or -1
+ */
+function findRowById_(values, headerIndex, id, idColumn) {
+  var iId = headerIndex[idColumn]
+  if (iId === undefined) return -1
+  var target = cellToString(id)
+  for (var r = 1; r < values.length; r++) {
+    if (cellToString(values[r][iId]) === target) return r + 1
+  }
+  return -1
 }
 
 /**

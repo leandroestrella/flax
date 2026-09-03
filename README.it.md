@@ -6,7 +6,7 @@
 
 un tracciatore privato di candidature e assistente di stesura, nato da un foglio google.
 
-**holly flax** è la responsabile delle risorse umane della sede centrale della dunder mifflin nella serie tv *the office*. flax è anche [la pianta](https://it.wikipedia.org/wiki/Lino) da cui si ricava il lino: fibra grezza in entrata, tessuto finito in uscita. più o meno quello che questa app fa a un annuncio di lavoro: entra una jd, escono una candidatura tracciata, un modulo compilato e una lettera di presentazione.
+[**holly flax**](https://en.wikipedia.org/wiki/Holly_Flax) è la responsabile delle risorse umane della sede centrale della [dunder mifflin](https://en.wikipedia.org/wiki/Dunder_Mifflin) nella serie tv [*the office*](<https://en.wikipedia.org/wiki/The_Office_(American_TV_series)>). flax è anche [la pianta](https://it.wikipedia.org/wiki/Lino) da cui si ricava il lino: fibra grezza in entrata, tessuto finito in uscita. più o meno quello che questa app fa a un annuncio di lavoro: entra una jd, escono una candidatura tracciata, un modulo compilato e una lettera di presentazione.
 
 > 🚧 primi giorni — solo scaffold del repo e pipeline di deploy, nessuna funzionalità ancora. questo readme crescerà insieme all'app.
 

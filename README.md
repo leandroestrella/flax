@@ -6,7 +6,7 @@
 
 a private job application tracker and drafting assistant, spun from a google sheet.
 
-**holly flax** is the hr rep at dunder mifflin's corporate office in the tv show *the office*. flax is also [the plant](https://en.wikipedia.org/wiki/Flax) that gets retted, spun and woven into linen — raw fibre in, finished cloth out. which is roughly what this app does to a job description: in goes a jd, out comes a tracked application, a filled-in form, and a cover letter.
+[**holly flax**](https://en.wikipedia.org/wiki/Holly_Flax) is the hr rep at [dunder mifflin](https://en.wikipedia.org/wiki/Dunder_Mifflin)'s corporate office in the tv show [*the office*](<https://en.wikipedia.org/wiki/The_Office_(American_TV_series)>). flax is also [the plant](https://en.wikipedia.org/wiki/Flax) that gets retted, spun and woven into linen — raw fibre in, finished cloth out. which is roughly what this app does to a job description: in goes a jd, out comes a tracked application, a filled-in form, and a cover letter.
 
 > 🚧 early days — repo scaffold and deploy pipeline only, no features yet. this readme will grow with the app.
 

@@ -8,7 +8,7 @@ a private job application tracker and drafting assistant, spun from a google she
 
 [**holly flax**](https://en.wikipedia.org/wiki/Holly_Flax) is the hr rep at [dunder mifflin](https://en.wikipedia.org/wiki/Dunder_Mifflin)'s corporate office in the tv show [*the office*](<https://en.wikipedia.org/wiki/The_Office_(American_TV_series)>). flax is also [the plant](https://en.wikipedia.org/wiki/Flax) that gets retted, spun and woven into linen — raw fibre in, finished cloth out. which is roughly what this app does to a job description: in goes a jd, out comes a tracked application, a filled-in form, and a cover letter.
 
-> 🚧 early days — repo scaffold and deploy pipeline only, no features yet. this readme will grow with the app.
+> 🚧 early days — auth, the sheets schema and the crud api are in; the list view and everything after are still ahead. see [docs/setup-checklist.md](docs/setup-checklist.md) for the one-time setup this needs. this readme will grow with the app.
 
 ## how it works
 
@@ -46,6 +46,13 @@ cpanel/       php endpoints: markdown/pdf/memory storage
 docs/         maintainer guides, written as each piece lands
 assets/       brand art
 ```
+
+## maintainer guides
+
+- [setup checklist](docs/setup-checklist.md) — the one-time, human-only steps (google sheet, oauth client, cpanel), grouped by which task unlocked them
+- [auth setup](docs/auth-setup.md) — google sign-in + the `Users` allowlist, in detail
+- [sheet setup](docs/sheet-setup.md) — the `Applications` / `Interviews` column schema
+- [deployment](docs/deployment.md) — the ftp deploy pipeline
 
 ## development
 

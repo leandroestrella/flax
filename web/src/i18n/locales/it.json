@@ -1,5 +1,11 @@
 {
   "app": {
     "name": "flax"
+  },
+  "auth": {
+    "notConfigured": "accesso non configurato (VITE_GOOGLE_CLIENT_ID non impostato)",
+    "authorized": "accesso effettuato come {{owner}}",
+    "notAuthorized": "accesso effettuato, non presente nella allowlist",
+    "signOut": "esci"
   }
 }

@@ -62,10 +62,6 @@ senza `VITE_API_URL` impostata, la spa gira interamente su dati fittizi in
 memoria (aziende e ruoli inventati, mai dati reali di candidature) — l'intera
 interfaccia funziona senza account google e senza backend.
 
-## tracciamento del progetto
-
-sviluppato seguendo [LNDR-27](https://leandroestrella.atlassian.net/browse/LNDR-27) (epic) su jira; i singoli task sono collegati da commit e pull request man mano che vengono completati.
-
 ## licenza
 
 [mit](LICENSE)

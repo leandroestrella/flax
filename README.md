@@ -62,10 +62,6 @@ with no `VITE_API_URL` set, the spa runs entirely on in-memory fixtures (made-up
 companies and roles, never real application data) — the whole ui works with no
 google account and no backend.
 
-## project tracking
-
-built against [LNDR-27](https://leandroestrella.atlassian.net/browse/LNDR-27) (epic) in jira; individual tasks are linked from commit messages and pull requests as they land.
-
 ## license
 
 [mit](LICENSE)

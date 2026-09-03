@@ -1,12 +1,12 @@
 # setup checklist
 
 A running list of the steps only you can do — a Google account, a browser,
-or a cPanel login I don't have — grouped by the Jira task that introduced
-them. Updated as each new task lands; check items off as you go. Everything
-here is expanded in more detail in [auth-setup.md](auth-setup.md),
-[sheet-setup.md](sheet-setup.md) and [deployment.md](deployment.md).
+or a cPanel login I don't have. Grouped by what each step unlocks. Updated
+as new pieces land; check items off as you go. Everything here is expanded
+in more detail in [auth-setup.md](auth-setup.md), [sheet-setup.md](sheet-setup.md)
+and [deployment.md](deployment.md).
 
-## unlocked by LNDR-67 (scaffold + deploy pipeline)
+## deploy pipeline
 
 - [x] `FTP_SERVER` / `FTP_USERNAME` / `FTP_PASSWORD` repo secrets — already
       present, added via `hammerspace/setup_autodeploy.py`.
@@ -14,7 +14,7 @@ here is expanded in more detail in [auth-setup.md](auth-setup.md),
       not already done (the deploy workflow's `server-dir: ./` assumes the
       FTP account root *is* that docroot).
 
-## unlocked by LNDR-68 (google auth) + LNDR-69 (sheets schema)
+## google sheet + auth
 
 These block a real end-to-end test of anything built so far — until they're
 done, the live site stays empty and `npm run dev` only runs in mock mode.
@@ -61,13 +61,13 @@ tests and the mock-mode fixtures).
 
 ## coming up
 
-- **LNDR-70 (cPanel PHP file API)**: you'll need to place a PHP endpoint on
-  the cPanel server by hand (SSH or FTP) and pick a shared secret, the same
-  way georgie's `upload-cover.php` works — I'll give you the exact file and
-  the steps when that task starts.
-- **doc migration**: I'll need read access to whatever google doc currently
-  holds your application history (share it with view access, or export it
-  to a format I can read) — flag it when we get there.
+- **cPanel PHP file API**: you'll need to place a PHP endpoint on the cPanel
+  server by hand (SSH or FTP) and pick a shared secret, the same way
+  georgie's `upload-cover.php` works — I'll give you the exact file and the
+  steps when that piece starts.
+- **application history migration**: I'll need read access to whatever
+  document currently holds your application history (share it with view
+  access, or export it to a format I can read) — flag it when we get there.
 - **anthropic api key** (for AI generation, later): create one at
   [console.anthropic.com](https://console.anthropic.com/), then add it as an
   Apps Script Script Property (never in the repo or the client bundle).

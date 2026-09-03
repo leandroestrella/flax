@@ -16,7 +16,7 @@ allowlist tab these endpoints are gated behind.
 | `id` | assigned by the backend (`APP-<base36 timestamp>`), immutable |
 | `created_at` | ISO timestamp, set once on creation |
 | `applied_at` | date string, set by the caller |
-| `status` | one of `Draft`, `Applied`, `Screening`, `Interviewing`, `Final / Offer`, `Rejected`, `Withdrawn`, `Ghosted` — see plan.md §3 |
+| `status` | the flow: `Draft` → `Applied` → `Screening` → `Interviewing` → `Final / Offer`, with `Rejected`, `Withdrawn` and `Ghosted` as terminal states |
 | `company` | required on create |
 | `role` | required on create |
 | `url_primary` | job posting link |
@@ -34,9 +34,9 @@ allowlist tab these endpoints are gated behind.
 | `pdf_paths` | comma-separated list of generated cover-letter PDF paths |
 | `tags` | comma-separated |
 
-Dropped after review (see LNDR-69): `role_category` (tags cover it), `source`
-(readable from the URLs), `recruiter_name` / `recruiter_contact` (moved to
-`Interviews` as `contact_name` / `contact_details`).
+Dropped from an earlier draft of this schema: `role_category` (tags cover
+it), `source` (readable from the URLs), `recruiter_name` / `recruiter_contact`
+(moved to `Interviews` as `contact_name` / `contact_details`).
 
 **The sheet row is the source of truth for existence.** A row with a dead
 `md_path` is a repairable state the app should surface; a file with no row is

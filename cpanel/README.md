@@ -1,10 +1,9 @@
 # cPanel file storage
 
 Placeholder. This folder will hold the PHP endpoints that store application
-markdown files, generated cover-letter PDFs, and the memory stores (see
-[plan.md §3–4](../plan.md)), all under a `private/` folder outside the docroot
-reach, with deny-all access and files served back through PHP after Apps
-Script has verified the caller.
+markdown files, generated cover-letter PDFs, and the memory stores, all under
+a `private/` folder outside the docroot reach, with deny-all access and files
+served back through PHP after Apps Script has verified the caller.
 
 ```
 browser (signed-in)  ──▶  Apps Script (verifies ID token)  ──▶  cpanel PHP (shared secret)  ──▶  private/

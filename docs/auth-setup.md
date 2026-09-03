@@ -1,10 +1,9 @@
 # auth setup
 
 Google sign-in, verified independently by the Apps Script backend against a
-`Users` allowlist — see [plan.md §2](../plan.md#auth-precisely) for the
-design. Unlike a public catalog, **every** call is gated here, reads
-included, since the data includes salary expectations, phone numbers and
-cover-letter text (LNDR-68).
+`Users` allowlist. Unlike a public catalog, **every** call is gated here,
+reads included, since the data includes salary expectations, phone numbers
+and cover-letter text.
 
 ## one-time setup
 

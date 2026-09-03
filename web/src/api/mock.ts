@@ -1,9 +1,8 @@
 /**
  * In-memory fixtures for mock mode (no `VITE_API_URL` configured).
  *
- * Made-up companies and roles, never real application data (plan.md §7) —
- * chosen to cover a representative slice of statuses, languages and
- * interview rounds.
+ * Made-up companies and roles, never real application data — chosen to
+ * cover a representative slice of statuses, languages and interview rounds.
  */
 import type { Application, Interview } from './types'
 

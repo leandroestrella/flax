@@ -48,8 +48,8 @@ var INTERVIEWS_COLUMNS = {
 }
 
 /**
- * The status flow (plan.md §3): Draft → Applied → Screening → Interviewing →
- * Final / Offer, with Rejected / Withdrawn / Ghosted as terminal states.
+ * The status flow: Draft → Applied → Screening → Interviewing → Final /
+ * Offer, with Rejected / Withdrawn / Ghosted as terminal states.
  * @type {string[]}
  */
 var STATUSES = [

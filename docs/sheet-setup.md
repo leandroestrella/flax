@@ -1,0 +1,57 @@
+# sheet setup
+
+Two tabs, columns resolved by header name (never position) so reordering or
+inserting columns can never corrupt the mapping — see
+[apps-script/applications.js](../apps-script/applications.js).
+
+Run `setupDataSheets` once from the Apps Script editor to create both tabs
+with their header row (safe to re-run; it never touches existing data). See
+also [auth-setup.md](auth-setup.md) for `setupUsersTab` and the `Users`
+allowlist tab these endpoints are gated behind.
+
+## `Applications`
+
+| column | notes |
+| --- | --- |
+| `id` | assigned by the backend (`APP-<base36 timestamp>`), immutable |
+| `created_at` | ISO timestamp, set once on creation |
+| `applied_at` | date string, set by the caller |
+| `status` | one of `Draft`, `Applied`, `Screening`, `Interviewing`, `Final / Offer`, `Rejected`, `Withdrawn`, `Ghosted` — see plan.md §3 |
+| `company` | required on create |
+| `role` | required on create |
+| `url_primary` | job posting link |
+| `url_secondary` | e.g. a company careers page, LinkedIn listing |
+| `language` | the application's language (drives cover-letter template selection later) |
+| `cv_variant` | which CV was used |
+| `location` | free text |
+| `work_mode` | e.g. Remote / Hybrid / On-site |
+| `contract_type` | e.g. Full-time / Contract |
+| `salary_asked` | number, or blank |
+| `salary_currency` | e.g. `EUR` |
+| `next_action_date` | drives reminders/ghosting later |
+| `outcome_reason` | free text, mainly for terminal states |
+| `md_path` | path to the generated markdown file on cPanel |
+| `pdf_paths` | comma-separated list of generated cover-letter PDF paths |
+| `tags` | comma-separated |
+
+Dropped after review (see LNDR-69): `role_category` (tags cover it), `source`
+(readable from the URLs), `recruiter_name` / `recruiter_contact` (moved to
+`Interviews` as `contact_name` / `contact_details`).
+
+**The sheet row is the source of truth for existence.** A row with a dead
+`md_path` is a repairable state the app should surface; a file with no row is
+orphaned and gets swept — an integrity check lands with settings, later.
+
+## `Interviews`
+
+| column | notes |
+| --- | --- |
+| `id` | assigned by the backend (`INT-<base36 timestamp>`), immutable |
+| `application_id` | foreign key into `Applications.id`, immutable after creation |
+| `date` | |
+| `round` | e.g. `1`, `2`, `final` |
+| `format` | e.g. Video call / Phone / On-site |
+| `contact_name` | |
+| `contact_details` | |
+| `notes` | |
+| `outcome` | free text |

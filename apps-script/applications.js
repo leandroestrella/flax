@@ -1,0 +1,350 @@
+/**
+ * Flax — pure applications/interviews logic (framework-free, no SpreadsheetApp).
+ *
+ * Everything here is a plain function of its inputs so it can be unit-tested in
+ * Node (`npm test`) without a live spreadsheet. The Apps Script glue in Code.js
+ * reads the sheet, hands the raw 2-D values to these functions, and writes the
+ * results back.
+ *
+ * CORE RULE: columns are always resolved by HEADER NAME, never by position, so
+ * reordering or inserting sheet columns can never corrupt the mapping.
+ */
+
+/** Canonical `Applications` header names (map by name, never by index). */
+var APPLICATIONS_COLUMNS = {
+  id: 'id',
+  createdAt: 'created_at',
+  appliedAt: 'applied_at',
+  status: 'status',
+  company: 'company',
+  role: 'role',
+  urlPrimary: 'url_primary',
+  urlSecondary: 'url_secondary',
+  language: 'language',
+  cvVariant: 'cv_variant',
+  location: 'location',
+  workMode: 'work_mode',
+  contractType: 'contract_type',
+  salaryAsked: 'salary_asked',
+  salaryCurrency: 'salary_currency',
+  nextActionDate: 'next_action_date',
+  outcomeReason: 'outcome_reason',
+  mdPath: 'md_path',
+  pdfPaths: 'pdf_paths',
+  tags: 'tags',
+}
+
+/** Canonical `Interviews` header names. */
+var INTERVIEWS_COLUMNS = {
+  id: 'id',
+  applicationId: 'application_id',
+  date: 'date',
+  round: 'round',
+  format: 'format',
+  contactName: 'contact_name',
+  contactDetails: 'contact_details',
+  notes: 'notes',
+  outcome: 'outcome',
+}
+
+/**
+ * The status flow (plan.md §3): Draft → Applied → Screening → Interviewing →
+ * Final / Offer, with Rejected / Withdrawn / Ghosted as terminal states.
+ * @type {string[]}
+ */
+var STATUSES = [
+  'Draft',
+  'Applied',
+  'Screening',
+  'Interviewing',
+  'Final / Offer',
+  'Rejected',
+  'Withdrawn',
+  'Ghosted',
+]
+
+// ---------------------------------------------------------------------------
+// Cell parsing / serialization
+// ---------------------------------------------------------------------------
+
+/**
+ * Normalizes a sheet cell to a trimmed string. Apps Script may hand us numbers,
+ * booleans or Date objects depending on the cell, so coerce defensively.
+ * @param {*} v
+ * @return {string}
+ */
+function cellToString(v) {
+  if (v === null || v === undefined) return ''
+  return String(v).trim()
+}
+
+/**
+ * Parses a cell as a number, or null when blank/unparseable.
+ * @param {*} v
+ * @return {number|null}
+ */
+function parseNumber(v) {
+  if (v === null || v === undefined || v === '') return null
+  var n = Number(v)
+  return isNaN(n) ? null : n
+}
+
+/** Splits a comma-separated cell into a trimmed, non-empty array. */
+function splitMulti(v) {
+  var s = cellToString(v)
+  if (!s) return []
+  return s
+    .split(',')
+    .map(function (part) {
+      return part.trim()
+    })
+    .filter(function (part) {
+      return part.length > 0
+    })
+}
+
+/** Joins an array back into the sheet's comma-separated cell format. */
+function joinMulti(values) {
+  return (values || []).join(', ')
+}
+
+/**
+ * @param {Array<*>} headerRow
+ * @return {Object<string, number>} header name → column index
+ */
+function indexHeaders(headerRow) {
+  var idx = {}
+  for (var i = 0; i < headerRow.length; i++) {
+    var name = cellToString(headerRow[i])
+    if (name) idx[name] = i
+  }
+  return idx
+}
+
+/**
+ * Reads a cell from a data row by header name, tolerating missing columns.
+ * @param {Array<*>} row
+ * @param {Object<string, number>} headerIndex
+ * @param {string} name
+ * @return {*}
+ */
+function cell(row, headerIndex, name) {
+  var i = headerIndex[name]
+  return i === undefined ? '' : row[i]
+}
+
+/**
+ * @param {string} status
+ * @return {boolean} whether `status` is one of the known flow values.
+ */
+function isValidStatus(status) {
+  return STATUSES.indexOf(status) !== -1
+}
+
+// ---------------------------------------------------------------------------
+// Applications
+// ---------------------------------------------------------------------------
+
+/**
+ * Maps one raw `Applications` row to a typed object. Rows with no `id` are
+ * treated as blank and mapped to null.
+ * @param {Array<*>} row
+ * @param {Object<string, number>} headerIndex
+ * @return {Object|null}
+ */
+function mapRowToApplication(row, headerIndex) {
+  var id = cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.id))
+  if (!id) return null
+  var status = cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.status))
+  return {
+    id: id,
+    createdAt: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.createdAt)),
+    appliedAt: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.appliedAt)),
+    status: isValidStatus(status) ? status : STATUSES[0],
+    company: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.company)),
+    role: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.role)),
+    urlPrimary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlPrimary)),
+    urlSecondary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlSecondary)),
+    language: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.language)),
+    cvVariant: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.cvVariant)),
+    location: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.location)),
+    workMode: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.workMode)),
+    contractType: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.contractType)),
+    salaryAsked: parseNumber(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryAsked)),
+    salaryCurrency: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryCurrency)),
+    nextActionDate: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
+    outcomeReason: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.outcomeReason)),
+    mdPath: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.mdPath)),
+    pdfPaths: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.pdfPaths)),
+    tags: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.tags)),
+  }
+}
+
+/**
+ * Serializes an application back into header-name → value cells, so a write
+ * only ever touches known columns (callers merge this against the existing
+ * row / header order).
+ * @param {Object} app
+ * @return {Object<string, *>}
+ */
+function applicationToCells(app) {
+  var out = {}
+  out[APPLICATIONS_COLUMNS.id] = app.id
+  out[APPLICATIONS_COLUMNS.createdAt] = app.createdAt || ''
+  out[APPLICATIONS_COLUMNS.appliedAt] = app.appliedAt || ''
+  out[APPLICATIONS_COLUMNS.status] = app.status || STATUSES[0]
+  out[APPLICATIONS_COLUMNS.company] = app.company || ''
+  out[APPLICATIONS_COLUMNS.role] = app.role || ''
+  out[APPLICATIONS_COLUMNS.urlPrimary] = app.urlPrimary || ''
+  out[APPLICATIONS_COLUMNS.urlSecondary] = app.urlSecondary || ''
+  out[APPLICATIONS_COLUMNS.language] = app.language || ''
+  out[APPLICATIONS_COLUMNS.cvVariant] = app.cvVariant || ''
+  out[APPLICATIONS_COLUMNS.location] = app.location || ''
+  out[APPLICATIONS_COLUMNS.workMode] = app.workMode || ''
+  out[APPLICATIONS_COLUMNS.contractType] = app.contractType || ''
+  out[APPLICATIONS_COLUMNS.salaryAsked] = app.salaryAsked == null ? '' : app.salaryAsked
+  out[APPLICATIONS_COLUMNS.salaryCurrency] = app.salaryCurrency || ''
+  out[APPLICATIONS_COLUMNS.nextActionDate] = app.nextActionDate || ''
+  out[APPLICATIONS_COLUMNS.outcomeReason] = app.outcomeReason || ''
+  out[APPLICATIONS_COLUMNS.mdPath] = app.mdPath || ''
+  out[APPLICATIONS_COLUMNS.pdfPaths] = joinMulti(app.pdfPaths)
+  out[APPLICATIONS_COLUMNS.tags] = joinMulti(app.tags)
+  return out
+}
+
+/**
+ * Fills in defaults for a partial application input (a new-application form).
+ * @param {Object} input
+ * @return {Object}
+ */
+function normalizeApplicationInput(input) {
+  return {
+    createdAt: '',
+    appliedAt: input.appliedAt || '',
+    status: input.status || STATUSES[0],
+    company: input.company || '',
+    role: input.role || '',
+    urlPrimary: input.urlPrimary || '',
+    urlSecondary: input.urlSecondary || '',
+    language: input.language || '',
+    cvVariant: input.cvVariant || '',
+    location: input.location || '',
+    workMode: input.workMode || '',
+    contractType: input.contractType || '',
+    salaryAsked: input.salaryAsked == null ? null : Number(input.salaryAsked),
+    salaryCurrency: input.salaryCurrency || '',
+    nextActionDate: input.nextActionDate || '',
+    outcomeReason: input.outcomeReason || '',
+    mdPath: input.mdPath || '',
+    pdfPaths: input.pdfPaths || [],
+    tags: input.tags || [],
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Interviews
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {Array<*>} row
+ * @param {Object<string, number>} headerIndex
+ * @return {Object|null}
+ */
+function mapRowToInterview(row, headerIndex) {
+  var id = cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.id))
+  if (!id) return null
+  return {
+    id: id,
+    applicationId: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.applicationId)),
+    date: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.date)),
+    round: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.round)),
+    format: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.format)),
+    contactName: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactName)),
+    contactDetails: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactDetails)),
+    notes: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.notes)),
+    outcome: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.outcome)),
+  }
+}
+
+/**
+ * @param {Object} interview
+ * @return {Object<string, *>}
+ */
+function interviewToCells(interview) {
+  var out = {}
+  out[INTERVIEWS_COLUMNS.id] = interview.id
+  out[INTERVIEWS_COLUMNS.applicationId] = interview.applicationId || ''
+  out[INTERVIEWS_COLUMNS.date] = interview.date || ''
+  out[INTERVIEWS_COLUMNS.round] = interview.round || ''
+  out[INTERVIEWS_COLUMNS.format] = interview.format || ''
+  out[INTERVIEWS_COLUMNS.contactName] = interview.contactName || ''
+  out[INTERVIEWS_COLUMNS.contactDetails] = interview.contactDetails || ''
+  out[INTERVIEWS_COLUMNS.notes] = interview.notes || ''
+  out[INTERVIEWS_COLUMNS.outcome] = interview.outcome || ''
+  return out
+}
+
+/**
+ * @param {Object} input
+ * @return {Object}
+ */
+function normalizeInterviewInput(input) {
+  return {
+    applicationId: input.applicationId || '',
+    date: input.date || '',
+    round: input.round || '',
+    format: input.format || '',
+    contactName: input.contactName || '',
+    contactDetails: input.contactDetails || '',
+    notes: input.notes || '',
+    outcome: input.outcome || '',
+  }
+}
+
+// ---------------------------------------------------------------------------
+// IDs
+// ---------------------------------------------------------------------------
+
+/**
+ * Generates a short, collision-free id: `<prefix>-<base36 timestamp>`, with a
+ * numeric suffix appended if that's already taken. `now` is injectable so
+ * this stays pure/testable (defaults to the real clock in Apps Script).
+ * @param {string} prefix
+ * @param {Object<string, boolean>} usedIds
+ * @param {number=} now
+ * @return {string}
+ */
+function generateId(prefix, usedIds, now) {
+  var ts = (now == null ? Date.now() : now).toString(36)
+  var base = prefix + '-' + ts
+  var id = base
+  var n = 2
+  while (usedIds && usedIds[id]) {
+    id = base + '-' + n
+    n++
+  }
+  return id
+}
+
+// Node-only export (skipped in Apps Script, where `module` is undefined).
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    APPLICATIONS_COLUMNS: APPLICATIONS_COLUMNS,
+    INTERVIEWS_COLUMNS: INTERVIEWS_COLUMNS,
+    STATUSES: STATUSES,
+    cellToString: cellToString,
+    parseNumber: parseNumber,
+    splitMulti: splitMulti,
+    joinMulti: joinMulti,
+    indexHeaders: indexHeaders,
+    cell: cell,
+    isValidStatus: isValidStatus,
+    mapRowToApplication: mapRowToApplication,
+    applicationToCells: applicationToCells,
+    normalizeApplicationInput: normalizeApplicationInput,
+    mapRowToInterview: mapRowToInterview,
+    interviewToCells: interviewToCells,
+    normalizeInterviewInput: normalizeInterviewInput,
+    generateId: generateId,
+  }
+}

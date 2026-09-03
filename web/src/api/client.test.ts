@@ -1,0 +1,119 @@
+/**
+ * Client tests in MOCK mode (no VITE_API_URL configured → hasBackend is false).
+ * These verify the offline in-memory store the UI develops against.
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import {
+  __resetMockStore,
+  addApplication,
+  addInterview,
+  deleteApplication,
+  deleteInterview,
+  fetchMe,
+  getApplications,
+  getInterviews,
+  updateApplication,
+  updateInterview,
+} from './client'
+import type { NewApplication, NewInterview } from './types'
+
+afterEach(() => __resetMockStore())
+
+const draftApplication = (over: Partial<NewApplication> = {}): NewApplication => ({
+  appliedAt: '',
+  status: 'Draft',
+  company: 'Test Co',
+  role: 'Test Role',
+  urlPrimary: '',
+  urlSecondary: '',
+  language: 'en',
+  cvVariant: 'en',
+  location: '',
+  workMode: '',
+  contractType: '',
+  salaryAsked: null,
+  salaryCurrency: '',
+  nextActionDate: '',
+  outcomeReason: '',
+  mdPath: '',
+  pdfPaths: [],
+  tags: [],
+  ...over,
+})
+
+describe('fetchMe', () => {
+  it('reports a fake authorized identity with no backend', async () => {
+    const me = await fetchMe()
+    expect(me).toEqual({ authorized: true, email: 'dev@local', owner: 'leandro', reason: '' })
+  })
+})
+
+describe('applications', () => {
+  it('getApplications returns the fixtures', async () => {
+    const apps = await getApplications()
+    expect(apps.length).toBeGreaterThan(0)
+  })
+
+  it('addApplication assigns an id and created_at, and persists it', async () => {
+    const app = await addApplication(draftApplication({ company: 'Acme' }))
+    expect(app.id).toMatch(/^APP-/)
+    expect(app.createdAt).toBeTruthy()
+    const apps = await getApplications()
+    expect(apps.some((a) => a.id === app.id)).toBe(true)
+  })
+
+  it('updateApplication patches fields without touching id/createdAt', async () => {
+    const app = await addApplication(draftApplication())
+    const updated = await updateApplication(app.id, { status: 'Applied' })
+    expect(updated.status).toBe('Applied')
+    expect(updated.id).toBe(app.id)
+    expect(updated.createdAt).toBe(app.createdAt)
+  })
+
+  it('updateApplication throws for an unknown id', async () => {
+    await expect(updateApplication('nope', { status: 'Applied' })).rejects.toThrow()
+  })
+
+  it('deleteApplication removes the row', async () => {
+    const app = await addApplication(draftApplication())
+    await deleteApplication(app.id)
+    const apps = await getApplications()
+    expect(apps.some((a) => a.id === app.id)).toBe(false)
+  })
+})
+
+describe('interviews', () => {
+  const draftInterview = (over: Partial<NewInterview> = {}): NewInterview => ({
+    applicationId: 'APP-1',
+    date: '2026-06-15',
+    round: '1',
+    format: 'Video call',
+    contactName: '',
+    contactDetails: '',
+    notes: '',
+    outcome: '',
+    ...over,
+  })
+
+  it('getInterviews with no filter returns all fixtures', async () => {
+    const interviews = await getInterviews()
+    expect(interviews.length).toBeGreaterThan(0)
+  })
+
+  it('getInterviews filters by applicationId', async () => {
+    const interviews = await getInterviews('APP-1')
+    expect(interviews.every((i) => i.applicationId === 'APP-1')).toBe(true)
+  })
+
+  it('addInterview / updateInterview / deleteInterview round-trip', async () => {
+    const interview = await addInterview(draftInterview())
+    expect(interview.id).toMatch(/^INT-/)
+
+    const updated = await updateInterview(interview.id, { outcome: 'passed' })
+    expect(updated.outcome).toBe('passed')
+
+    await deleteInterview(interview.id)
+    const remaining = await getInterviews(interview.applicationId)
+    expect(remaining.some((i) => i.id === interview.id)).toBe(false)
+  })
+})

@@ -21,24 +21,33 @@ done, the live site stays empty and `npm run dev` only runs in mock mode.
 
 1. **Create the spreadsheet.** A private Google Sheet — call it "flax" or
    similar. Keep it private; the app never needs it link-shared.
-2. **Bind an Apps Script project to it**: open the sheet → Extensions →
-   Apps Script. That gives you a script id.
-   - [ ] `cd apps-script && npm install && npx clasp login` (interactive —
-     opens a browser for you to authorize `clasp` against your Google
-     account; I can't do this step, it's tied to your own login).
-   - [ ] Put that script id in `apps-script/.clasp.json` (copy
-     `.clasp.example.json` and fill it in — this file is gitignored on
-     purpose, it's personal to your machine).
-   - [ ] `npm run push` to upload `Code.js`, `auth.js`, `applications.js`,
-     `appsscript.json`.
-3. **Deploy it as a web app**: Apps Script editor → Deploy → New deployment
-   → type "Web app" → execute as **me**, who has access **anyone**. Copy the
-   resulting `/exec` URL — that's `VITE_API_URL`.
-   - [ ] Run `setupUsersTab` once from the editor (creates the `Users`
-     allowlist tab, seeds it with your own account). Click through the
-     spreadsheet + external-request consent screen when prompted.
-   - [ ] Run `setupDataSheets` once from the editor (creates the empty
-     `Applications` and `Interviews` tabs with their header row).
+2. **Bind an Apps Script project to it.** Either open the sheet →
+   Extensions → Apps Script, or bind one from the CLI:
+   ```bash
+   cd apps-script && npm install
+   npx clasp login                                    # once per machine
+   npx clasp create --title "flax" --parentId "<spreadsheet id>"
+   npm run push                                       # uploads Code.js, auth.js, applications.js, appsscript.json
+   ```
+   `clasp create` writes the script id into `apps-script/.clasp.json`, which
+   is gitignored on purpose — it's personal to your machine. Copy it to
+   `.clasp.dev.json` so `npm run use:dev` / `npm run target` work.
+3. **Deploy it as a web app**: `npm run deploy` (or the editor: Deploy → New
+   deployment → "Web app"). Access and identity come from `appsscript.json`'s
+   `webapp` block — execute as the deploying user, reachable by anyone. The
+   `/exec` URL for the deployment is `VITE_API_URL`:
+   `https://script.google.com/macros/s/<deployment id>/exec`.
+   - [ ] **Authorize the script once, in a browser** — this cannot be done
+     from the CLI. Open the editor (`npx clasp open`), pick `setupUsersTab`
+     in the function dropdown, hit Run, and click through the consent screen
+     (including "Advanced → Go to flax (unsafe)", since the script is
+     unverified — that's expected for a personal script). Until this is
+     done, the deployed web app answers anonymous requests with a Google
+     "authorization required" 403, even for the public `health` action.
+   - [ ] Run `setupDataSheets` once too (creates the empty `Applications`
+     and `Interviews` tabs with their header row).
+   - [ ] Confirm Deploy → Manage deployments shows **Who has access:
+     Anyone** for the deployment you're pointing the app at.
 4. **Create a Google OAuth client ID**: Google Cloud Console → APIs &
    Services → Credentials → "OAuth client ID" → Web application. Add
    `http://localhost:5173` (local dev) and `https://flax.leandroestrella.com`

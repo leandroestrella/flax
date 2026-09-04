@@ -51,8 +51,14 @@
     "workMode": "modalità",
     "salary": "stipendio richiesto",
     "currency": "valuta",
+    "salaryPeriod": "periodo",
     "appliedAt": "inviata il",
     "nextActionDate": "prossima azione",
     "tags": "tag (separati da virgola)"
+  },
+  "salaryPeriod": {
+    "Year": "all'anno",
+    "Month": "al mese",
+    "Day": "al giorno"
   }
 }

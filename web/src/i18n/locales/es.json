@@ -51,8 +51,14 @@
     "workMode": "modalidad",
     "salary": "salario pedido",
     "currency": "moneda",
+    "salaryPeriod": "periodo",
     "appliedAt": "enviada el",
     "nextActionDate": "próxima acción",
     "tags": "etiquetas (separadas por coma)"
+  },
+  "salaryPeriod": {
+    "Year": "al año",
+    "Month": "al mes",
+    "Day": "al día"
   }
 }

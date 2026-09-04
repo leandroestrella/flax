@@ -20,6 +20,9 @@ export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 /** Terminal states: nothing leaves them, and they're collapsed by default in the list view. */
 export const TERMINAL_STATUSES: ApplicationStatus[] = ['Rejected', 'Withdrawn', 'Ghosted']
 
+/** The unit `salaryAsked` is denominated in. */
+export const SALARY_PERIODS = ['Year', 'Month', 'Day'] as const
+
 export interface Application {
   id: string
   createdAt: string
@@ -36,6 +39,7 @@ export interface Application {
   contractType: string
   salaryAsked: number | null
   salaryCurrency: string
+  salaryPeriod: string
   nextActionDate: string
   outcomeReason: string
   mdPath: string
@@ -53,7 +57,9 @@ export interface Interview {
   round: string
   format: string
   contactName: string
-  contactDetails: string
+  contactRole: string
+  contactEmail: string
+  contactPhone: string
   notes: string
   outcome: string
 }

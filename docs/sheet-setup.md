@@ -28,6 +28,7 @@ allowlist tab these endpoints are gated behind.
 | `contract_type` | e.g. Full-time / Contract |
 | `salary_asked` | number, or blank |
 | `salary_currency` | e.g. `EUR` |
+| `salary_period` | `Year` / `Month` / `Day` — the unit `salary_asked` is denominated in |
 | `next_action_date` | drives reminders/ghosting later |
 | `outcome_reason` | free text, mainly for terminal states |
 | `md_path` | path to the generated markdown file on cPanel |
@@ -36,7 +37,8 @@ allowlist tab these endpoints are gated behind.
 
 Dropped from an earlier draft of this schema: `role_category` (tags cover
 it), `source` (readable from the URLs), `recruiter_name` / `recruiter_contact`
-(moved to `Interviews` as `contact_name` / `contact_details`).
+(moved to `Interviews` as `contact_name` / `contact_role` / `contact_email` /
+`contact_phone`).
 
 **The sheet row is the source of truth for existence.** A row with a dead
 `md_path` is a repairable state the app should surface; a file with no row is
@@ -52,6 +54,8 @@ orphaned and gets swept — an integrity check lands with settings, later.
 | `round` | e.g. `1`, `2`, `final` |
 | `format` | e.g. Video call / Phone / On-site |
 | `contact_name` | |
-| `contact_details` | |
+| `contact_role` | e.g. `HR`, `Hiring Manager` |
+| `contact_email` | |
+| `contact_phone` | |
 | `notes` | |
 | `outcome` | free text |

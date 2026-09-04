@@ -85,7 +85,7 @@ tests and the mock-mode fixtures).
 
 ## cPanel file storage
 
-The code landed in LNDR-70 (`cpanel/files.php`, wired into Apps Script), but
+The code has landed (`cpanel/files.php`, wired into Apps Script), but
 placing it on the actual host and wiring the secret is manual — full walkthrough
 in [cpanel/README.md](../cpanel/README.md), condensed here:
 

@@ -48,16 +48,31 @@ done, the live site stays empty and `npm run dev` only runs in mock mode.
      and `Interviews` tabs with their header row).
    - [ ] Confirm Deploy → Manage deployments shows **Who has access:
      Anyone** for the deployment you're pointing the app at.
-4. **Create a Google OAuth client ID**: Google Cloud Console → APIs &
-   Services → Credentials → "OAuth client ID" → Web application. Add
-   `http://localhost:5173` (local dev) and `https://flax.leandroestrella.com`
-   (production) to Authorized JavaScript origins. Copy the client ID —
-   that's `VITE_GOOGLE_CLIENT_ID`.
-   - [ ] Apps Script → Project Settings → Script Properties → add
+4. **Create a Google OAuth client ID** — the fiddliest step;
+   [auth-setup.md §3](auth-setup.md#3-create-the-oauth-client-id) walks
+   through it in full, including what each field means and what the failure
+   modes look like. In short:
+   - [ ] Configure the consent screen (Google Auth Platform → Branding).
+     While it's in **Testing**, only listed test users can sign in at all —
+     add yourself, or publish the app. Publishing needs no Google review
+     here: flax only asks for `openid`/`email`/`profile`, all non-sensitive.
+   - [ ] Credentials → Create credentials → OAuth client ID → **Web
+     application**. Authorized JavaScript origins:
+     `http://localhost:5173` and `https://flax.leandroestrella.com` —
+     scheme + host + port only, no trailing slash. Leave Authorized
+     redirect URIs empty (Identity Services uses `postMessage`, not
+     redirects).
+   - [ ] Copy the client ID (`…apps.googleusercontent.com`) — that's
+     `VITE_GOOGLE_CLIENT_ID`. Ignore the client secret; flax never uses it.
+   - [ ] Apps Script → Project Settings → Script properties → add
      `OAUTH_CLIENT_ID` with that same value (the backend's audience check).
+     If the two strings differ, sign-in fails with `token audience mismatch`.
 5. **Local dev config**:
    - [ ] `cp web/.env.example web/.env.local` and fill in `VITE_API_URL` /
      `VITE_GOOGLE_CLIENT_ID` from steps 3–4.
+   - [ ] Add every allowed email to the `Users` tab (`Email`, `Owner`
+     columns) — an account that signs in but isn't listed gets
+     `not on the allowlist`.
 6. **Production config** (GitHub → repo Settings → Secrets and variables →
    Actions):
    - [ ] Add `VITE_API_URL` and `VITE_GOOGLE_CLIENT_ID` secrets with the same

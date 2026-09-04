@@ -66,3 +66,80 @@ export interface Interview {
 
 export type NewInterview = Omit<Interview, 'id'>
 export type InterviewPatch = Partial<Omit<Interview, 'id' | 'applicationId'>>
+
+// ---------------------------------------------------------------------------
+// Memory stores — profile.json, evidence.json, voice.md, cv_*.md on cPanel,
+// all under private/memory/. See docs/memory-stores.md.
+// ---------------------------------------------------------------------------
+
+export const CV_LANGUAGES = ['en', 'it', 'es'] as const
+export type CvLanguage = (typeof CV_LANGUAGES)[number]
+
+export interface ProfileLanguage {
+  code: string
+  level: string
+}
+
+export interface SalaryRange {
+  currency: string
+  seniority: string
+  period: string
+  min: number | null
+  max: number | null
+}
+
+export interface ProfileLink {
+  label: string
+  url: string
+}
+
+/** Static facts, looked up directly with no model call (visa, notice period, etc). */
+export interface Profile {
+  fullName: string
+  email: string
+  phone: string
+  location: string
+  citizenships: string[]
+  euWorkRights: boolean
+  noticePeriod: string
+  education: string[]
+  certifications: string[]
+  languages: ProfileLanguage[]
+  salaryRanges: SalaryRange[]
+  links: ProfileLink[]
+}
+
+export const EMPTY_PROFILE: Profile = {
+  fullName: '',
+  email: '',
+  phone: '',
+  location: '',
+  citizenships: [],
+  euWorkRights: false,
+  noticePeriod: '',
+  education: [],
+  certifications: [],
+  languages: [],
+  salaryRanges: [],
+  links: [],
+}
+
+/** English is canonical; `it`/`es` are optional frozen overrides — no override means the model translates at generation time. */
+export interface LocalizedText {
+  en: string
+  it: string
+  es: string
+}
+
+export function emptyLocalizedText(): LocalizedText {
+  return { en: '', it: '', es: '' }
+}
+
+/** A proof point the generator picks two or three of, by tag match, to keep numbers consistent across applications. */
+export interface EvidenceItem {
+  id: string
+  oneLine: LocalizedText
+  paragraph: LocalizedText
+  metrics: string[]
+  tags: string[]
+}

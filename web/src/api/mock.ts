@@ -4,7 +4,7 @@
  * Made-up companies and roles, never real application data — chosen to
  * cover a representative slice of statuses, languages and interview rounds.
  */
-import type { Application, Interview } from './types'
+import type { Application, EvidenceItem, Interview, Profile } from './types'
 
 export const MOCK_APPLICATIONS: Application[] = [
   {
@@ -129,3 +129,56 @@ export const MOCK_INTERVIEWS: Interview[] = [
     outcome: '',
   },
 ]
+
+export const MOCK_PROFILE: Profile = {
+  fullName: 'Jordan Rivera',
+  email: 'jordan@example.com',
+  phone: '+1 555 0100',
+  location: 'Lisbon, Portugal',
+  citizenships: ['Portugal', 'Brazil'],
+  euWorkRights: true,
+  noticePeriod: '30 days',
+  education: ["BSc Computer Science — Fictional University ('18)"],
+  certifications: ['Fictional PM Certificate (2022)'],
+  languages: [
+    { code: 'en', level: 'Native' },
+    { code: 'pt', level: 'Native' },
+    { code: 'es', level: 'Professional' },
+  ],
+  salaryRanges: [{ currency: 'EUR', seniority: 'Senior', period: 'Year', min: 70000, max: 90000 }],
+  links: [
+    { label: 'Portfolio', url: 'https://example.com' },
+    { label: 'GitHub', url: 'https://github.com/example' },
+  ],
+}
+
+export const MOCK_EVIDENCE: EvidenceItem[] = [
+  {
+    id: 'EVI-1',
+    oneLine: {
+      en: 'Redesigned onboarding, growing active connections from zero to 1,000+.',
+      it: '',
+      es: '',
+    },
+    paragraph: {
+      en: 'Redesigned the self-service onboarding flow and launched a free tier, taking the platform from zero to 1,000+ active connections while tracking adoption through analytics.',
+      it: '',
+      es: '',
+    },
+    metrics: ['0 → 1,000+ active connections'],
+    tags: ['growth', 'onboarding', 'plg'],
+  },
+]
+
+export const MOCK_VOICE = `# voice
+
+- direct, concrete, no filler openers
+- lead with the result, not the task
+- one honest caveat beats an inflated claim
+`
+
+export const MOCK_CVS: Record<'en' | 'it' | 'es', string> = {
+  en: '# Jordan Rivera\n\nProduct manager, B2B SaaS. See profile.json for the structured facts.',
+  it: '',
+  es: '',
+}

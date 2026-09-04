@@ -60,5 +60,52 @@
     "Year": "al año",
     "Month": "al mes",
     "Day": "al día"
+  },
+  "settings": {
+    "title": "ajustes",
+    "addRow": "añadir fila",
+    "tab": {
+      "profile": "perfil",
+      "evidence": "evidencia",
+      "voice": "tono",
+      "cv": "cv"
+    },
+    "profile": {
+      "fullName": "nombre completo",
+      "email": "email",
+      "phone": "teléfono",
+      "location": "ubicación",
+      "citizenships": "ciudadanías (separadas por coma)",
+      "euWorkRights": "derecho de trabajo ue",
+      "noticePeriod": "preaviso",
+      "education": "educación (separada por coma)",
+      "certifications": "certificaciones (separadas por coma)",
+      "languages": "niveles de idioma",
+      "languageCode": "código (en)",
+      "languageLevel": "nivel (nativo)",
+      "salaryRanges": "rangos salariales",
+      "seniority": "seniority",
+      "min": "mín",
+      "max": "máx",
+      "links": "enlaces",
+      "linkLabel": "etiqueta",
+      "linkUrl": "url"
+    },
+    "evidence": {
+      "oneLine": "una línea",
+      "paragraph": "párrafo",
+      "overrides": "versiones italiano / español (opcionales — fijas una vez definidas)",
+      "oneLineIt": "una línea (it)",
+      "oneLineEs": "una línea (es)",
+      "paragraphIt": "párrafo (it)",
+      "paragraphEs": "párrafo (es)",
+      "metrics": "métricas (separadas por coma)",
+      "add": "añadir evidencia"
+    },
+    "cv": {
+      "en": "inglés",
+      "it": "italiano",
+      "es": "español"
+    }
   }
 }

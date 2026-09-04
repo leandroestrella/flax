@@ -13,14 +13,18 @@
  */
 import { config, hasBackend } from '@/config'
 import { generateId } from './ids'
-import { MOCK_APPLICATIONS, MOCK_INTERVIEWS } from './mock'
-import type {
-  Application,
-  ApplicationPatch,
-  Interview,
-  InterviewPatch,
-  NewApplication,
-  NewInterview,
+import { MOCK_APPLICATIONS, MOCK_EVIDENCE, MOCK_INTERVIEWS, MOCK_PROFILE, MOCK_VOICE, MOCK_CVS } from './mock'
+import {
+  EMPTY_PROFILE,
+  type Application,
+  type ApplicationPatch,
+  type CvLanguage,
+  type EvidenceItem,
+  type Interview,
+  type InterviewPatch,
+  type NewApplication,
+  type NewInterview,
+  type Profile,
 } from './types'
 
 /** Shape of every backend JSON response. */
@@ -122,6 +126,88 @@ export async function deleteInterview(id: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
+// Memory stores (profile.json, evidence.json, voice.md, cv_*.md)
+// ---------------------------------------------------------------------------
+
+const MEMORY_DIR = 'memory'
+
+/** Fetches `profile.json`, or the empty shape if it hasn't been created yet. */
+export async function getProfile(): Promise<Profile> {
+  const content = await readMemoryFile(`${MEMORY_DIR}/profile.json`)
+  return content ? { ...EMPTY_PROFILE, ...(JSON.parse(content) as Partial<Profile>) } : EMPTY_PROFILE
+}
+
+/** Overwrites `profile.json` in full. */
+export async function saveProfile(profile: Profile): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/profile.json`, JSON.stringify(profile, null, 2))
+}
+
+/** Fetches `evidence.json`, or an empty list if it hasn't been created yet. */
+export async function getEvidence(): Promise<EvidenceItem[]> {
+  const content = await readMemoryFile(`${MEMORY_DIR}/evidence.json`)
+  return content ? (JSON.parse(content) as EvidenceItem[]) : []
+}
+
+/** Overwrites `evidence.json` in full. */
+export async function saveEvidence(items: EvidenceItem[]): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/evidence.json`, JSON.stringify(items, null, 2))
+}
+
+/** Fetches `voice.md`, injected verbatim as the generation system prompt. */
+export async function getVoice(): Promise<string> {
+  return readMemoryFile(`${MEMORY_DIR}/voice.md`)
+}
+
+/** Overwrites `voice.md`. */
+export async function saveVoice(content: string): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/voice.md`, content)
+}
+
+/** Fetches `cv_<lang>.md`, a text extraction of that CV. */
+export async function getCv(lang: CvLanguage): Promise<string> {
+  return readMemoryFile(`${MEMORY_DIR}/cv_${lang}.md`)
+}
+
+/** Overwrites `cv_<lang>.md`. */
+export async function saveCv(lang: CvLanguage, content: string): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/cv_${lang}.md`, content)
+}
+
+/** Reads a text file from private storage; `''` if it doesn't exist yet (first-ever save). */
+async function readMemoryFile(path: string): Promise<string> {
+  if (!hasBackend) return mock.files[path] ?? ''
+  try {
+    const data = await post<{ content: string }>({ action: 'readFile', path })
+    return base64ToUtf8(data.content)
+  } catch (err) {
+    if (err instanceof ApiError && /not found/i.test(err.message)) return ''
+    throw err
+  }
+}
+
+/** Writes a text file to private storage, creating parent folders as needed. */
+async function writeMemoryFile(path: string, content: string): Promise<void> {
+  if (!hasBackend) {
+    mock.files[path] = content
+    return
+  }
+  await post<Record<string, never>>({ action: 'writeFile', path, content: utf8ToBase64(content) })
+}
+
+function utf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text)
+  let binary = ''
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
+function base64ToUtf8(b64: string): string {
+  const binary = atob(b64)
+  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
+  return new TextDecoder().decode(bytes)
+}
+
+// ---------------------------------------------------------------------------
 // HTTP transport (backend mode)
 // ---------------------------------------------------------------------------
 
@@ -172,15 +258,28 @@ function unwrap<T>(envelope: ApiEnvelope<T>): T {
 // Mock store (offline mode)
 // ---------------------------------------------------------------------------
 
+function initialMockFiles(): Record<string, string> {
+  return {
+    'memory/profile.json': JSON.stringify(MOCK_PROFILE, null, 2),
+    'memory/evidence.json': JSON.stringify(MOCK_EVIDENCE, null, 2),
+    'memory/voice.md': MOCK_VOICE,
+    'memory/cv_en.md': MOCK_CVS.en,
+    'memory/cv_it.md': MOCK_CVS.it,
+    'memory/cv_es.md': MOCK_CVS.es,
+  }
+}
+
 const mock = {
   applications: clone(MOCK_APPLICATIONS),
   interviews: clone(MOCK_INTERVIEWS),
+  files: initialMockFiles(),
 }
 
 /** Resets the in-memory mock store — used by tests. */
 export function __resetMockStore(): void {
   mock.applications = clone(MOCK_APPLICATIONS)
   mock.interviews = clone(MOCK_INTERVIEWS)
+  mock.files = initialMockFiles()
 }
 
 function mockAddApplication(input: NewApplication): Application {

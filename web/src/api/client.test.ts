@@ -11,11 +11,19 @@ import {
   deleteInterview,
   fetchMe,
   getApplications,
+  getCv,
+  getEvidence,
   getInterviews,
+  getProfile,
+  getVoice,
+  saveCv,
+  saveEvidence,
+  saveProfile,
+  saveVoice,
   updateApplication,
   updateInterview,
 } from './client'
-import type { NewApplication, NewInterview } from './types'
+import { emptyLocalizedText, type NewApplication, type NewInterview } from './types'
 
 afterEach(() => __resetMockStore())
 
@@ -118,5 +126,35 @@ describe('interviews', () => {
     await deleteInterview(interview.id)
     const remaining = await getInterviews(interview.applicationId)
     expect(remaining.some((i) => i.id === interview.id)).toBe(false)
+  })
+})
+
+describe('memory stores', () => {
+  it('getProfile / saveProfile round-trip', async () => {
+    const profile = await getProfile()
+    profile.fullName = 'Updated Name'
+    await saveProfile(profile)
+    expect((await getProfile()).fullName).toBe('Updated Name')
+  })
+
+  it('getEvidence / saveEvidence round-trip', async () => {
+    const items = await getEvidence()
+    const next = [
+      ...items,
+      { id: 'EVI-test', oneLine: emptyLocalizedText(), paragraph: emptyLocalizedText(), metrics: [], tags: [] },
+    ]
+    await saveEvidence(next)
+    expect((await getEvidence()).some((i) => i.id === 'EVI-test')).toBe(true)
+  })
+
+  it('getVoice / saveVoice round-trip', async () => {
+    await saveVoice('# updated voice')
+    expect(await getVoice()).toBe('# updated voice')
+  })
+
+  it('getCv / saveCv round-trip, scoped per language', async () => {
+    await saveCv('it', 'cv italiana')
+    expect(await getCv('it')).toBe('cv italiana')
+    expect(await getCv('es')).not.toBe('cv italiana')
   })
 })

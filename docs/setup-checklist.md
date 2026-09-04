@@ -109,11 +109,29 @@ a cPanel login, so it's on you — full step-by-step in
       `private/<path>` 403s → confirm a missing secret is rejected →
       delete → confirm the delete stuck) and report back.
 
+## memory stores
+
+No new setup here — `profile.json`, `evidence.json`, `voice.md` and the
+`cv_*.md` files reuse the cPanel file storage above (same secret, same
+endpoint, just a new `memory/` path inside `private/`). See
+[memory-stores.md](memory-stores.md) for what each file holds.
+
+What's on you is the actual content, since none of it can be filled in for
+you — open **Settings** (gear icon, top right) once signed in and fill in:
+
+- [ ] **Profile** — contact block, citizenships, EU work rights, notice
+      period, education, certifications, language levels, salary ranges,
+      links.
+- [ ] **Evidence** — your real proof points (one-liner, paragraph, metrics,
+      tags). Past applications likely already have approved italian/spanish
+      phrasing worth pasting in as overrides rather than re-writing.
+- [ ] **Voice** — your existing tone/style ruleset, pasted in verbatim.
+- [ ] **CVs** — plain-text extractions of the english/italian/spanish CVs
+      (copy-paste from the source document is fine; formatting doesn't
+      matter, the model just needs the real content).
+
 ## coming up
 
-- **application history migration**: I'll need read access to whatever
-  document currently holds your application history (share it with view
-  access, or export it to a format I can read) — flag it when we get there.
 - **anthropic api key** (for AI generation, later): create one at
   [console.anthropic.com](https://console.anthropic.com/), then add it as an
   Apps Script Script Property (never in the repo or the client bundle).

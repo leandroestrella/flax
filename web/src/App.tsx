@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { hasBackend } from '@/config'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
+import { ApplicationsPage } from '@/pages/ApplicationsPage'
 
 function Content() {
   const { t } = useTranslation()
@@ -11,21 +12,17 @@ function Content() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-end gap-2 p-4">
+      <header className="flex items-center justify-between gap-2 border-b border-border/60 p-4">
+        <h1 className="text-lg font-semibold">{t('app.name')}</h1>
         <AuthBar />
       </header>
-      <main className="flex flex-1 items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-2xl font-semibold">{t('app.name')}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            {locked
-              ? 'sign in with an allowlisted google account to continue'
-              : hasBackend
-                ? 'connected'
-                : 'mock mode — no VITE_API_URL configured'}
-          </p>
-        </div>
-      </main>
+      {locked ? (
+        <main className="flex flex-1 items-center justify-center">
+          <p className="text-sm text-muted-foreground">{t('app.locked')}</p>
+        </main>
+      ) : (
+        <ApplicationsPage />
+      )}
     </div>
   )
 }

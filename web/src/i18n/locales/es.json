@@ -1,11 +1,58 @@
 {
   "app": {
-    "name": "flax"
+    "name": "flax",
+    "locked": "inicia sesión con una cuenta de google autorizada para continuar"
   },
   "auth": {
     "notConfigured": "inicio de sesión no configurado (VITE_GOOGLE_CLIENT_ID sin definir)",
     "authorized": "sesión iniciada como {{owner}}",
     "notAuthorized": "sesión iniciada, no está en la lista de acceso",
     "signOut": "cerrar sesión"
+  },
+  "status": {
+    "Draft": "Borrador",
+    "Applied": "Enviada",
+    "Screening": "Preselección",
+    "Interviewing": "Entrevistas",
+    "Final / Offer": "Final / Oferta",
+    "Rejected": "Rechazada",
+    "Withdrawn": "Retirada",
+    "Ghosted": "Sin respuesta"
+  },
+  "filter": {
+    "search": "buscar empresa, puesto, etiqueta…",
+    "allStatuses": "todos los estados",
+    "add": "añadir"
+  },
+  "list": {
+    "loading": "cargando…",
+    "empty": "ninguna postulación coincide con este filtro"
+  },
+  "row": {
+    "actions": "acciones",
+    "edit": "editar",
+    "delete": "eliminar",
+    "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer."
+  },
+  "form": {
+    "createTitle": "nueva postulación",
+    "editTitle": "editar postulación",
+    "description": "el estado es lo único que determina dónde aparece esta fila en la lista.",
+    "save": "guardar",
+    "saving": "guardando…"
+  },
+  "field": {
+    "company": "empresa",
+    "role": "puesto",
+    "status": "estado",
+    "language": "idioma",
+    "url": "url de la oferta",
+    "location": "ubicación",
+    "workMode": "modalidad",
+    "salary": "salario pedido",
+    "currency": "moneda",
+    "appliedAt": "enviada el",
+    "nextActionDate": "próxima acción",
+    "tags": "etiquetas (separadas por coma)"
   }
 }

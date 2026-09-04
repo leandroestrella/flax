@@ -1,11 +1,58 @@
 {
   "app": {
-    "name": "flax"
+    "name": "flax",
+    "locked": "accedi con un account google autorizzato per continuare"
   },
   "auth": {
     "notConfigured": "accesso non configurato (VITE_GOOGLE_CLIENT_ID non impostato)",
     "authorized": "accesso effettuato come {{owner}}",
     "notAuthorized": "accesso effettuato, non presente nella allowlist",
     "signOut": "esci"
+  },
+  "status": {
+    "Draft": "Bozza",
+    "Applied": "Candidatura inviata",
+    "Screening": "Screening",
+    "Interviewing": "Colloqui",
+    "Final / Offer": "Finale / Offerta",
+    "Rejected": "Rifiutata",
+    "Withdrawn": "Ritirata",
+    "Ghosted": "Nessuna risposta"
+  },
+  "filter": {
+    "search": "cerca azienda, ruolo, tag…",
+    "allStatuses": "tutti gli stati",
+    "add": "aggiungi"
+  },
+  "list": {
+    "loading": "caricamento…",
+    "empty": "nessuna candidatura corrisponde a questo filtro"
+  },
+  "row": {
+    "actions": "azioni",
+    "edit": "modifica",
+    "delete": "elimina",
+    "confirmDelete": "eliminare la candidatura a {{company}}? l'operazione è irreversibile."
+  },
+  "form": {
+    "createTitle": "nuova candidatura",
+    "editTitle": "modifica candidatura",
+    "description": "lo stato è l'unica cosa che determina la posizione di questa riga nell'elenco.",
+    "save": "salva",
+    "saving": "salvataggio…"
+  },
+  "field": {
+    "company": "azienda",
+    "role": "ruolo",
+    "status": "stato",
+    "language": "lingua",
+    "url": "url dell'annuncio",
+    "location": "sede",
+    "workMode": "modalità",
+    "salary": "stipendio richiesto",
+    "currency": "valuta",
+    "appliedAt": "inviata il",
+    "nextActionDate": "prossima azione",
+    "tags": "tag (separati da virgola)"
   }
 }

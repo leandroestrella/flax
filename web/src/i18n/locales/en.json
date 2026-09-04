@@ -1,11 +1,58 @@
 {
   "app": {
-    "name": "flax"
+    "name": "flax",
+    "locked": "sign in with an allowlisted google account to continue"
   },
   "auth": {
     "notConfigured": "sign-in not configured (VITE_GOOGLE_CLIENT_ID unset)",
     "authorized": "signed in as {{owner}}",
     "notAuthorized": "signed in, not on the allowlist",
     "signOut": "sign out"
+  },
+  "status": {
+    "Draft": "Draft",
+    "Applied": "Applied",
+    "Screening": "Screening",
+    "Interviewing": "Interviewing",
+    "Final / Offer": "Final / Offer",
+    "Rejected": "Rejected",
+    "Withdrawn": "Withdrawn",
+    "Ghosted": "Ghosted"
+  },
+  "filter": {
+    "search": "search company, role, tag…",
+    "allStatuses": "all statuses",
+    "add": "add"
+  },
+  "list": {
+    "loading": "loading…",
+    "empty": "no applications match this filter"
+  },
+  "row": {
+    "actions": "actions",
+    "edit": "edit",
+    "delete": "delete",
+    "confirmDelete": "delete the application to {{company}}? this can't be undone."
+  },
+  "form": {
+    "createTitle": "new application",
+    "editTitle": "edit application",
+    "description": "status is the only thing driving where this row lands in the list.",
+    "save": "save",
+    "saving": "saving…"
+  },
+  "field": {
+    "company": "company",
+    "role": "role",
+    "status": "status",
+    "language": "language",
+    "url": "job posting url",
+    "location": "location",
+    "workMode": "work mode",
+    "salary": "salary asked",
+    "currency": "currency",
+    "appliedAt": "applied on",
+    "nextActionDate": "next action date",
+    "tags": "tags (comma-separated)"
   }
 }

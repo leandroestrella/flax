@@ -5,7 +5,8 @@
  * exposes a small JSON API:
  *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=])
  *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
- *              addInterview, updateInterview, deleteInterview)
+ *              addInterview, updateInterview, deleteInterview, readFile,
+ *              writeFile, deleteFile, listFiles)
  *
  * All pure logic (auth decisions in auth.js; row↔object mapping and
  * validation in applications.js) is unit-tested in Node. This file is just
@@ -84,6 +85,16 @@ function doPost(e) {
       case 'deleteInterview':
         deleteInterview_(body.id)
         return json({ ok: true })
+      case 'readFile':
+        return json({ ok: true, content: readFile_(body.path) })
+      case 'writeFile':
+        writeFile_(body.path, body.content)
+        return json({ ok: true })
+      case 'deleteFile':
+        deleteFile_(body.path)
+        return json({ ok: true })
+      case 'listFiles':
+        return json({ ok: true, paths: listFiles_(body.path) })
       default:
         return json({ ok: false, error: 'unknown action: ' + body.action })
     }
@@ -286,6 +297,92 @@ function deleteInterview_(id) {
   var rowNumber = findRowById_(values, headerIndex, id, INTERVIEWS_COLUMNS.id)
   if (rowNumber === -1) throw new Error('Interview not found: ' + id)
   sheet.deleteRow(rowNumber)
+}
+
+// ---------------------------------------------------------------------------
+// Files (cpanel/files.php — private storage, never reachable by direct URL)
+// ---------------------------------------------------------------------------
+
+/**
+ * Reads a file from the private cpanel store.
+ * @param {string} path relative path inside private/ (e.g. memory/profile.json)
+ * @return {string} base64-encoded file bytes
+ */
+function readFile_(path) {
+  var res = callFilesHost_({ action: 'read', path: requireFilePath_(path) })
+  return res.content
+}
+
+/**
+ * Writes a file to the private cpanel store, creating parent folders as needed.
+ * @param {string} path relative path inside private/
+ * @param {string} content base64-encoded bytes
+ */
+function writeFile_(path, content) {
+  if (!content) throw new Error('content is required')
+  callFilesHost_({ action: 'write', path: requireFilePath_(path), content: content })
+}
+
+/**
+ * Deletes a file from the private cpanel store. No error if it's already gone.
+ * @param {string} path relative path inside private/
+ */
+function deleteFile_(path) {
+  callFilesHost_({ action: 'delete', path: requireFilePath_(path) })
+}
+
+/**
+ * Lists file paths under the private cpanel store.
+ * @param {string=} prefix optional relative folder to scope the listing to
+ * @return {Array<string>}
+ */
+function listFiles_(prefix) {
+  var params = { action: 'list' }
+  if (prefix) params.path = requireFilePath_(prefix)
+  var res = callFilesHost_(params)
+  return res.paths || []
+}
+
+/**
+ * Validates a caller-supplied relative path before it ever reaches the file
+ * host (pure logic in files.js); the PHP endpoint re-validates independently.
+ * @param {string} path
+ * @return {string}
+ */
+function requireFilePath_(path) {
+  if (!isValidFilePath(path)) throw new Error('Invalid file path: ' + path)
+  return path
+}
+
+/**
+ * Calls cpanel's files.php with the shared secret. Config via Script
+ * Properties: `FILES_UPLOAD_URL` (the PHP endpoint) and `FILES_UPLOAD_SECRET`
+ * (shared with it). Requires the UrlFetchApp scope, which the token verifier
+ * already uses.
+ * @param {Object<string, string>} payload form fields to POST (action, path, content?)
+ * @return {Object} the parsed JSON response (already checked for ok: true)
+ */
+function callFilesHost_(payload) {
+  var props = PropertiesService.getScriptProperties()
+  var endpoint = props.getProperty('FILES_UPLOAD_URL')
+  var secret = props.getProperty('FILES_UPLOAD_SECRET')
+  if (!endpoint || !secret) {
+    throw new Error('File host not configured (set FILES_UPLOAD_URL / FILES_UPLOAD_SECRET)')
+  }
+  var res = UrlFetchApp.fetch(endpoint, {
+    method: 'post',
+    headers: { 'X-Upload-Secret': secret },
+    payload: payload,
+    muteHttpExceptions: true,
+  })
+  if (res.getResponseCode() !== 200) {
+    throw new Error('File host rejected the request (HTTP ' + res.getResponseCode() + '): ' + res.getContentText().slice(0, 200))
+  }
+  var out = JSON.parse(res.getContentText())
+  if (!out || !out.ok) {
+    throw new Error('File host error: ' + (out && out.error ? out.error : 'unknown'))
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------

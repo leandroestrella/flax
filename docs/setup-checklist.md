@@ -85,27 +85,29 @@ tests and the mock-mode fixtures).
 
 ## cPanel file storage
 
-The code has landed (`cpanel/files.php`, wired into Apps Script), but
-placing it on the actual host and wiring the secret is manual — full walkthrough
-in [cpanel/README.md](../cpanel/README.md), condensed here:
+The code has landed (`cpanel/files.php`, wired into Apps Script) and the
+backend is already redeployed with the new actions live. What's left needs
+a cPanel login, so it's on you — full step-by-step in
+[cpanel/README.md](../cpanel/README.md#one-time-setup), condensed here:
 
-- [ ] Copy `cpanel/files.php` into the flax docroot (SSH or FTP) — same
-      folder as `index.html`.
-- [ ] Create `private/` next to it with a deny-all `.htaccess` (the exact
-      contents are in `cpanel/README.md#2-create-private-and-its-htaccess`;
-      `files.php` also writes this itself on first use, but confirm it's
-      there rather than relying on that alone).
-- [ ] Pick a long random secret. Set it as the `FLAX_FILES_SECRET`
-      environment variable on the host (cPanel → MultiPHP INI → Environment
-      Variables), or edit the `$SECRET` line in `files.php` directly.
+- [ ] Copy `cpanel/files.php` into the flax docroot (SSH, SFTP, or File
+      Manager) — same folder as `index.html`.
+- [ ] Upload the committed [`cpanel/private/.htaccess`](../cpanel/private/.htaccess)
+      as a sibling of `files.php` (i.e. upload the whole `private/` folder).
+      Confirm a plain browser request to `https://<your-host>/private/anything`
+      comes back `403 Forbidden` before storing anything real behind it.
+- [ ] Generate a secret: `openssl rand -hex 32` in any terminal. Set it as
+      the `FLAX_FILES_SECRET` environment variable on the host (cPanel →
+      MultiPHP INI → Environment Variables), or edit the `$SECRET` line in
+      `files.php` directly before uploading.
 - [ ] Apps Script → Project Settings → Script properties → add
-      `FILES_UPLOAD_SECRET` (same value) and `FILES_UPLOAD_URL`
-      (`https://<your-host>/files.php`).
-- [ ] Redeploy the backend so the new `readFile`/`writeFile`/`deleteFile`/
-      `listFiles` actions go live: `cd apps-script && npm run push && npx
-      clasp deploy -i <deployment id>`.
-- [ ] Smoke-test with the `curl` round trip in `cpanel/README.md` (write →
-      read → confirm `private/<path>` 403s over plain HTTP → delete).
+      `FILES_UPLOAD_SECRET` (the *same* value you just generated) and
+      `FILES_UPLOAD_URL` (`https://<your-host>/files.php` — the URL of the
+      file you just uploaded, not something to look up elsewhere).
+- [ ] Tell me once all of the above is live and I'll run the `curl` smoke
+      test from `cpanel/README.md#test-it` myself (write → read → confirm
+      `private/<path>` 403s → confirm a missing secret is rejected →
+      delete → confirm the delete stuck) and report back.
 
 ## coming up
 

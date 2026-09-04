@@ -83,12 +83,32 @@ Once these are done, tell me and I'll verify sign-in and the CRUD endpoints
 against the real sheet (right now everything's only verified against Node
 tests and the mock-mode fixtures).
 
+## cPanel file storage
+
+The code landed in LNDR-70 (`cpanel/files.php`, wired into Apps Script), but
+placing it on the actual host and wiring the secret is manual — full walkthrough
+in [cpanel/README.md](../cpanel/README.md), condensed here:
+
+- [ ] Copy `cpanel/files.php` into the flax docroot (SSH or FTP) — same
+      folder as `index.html`.
+- [ ] Create `private/` next to it with a deny-all `.htaccess` (the exact
+      contents are in `cpanel/README.md#2-create-private-and-its-htaccess`;
+      `files.php` also writes this itself on first use, but confirm it's
+      there rather than relying on that alone).
+- [ ] Pick a long random secret. Set it as the `FLAX_FILES_SECRET`
+      environment variable on the host (cPanel → MultiPHP INI → Environment
+      Variables), or edit the `$SECRET` line in `files.php` directly.
+- [ ] Apps Script → Project Settings → Script properties → add
+      `FILES_UPLOAD_SECRET` (same value) and `FILES_UPLOAD_URL`
+      (`https://<your-host>/files.php`).
+- [ ] Redeploy the backend so the new `readFile`/`writeFile`/`deleteFile`/
+      `listFiles` actions go live: `cd apps-script && npm run push && npx
+      clasp deploy -i <deployment id>`.
+- [ ] Smoke-test with the `curl` round trip in `cpanel/README.md` (write →
+      read → confirm `private/<path>` 403s over plain HTTP → delete).
+
 ## coming up
 
-- **cPanel PHP file API**: you'll need to place a PHP endpoint on the cPanel
-  server by hand (SSH or FTP) and pick a shared secret, the same way
-  georgie's `upload-cover.php` works — I'll give you the exact file and the
-  steps when that piece starts.
 - **application history migration**: I'll need read access to whatever
   document currently holds your application history (share it with view
   access, or export it to a format I can read) — flag it when we get there.

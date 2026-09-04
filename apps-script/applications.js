@@ -27,6 +27,7 @@ var APPLICATIONS_COLUMNS = {
   contractType: 'contract_type',
   salaryAsked: 'salary_asked',
   salaryCurrency: 'salary_currency',
+  salaryPeriod: 'salary_period',
   nextActionDate: 'next_action_date',
   outcomeReason: 'outcome_reason',
   mdPath: 'md_path',
@@ -42,7 +43,9 @@ var INTERVIEWS_COLUMNS = {
   round: 'round',
   format: 'format',
   contactName: 'contact_name',
-  contactDetails: 'contact_details',
+  contactRole: 'contact_role',
+  contactEmail: 'contact_email',
+  contactPhone: 'contact_phone',
   notes: 'notes',
   outcome: 'outcome',
 }
@@ -172,6 +175,7 @@ function mapRowToApplication(row, headerIndex) {
     contractType: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.contractType)),
     salaryAsked: parseNumber(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryAsked)),
     salaryCurrency: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryCurrency)),
+    salaryPeriod: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryPeriod)),
     nextActionDate: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
     outcomeReason: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.outcomeReason)),
     mdPath: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.mdPath)),
@@ -204,6 +208,7 @@ function applicationToCells(app) {
   out[APPLICATIONS_COLUMNS.contractType] = app.contractType || ''
   out[APPLICATIONS_COLUMNS.salaryAsked] = app.salaryAsked == null ? '' : app.salaryAsked
   out[APPLICATIONS_COLUMNS.salaryCurrency] = app.salaryCurrency || ''
+  out[APPLICATIONS_COLUMNS.salaryPeriod] = app.salaryPeriod || ''
   out[APPLICATIONS_COLUMNS.nextActionDate] = app.nextActionDate || ''
   out[APPLICATIONS_COLUMNS.outcomeReason] = app.outcomeReason || ''
   out[APPLICATIONS_COLUMNS.mdPath] = app.mdPath || ''
@@ -233,6 +238,7 @@ function normalizeApplicationInput(input) {
     contractType: input.contractType || '',
     salaryAsked: input.salaryAsked == null ? null : Number(input.salaryAsked),
     salaryCurrency: input.salaryCurrency || '',
+    salaryPeriod: input.salaryPeriod || '',
     nextActionDate: input.nextActionDate || '',
     outcomeReason: input.outcomeReason || '',
     mdPath: input.mdPath || '',
@@ -260,7 +266,9 @@ function mapRowToInterview(row, headerIndex) {
     round: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.round)),
     format: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.format)),
     contactName: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactName)),
-    contactDetails: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactDetails)),
+    contactRole: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactRole)),
+    contactEmail: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactEmail)),
+    contactPhone: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactPhone)),
     notes: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.notes)),
     outcome: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.outcome)),
   }
@@ -278,7 +286,9 @@ function interviewToCells(interview) {
   out[INTERVIEWS_COLUMNS.round] = interview.round || ''
   out[INTERVIEWS_COLUMNS.format] = interview.format || ''
   out[INTERVIEWS_COLUMNS.contactName] = interview.contactName || ''
-  out[INTERVIEWS_COLUMNS.contactDetails] = interview.contactDetails || ''
+  out[INTERVIEWS_COLUMNS.contactRole] = interview.contactRole || ''
+  out[INTERVIEWS_COLUMNS.contactEmail] = interview.contactEmail || ''
+  out[INTERVIEWS_COLUMNS.contactPhone] = interview.contactPhone || ''
   out[INTERVIEWS_COLUMNS.notes] = interview.notes || ''
   out[INTERVIEWS_COLUMNS.outcome] = interview.outcome || ''
   return out
@@ -295,7 +305,9 @@ function normalizeInterviewInput(input) {
     round: input.round || '',
     format: input.format || '',
     contactName: input.contactName || '',
-    contactDetails: input.contactDetails || '',
+    contactRole: input.contactRole || '',
+    contactEmail: input.contactEmail || '',
+    contactPhone: input.contactPhone || '',
     notes: input.notes || '',
     outcome: input.outcome || '',
   }

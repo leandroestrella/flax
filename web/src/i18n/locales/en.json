@@ -51,8 +51,14 @@
     "workMode": "work mode",
     "salary": "salary asked",
     "currency": "currency",
+    "salaryPeriod": "period",
     "appliedAt": "applied on",
     "nextActionDate": "next action date",
     "tags": "tags (comma-separated)"
+  },
+  "salaryPeriod": {
+    "Year": "per year",
+    "Month": "per month",
+    "Day": "per day"
   }
 }

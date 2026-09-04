@@ -17,7 +17,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { APPLICATION_STATUSES, type Application, type ApplicationPatch, type NewApplication } from '@/api/types'
+import { APPLICATION_STATUSES, SALARY_PERIODS, type Application, type ApplicationPatch, type NewApplication } from '@/api/types'
 
 interface FormState {
   status: Application['status']
@@ -29,6 +29,7 @@ interface FormState {
   contractType: string
   salaryAsked: string
   salaryCurrency: string
+  salaryPeriod: string
   language: string
   appliedAt: string
   nextActionDate: string
@@ -45,6 +46,7 @@ const EMPTY: FormState = {
   contractType: '',
   salaryAsked: '',
   salaryCurrency: '',
+  salaryPeriod: '',
   language: '',
   appliedAt: '',
   nextActionDate: '',
@@ -62,6 +64,7 @@ function toFormState(app: Application): FormState {
     contractType: app.contractType,
     salaryAsked: app.salaryAsked == null ? '' : String(app.salaryAsked),
     salaryCurrency: app.salaryCurrency,
+    salaryPeriod: app.salaryPeriod,
     language: app.language,
     appliedAt: app.appliedAt,
     nextActionDate: app.nextActionDate,
@@ -81,6 +84,7 @@ function toPayload(form: FormState): NewApplication {
     contractType: form.contractType.trim(),
     salaryAsked: form.salaryAsked === '' ? null : Number(form.salaryAsked),
     salaryCurrency: form.salaryCurrency.trim(),
+    salaryPeriod: form.salaryPeriod,
     language: form.language.trim(),
     cvVariant: '',
     appliedAt: form.appliedAt,
@@ -198,6 +202,21 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="salaryCurrency">{t('field.currency')}</Label>
               <Input id="salaryCurrency" value={form.salaryCurrency} onChange={(e) => set('salaryCurrency', e.target.value)} placeholder="EUR" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="salaryPeriod">{t('field.salaryPeriod')}</Label>
+              <Select value={form.salaryPeriod} onValueChange={(v) => set('salaryPeriod', v)}>
+                <SelectTrigger id="salaryPeriod" className="w-full">
+                  <SelectValue placeholder={t('field.salaryPeriod')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {SALARY_PERIODS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {t(`salaryPeriod.${p}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="appliedAt">{t('field.appliedAt')}</Label>

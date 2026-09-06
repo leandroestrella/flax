@@ -64,11 +64,18 @@
   "settings": {
     "title": "impostazioni",
     "addRow": "aggiungi riga",
+    "sample": "il testo in grigio è un esempio, non contenuto salvato",
     "tab": {
       "profile": "profilo",
       "evidence": "prove",
       "voice": "tono",
       "cv": "cv"
+    },
+    "intro": {
+      "profile": "dati fissi su di te, letti direttamente senza nessuna chiamata all'ai — cittadinanza, preavviso, livelli linguistici, fasce salariali. compilati una volta, coprono parola per parola buona parte di ciò che chiedono i moduli di candidatura.",
+      "evidence": "le tue prove: la storia e i numeri dietro ogni lavoro fatto. due o tre vengono scelte per candidatura confrontando i tag con l'annuncio, così lo stesso risultato esce sempre con le stesse cifre.",
+      "voice": "regole in forma libera, iniettate testualmente come system prompt dietro ogni risposta generata. scrivile come istruzioni a chi scrive — tono, lunghezza delle frasi, parole da evitare, affermazioni da non fare mai. markdown o righe semplici, quel che si legge meglio.",
+      "cv": "il testo completo di ogni cv, così il generatore cita il documento vero e non un riassunto. il formato atteso è markdown (è così che viene salvato), ma il testo semplice viene letto allo stesso modo — incolla tutto, titoli, elenchi e date compresi. una lingua per cui non hai un cv resta vuota."
     },
     "profile": {
       "fullName": "nome completo",
@@ -81,31 +88,62 @@
       "education": "istruzione (separata da virgola)",
       "certifications": "certificazioni (separate da virgola)",
       "languages": "livelli linguistici",
-      "languageCode": "codice (en)",
-      "languageLevel": "livello (madrelingua)",
+      "languageCode": "codice",
+      "languageLevel": "livello",
       "salaryRanges": "fasce salariali",
+      "salaryRangesHint": "una riga per ogni seniority a cui ti candidi — viene riportata tale e quale quando un modulo chiede le aspettative",
       "seniority": "seniority",
       "min": "min",
       "max": "max",
       "links": "link",
       "linkLabel": "etichetta",
-      "linkUrl": "url"
+      "linkUrl": "url",
+      "placeholder": {
+        "fullName": "Ada Lovelace",
+        "email": "ada@example.com",
+        "phone": "+39 340 000 0000",
+        "location": "Milano, Italia",
+        "citizenships": "portoghese, brasiliana",
+        "noticePeriod": "30 giorni",
+        "education": "Laurea in Informatica — Politecnico di Milano, 2014",
+        "certifications": "PSM I, AWS Solutions Architect Associate",
+        "languageCode": "it",
+        "languageLevel": "madrelingua / C2",
+        "linkLabel": "GitHub",
+        "linkUrl": "https://github.com/ada"
+      }
     },
     "evidence": {
       "oneLine": "riga singola",
+      "oneLineHint": "una frase, da inserire così com'è in un elenco puntato",
       "paragraph": "paragrafo",
+      "paragraphHint": "da due a quattro frasi — la situazione, cosa hai fatto, cosa è cambiato. è la versione che diventa il testo della lettera di presentazione.",
       "overrides": "versioni italiano / spagnolo (opzionali — fissate una volta impostate)",
+      "overridesHint": "l'inglese è la versione canonica. lasciale vuote e vengono tradotte al momento della generazione; incolla una traduzione già approvata e da lì in poi viene usata tale e quale.",
       "oneLineIt": "riga singola (it)",
       "oneLineEs": "riga singola (es)",
       "paragraphIt": "paragrafo (it)",
       "paragraphEs": "paragrafo (es)",
       "metrics": "metriche (separate da virgola)",
-      "add": "aggiungi prova"
+      "metricsHint": "i numeri concreti, tenuti qui perché restino identici in ogni candidatura",
+      "tagsHint": "confrontati con l'annuncio per decidere quali prove usare",
+      "empty": "ancora nessuna prova — aggiungi la prima qui sotto.",
+      "add": "aggiungi prova",
+      "placeholder": {
+        "oneLine": "Ridotta del 38% la spesa cloud in due trimestri senza mancare uno SLA.",
+        "paragraph": "I costi infrastrutturali erano cresciuti di 4 volte in un anno a traffico invariato. Ho analizzato i tre servizi più pesanti, spostato lo storage freddo su un tier più economico e riscritto la policy di retention. La spesa è scesa del 38% in due trimestri, senza mancare nessun obiettivo di disponibilità.",
+        "metrics": "38% di costi in meno, 240k € risparmiati all'anno",
+        "tags": "cloud, costi, piattaforma"
+      }
+    },
+    "voice": {
+      "placeholder": "- prima persona, passato prossimo, senza giri di parole\n- un'idea per frase; mai oltre le 25 parole\n- da non usare mai: leverage, sinergia, appassionato, rockstar\n- prima il numero, poi l'aggettivo\n- apri con cosa è cambiato, non con chi sono"
     },
     "cv": {
       "en": "inglese",
       "it": "italiano",
-      "es": "spagnolo"
+      "es": "spagnolo",
+      "placeholder": "# Ada Lovelace\nMilano, Italia · ada@example.com · github.com/ada\n\n## Esperienza\n\n### Senior Product Manager — Acme (2021–oggi)\n- Rifatta la piattaforma di fatturazione; pagamenti falliti -22%.\n- Condotta discovery con 40 clienti per ridefinire la roadmap 2023.\n\n## Istruzione\n\nLaurea in Informatica — Politecnico di Milano, 2014"
     }
   }
 }

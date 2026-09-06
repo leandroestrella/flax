@@ -143,7 +143,9 @@
       "en": "inglese",
       "it": "italiano",
       "es": "spagnolo",
-      "placeholder": "# Ada Lovelace\nMilano, Italia · ada@example.com · github.com/ada\n\n## Esperienza\n\n### Senior Product Manager — Acme (2021–oggi)\n- Rifatta la piattaforma di fatturazione; pagamenti falliti -22%.\n- Condotta discovery con 40 clienti per ridefinire la roadmap 2023.\n\n## Istruzione\n\nLaurea in Informatica — Politecnico di Milano, 2014"
+      "placeholder": "# Ada Lovelace\nMilano, Italia · ada@example.com · github.com/ada\n\n## Esperienza\n\n### Senior Product Manager — Acme (2021–oggi)\n- Rifatta la piattaforma di fatturazione; pagamenti falliti -22%.\n- Condotta discovery con 40 clienti per ridefinire la roadmap 2023.\n\n## Istruzione\n\nLaurea in Informatica — Politecnico di Milano, 2014",
+      "unsaved": "modifiche non salvate",
+      "savesAll": "il salvataggio scrive tutte le lingue che hai modificato, non solo quella a schermo. il puntino segnala una scheda con modifiche non salvate."
     }
   }
 }

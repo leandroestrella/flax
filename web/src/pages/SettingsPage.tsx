@@ -104,6 +104,11 @@ export function SettingsPage() {
         ))}
       </div>
 
+      <div className="flex flex-col gap-1">
+        <p className="text-sm leading-relaxed text-muted-foreground">{t(`settings.intro.${tab}`)}</p>
+        <p className="text-xs text-muted-foreground/70">{t('settings.sample')}</p>
+      </div>
+
       {loading && <p className="text-sm text-muted-foreground">{t('list.loading')}</p>}
       {error && <p className="text-sm text-destructive">{error}</p>}
 

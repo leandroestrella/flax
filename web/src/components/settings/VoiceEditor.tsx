@@ -38,6 +38,7 @@ export function VoiceEditor({ value, onSave }: Props) {
       <Textarea
         value={content}
         onChange={(e) => setContent(e.target.value)}
+        placeholder={t('settings.voice.placeholder')}
         className="min-h-64 font-mono text-sm"
       />
       {error && <p className="text-sm text-destructive">{error}</p>}

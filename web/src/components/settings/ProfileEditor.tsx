@@ -8,16 +8,10 @@ import { useTranslation } from 'react-i18next'
 import { PlusIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { CsvInput } from '@/components/CsvInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Profile, ProfileLanguage, ProfileLink, SalaryRange } from '@/api/types'
-
-function splitCsv(value: string): string[] {
-  return value
-    .split(',')
-    .map((v) => v.trim())
-    .filter(Boolean)
-}
 
 interface Props {
   value: Profile
@@ -74,26 +68,48 @@ export function ProfileEditor({ value, onSave }: Props) {
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="fullName">{t('settings.profile.fullName')}</Label>
-          <Input id="fullName" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
+          <Input
+            id="fullName"
+            value={form.fullName}
+            onChange={(e) => set('fullName', e.target.value)}
+            placeholder={t('settings.profile.placeholder.fullName')}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="email">{t('settings.profile.email')}</Label>
-          <Input id="email" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+          <Input
+            id="email"
+            type="email"
+            value={form.email}
+            onChange={(e) => set('email', e.target.value)}
+            placeholder={t('settings.profile.placeholder.email')}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone">{t('settings.profile.phone')}</Label>
-          <Input id="phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+          <Input
+            id="phone"
+            value={form.phone}
+            onChange={(e) => set('phone', e.target.value)}
+            placeholder={t('settings.profile.placeholder.phone')}
+          />
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="location">{t('settings.profile.location')}</Label>
-          <Input id="location" value={form.location} onChange={(e) => set('location', e.target.value)} />
+          <Input
+            id="location"
+            value={form.location}
+            onChange={(e) => set('location', e.target.value)}
+            placeholder={t('settings.profile.placeholder.location')}
+          />
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="citizenships">{t('settings.profile.citizenships')}</Label>
-          <Input
+          <CsvInput
             id="citizenships"
-            value={form.citizenships.join(', ')}
-            onChange={(e) => set('citizenships', splitCsv(e.target.value))}
+            value={form.citizenships}
+            onChange={(next) => set('citizenships', next)}
+            placeholder={t('settings.profile.placeholder.citizenships')}
           />
         </div>
         <div className="col-span-2 flex items-center gap-2">
@@ -106,22 +122,29 @@ export function ProfileEditor({ value, onSave }: Props) {
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="noticePeriod">{t('settings.profile.noticePeriod')}</Label>
-          <Input id="noticePeriod" value={form.noticePeriod} onChange={(e) => set('noticePeriod', e.target.value)} />
+          <Input
+            id="noticePeriod"
+            value={form.noticePeriod}
+            onChange={(e) => set('noticePeriod', e.target.value)}
+            placeholder={t('settings.profile.placeholder.noticePeriod')}
+          />
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="education">{t('settings.profile.education')}</Label>
-          <Input
+          <CsvInput
             id="education"
-            value={form.education.join(', ')}
-            onChange={(e) => set('education', splitCsv(e.target.value))}
+            value={form.education}
+            onChange={(next) => set('education', next)}
+            placeholder={t('settings.profile.placeholder.education')}
           />
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="certifications">{t('settings.profile.certifications')}</Label>
-          <Input
+          <CsvInput
             id="certifications"
-            value={form.certifications.join(', ')}
-            onChange={(e) => set('certifications', splitCsv(e.target.value))}
+            value={form.certifications}
+            onChange={(next) => set('certifications', next)}
+            placeholder={t('settings.profile.placeholder.certifications')}
           />
         </div>
       </div>
@@ -134,13 +157,15 @@ export function ProfileEditor({ value, onSave }: Props) {
         renderRow={(row: ProfileLanguage, i) => (
           <>
             <Input
-              placeholder={t('settings.profile.languageCode')}
+              placeholder={t('settings.profile.placeholder.languageCode')}
+              aria-label={t('settings.profile.languageCode')}
               value={row.code}
               onChange={(e) => updateRow('languages', i, { code: e.target.value })}
               className="w-24"
             />
             <Input
-              placeholder={t('settings.profile.languageLevel')}
+              placeholder={t('settings.profile.placeholder.languageLevel')}
+              aria-label={t('settings.profile.languageLevel')}
               value={row.level}
               onChange={(e) => updateRow('languages', i, { level: e.target.value })}
               className="flex-1"
@@ -151,6 +176,7 @@ export function ProfileEditor({ value, onSave }: Props) {
 
       <RowSection
         title={t('settings.profile.salaryRanges')}
+        hint={t('settings.profile.salaryRangesHint')}
         rows={form.salaryRanges}
         onAdd={() => addRow('salaryRanges', { currency: '', seniority: '', period: '', min: null, max: null })}
         onRemove={(i) => removeRow('salaryRanges', i)}
@@ -200,13 +226,15 @@ export function ProfileEditor({ value, onSave }: Props) {
         renderRow={(row: ProfileLink, i) => (
           <>
             <Input
-              placeholder={t('settings.profile.linkLabel')}
+              placeholder={t('settings.profile.placeholder.linkLabel')}
+              aria-label={t('settings.profile.linkLabel')}
               value={row.label}
               onChange={(e) => updateRow('links', i, { label: e.target.value })}
               className="w-32"
             />
             <Input
-              placeholder={t('settings.profile.linkUrl')}
+              placeholder={t('settings.profile.placeholder.linkUrl')}
+              aria-label={t('settings.profile.linkUrl')}
               value={row.url}
               onChange={(e) => updateRow('links', i, { url: e.target.value })}
               className="flex-1"
@@ -225,12 +253,14 @@ export function ProfileEditor({ value, onSave }: Props) {
 
 function RowSection<T>({
   title,
+  hint,
   rows,
   renderRow,
   onAdd,
   onRemove,
 }: {
   title: string
+  hint?: string
   rows: T[]
   renderRow: (row: T, index: number) => React.ReactNode
   onAdd: () => void
@@ -240,6 +270,7 @@ function RowSection<T>({
   return (
     <div className="flex flex-col gap-2">
       <Label>{title}</Label>
+      {hint && <p className="-mt-1 text-xs text-muted-foreground">{hint}</p>}
       <div className="flex flex-col gap-2">
         {rows.map((row, i) => (
           <div key={i} className="flex items-center gap-2">

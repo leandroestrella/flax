@@ -54,6 +54,7 @@ export function CvEditor({ value, onSave }: Props) {
       <Textarea
         value={drafts[active]}
         onChange={(e) => setDrafts((prev) => ({ ...prev, [active]: e.target.value }))}
+        placeholder={t('settings.cv.placeholder')}
         className="min-h-64 font-mono text-sm"
       />
       {error && <p className="text-sm text-destructive">{error}</p>}

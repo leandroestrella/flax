@@ -1,51 +1,174 @@
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
+import { createPortal } from 'react-dom'
 import { SettingsIcon } from 'lucide-react'
+import { cn } from 'cn'
 import { hasBackend } from '@/config'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { ApplicationsPage } from '@/pages/ApplicationsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
-import { Button } from '@/components/ui/button'
+import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { AdminSlotContext, SubHeaderContext } from '@/components/subheader'
+import { useHideOnScroll } from '@/hooks/useHideOnScroll'
 
-function Content() {
+/**
+ * App shell shared with `georgie`/`linkulino`: a sticky header (wordmark, then
+ * a language/nav row, then a sign-in row with a slot for a page's write-gated
+ * admin action, then a slot for the rest of a page's toolbar) and a sticky
+ * footer (portfolio · mascot with hover lightbox · repo), both sliding out of
+ * the way on scroll-down and back on scroll-up.
+ */
+function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
   const { status, isAuthorized, configured } = useAuth()
   const location = useLocation()
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null)
+  const [adminSlot, setAdminSlot] = useState<HTMLDivElement | null>(null)
+  const [avatarHovered, setAvatarHovered] = useState(false)
+  const hidden = useHideOnScroll()
 
   const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized)
   const onSettings = location.pathname === '/settings'
+  // Nothing worth hovering into while auth is still resolving or the app is asking to sign in.
+  const avatarHoverDisabled = status === 'loading' || locked
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex items-center justify-between gap-2 border-b border-border/60 p-4">
-        <h1 className="text-lg font-semibold">
-          <Link to="/" className="rounded-sm outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-ring/50">
-            {t('app.name')}
-          </Link>
-        </h1>
-        <div className="flex items-center gap-1">
-          {!locked && (
-            <Button asChild variant={onSettings ? 'secondary' : 'ghost'} size="icon-sm">
-              <Link to={onSettings ? '/' : '/settings'} aria-label={t('settings.title')}>
-                <SettingsIcon />
-              </Link>
-            </Button>
-          )}
+    <div className="flex min-h-svh flex-col">
+      <header
+        className={cn(
+          'sticky top-0 z-30 border-b bg-background/90 backdrop-blur transition-transform duration-200',
+          hidden && '-translate-y-full',
+        )}
+      >
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 shrink items-center gap-2.5">
+            <Link to="/" className="min-w-0">
+              <h1 className="truncate text-lg leading-none font-semibold lowercase tracking-tight sm:text-xl">
+                {t('app.name')}
+              </h1>
+              {/* The tagline is charming but costs a line on a phone. */}
+              <p className="hidden truncate text-xs text-muted-foreground sm:block">{t('app.tagline')}</p>
+            </Link>
+          </div>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher />
+            {!locked && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to={onSettings ? '/' : '/settings'}
+                    aria-label={t('settings.title')}
+                    className={cn('rounded-md p-2 hover:bg-accent', onSettings && 'bg-accent')}
+                  >
+                    <SettingsIcon className="size-5" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>{t('settings.title')}</TooltipContent>
+              </Tooltip>
+            )}
+          </div>
+        </div>
+        {/* Row 2: a page's write-gated admin action (left, e.g. "add application") +
+            sign-in/avatar/sign-out (right) — always its own row below the brand row. */}
+        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-3 sm:px-6">
+          <div ref={setAdminSlot} className="flex items-center gap-2" />
           <AuthBar />
         </div>
+        {/* Pages portal their sticky toolbar here (see useSubHeaderContainer). */}
+        <div ref={setSlot} />
       </header>
-      {locked ? (
-        <main className="flex flex-1 items-center justify-center">
-          <p className="text-sm text-muted-foreground">{t('app.locked')}</p>
-        </main>
-      ) : (
-        <Routes>
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<ApplicationsPage />} />
-        </Routes>
-      )}
+
+      <AdminSlotContext value={adminSlot}>
+        <SubHeaderContext value={slot}>
+          <main className="flex-1">
+            {locked ? (
+              <div className="flex flex-1 items-center justify-center py-12">
+                <p className="text-sm text-muted-foreground">{t('app.locked')}</p>
+              </div>
+            ) : (
+              children
+            )}
+          </main>
+        </SubHeaderContext>
+      </AdminSlotContext>
+
+      {/* Footer: the author's portfolio (left), the mascot (center — a hover
+          lightbox, suppressed while there's nothing to show behind it), this
+          project's source (right). A 3-column grid, not flex justify-between,
+          so the mascot sits at the true horizontal center regardless of how
+          the two side links' widths compare. Sticky to the viewport bottom,
+          mirroring the sticky header, and driven by the same
+          useHideOnScroll signal. */}
+      <footer
+        className={cn(
+          'sticky bottom-0 z-30 border-t bg-background/90 backdrop-blur transition-transform duration-200',
+          hidden && 'translate-y-full',
+        )}
+      >
+        <div className="mx-auto grid w-full max-w-3xl grid-cols-3 items-center px-4 py-4 sm:px-6">
+          <a
+            href="https://www.leandroestrella.com/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t('nav.portfolio')}
+            title={t('nav.portfolio')}
+            className="justify-self-start opacity-70 transition-opacity hover:opacity-100"
+          >
+            <img
+              src="https://www.leandroestrella.com/img/favicon.ico"
+              alt=""
+              className="size-6 rounded-sm"
+            />
+          </a>
+          {/* The mascot's own /about link + hover lightbox (frameless — just the
+              image), suppressed via avatarHoverDisabled while auth is still
+              resolving or the app is asking the visitor to sign in. */}
+          <div className="relative justify-self-center">
+            <Link
+              to="/about"
+              aria-label={t('nav.about')}
+              onMouseEnter={() => !avatarHoverDisabled && setAvatarHovered(true)}
+              onMouseLeave={() => setAvatarHovered(false)}
+            >
+              <img src="/flax.png" alt="" className="w-8 sm:w-10" />
+            </Link>
+            {avatarHovered &&
+              !avatarHoverDisabled &&
+              createPortal(
+                <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center">
+                  <img src="/flax.png" alt="" className="w-64 max-w-[80vw] sm:w-80" />
+                </div>,
+                document.body,
+              )}
+          </div>
+          <a
+            href="https://github.com/leandroestrella/flax"
+            target="_blank"
+            rel="noreferrer"
+            aria-label={t('nav.repo')}
+            title={t('nav.repo')}
+            className="justify-self-end text-muted-foreground opacity-80 transition hover:text-foreground hover:opacity-100"
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="size-6 fill-current">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+            </svg>
+          </a>
+        </div>
+      </footer>
     </div>
+  )
+}
+
+function Content() {
+  return (
+    <Routes>
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route path="*" element={<ApplicationsPage />} />
+    </Routes>
   )
 }
 
@@ -53,7 +176,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Content />
+        <Layout>
+          <Content />
+        </Layout>
       </AuthProvider>
     </BrowserRouter>
   )

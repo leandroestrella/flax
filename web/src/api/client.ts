@@ -28,6 +28,7 @@ import {
   type ApplicationPatch,
   type CvLanguage,
   type EvidenceItem,
+  type GeneratedPrompt,
   type GenerateRequest,
   type Interview,
   type InterviewPatch,
@@ -234,14 +235,39 @@ function base64ToUtf8(b64: string): string {
 
 /**
  * Answers every question in `request`, in order — one backend call
- * regardless of question count (see apps-script/generate.js). Requires
- * `ANTHROPIC_API_KEY` to be configured server-side; throws a clear
- * `ApiError` otherwise rather than silently returning nothing.
+ * regardless of question count (see apps-script/generate.js). Requires a
+ * provider key server-side; throws a clear `ApiError` naming the free
+ * options otherwise, rather than silently returning nothing.
  */
 export async function generateAnswers(request: GenerateRequest): Promise<string[]> {
   if (!hasBackend) return mockGenerateAnswers(request)
   const data = await post<{ answers: string[] }>({ action: 'generate', ...request })
   return data.answers
+}
+
+/**
+ * Assembles the same prompt `generateAnswers` would send, but stops there —
+ * no model is called, so this needs no API key, no provider account and
+ * costs nothing. Manual mode shows the result to copy into whichever
+ * assistant the user already has.
+ */
+export async function buildPrompt(request: GenerateRequest): Promise<GeneratedPrompt> {
+  if (!hasBackend) return mockBuildPrompt(request)
+  const data = await post<{ prompt: GeneratedPrompt }>({ action: 'buildPrompt', ...request })
+  return data.prompt
+}
+
+/**
+ * Mock mode has no backend to assemble the prompt, so it builds a
+ * recognisable stand-in — enough to exercise the copy/paste flow offline,
+ * clearly not the real prompt.
+ */
+function mockBuildPrompt(request: GenerateRequest): GeneratedPrompt {
+  const questions = request.questions.map((q, i) => `${i + 1}. ${q.text}`).join('\n')
+  return {
+    system: `[mock] system prompt\n\nVoice:\n${request.voice}\n\nProfile: ${JSON.stringify(request.profile)}`,
+    user: `[mock] Job description:\n${request.jd}\n\nQuestions:\n${questions}\n\nRespond with {"answers": [...]} — exactly ${request.questions.length}.`,
+  }
 }
 
 /**

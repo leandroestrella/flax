@@ -86,10 +86,25 @@
     "matches": "matches {{key}}",
     "new": "new",
     "copy": "copy",
-    "generate_one": "generate {{count}} answer",
-    "generate_other": "generate {{count}} answers",
-    "generating": "generating…",
-    "saveToBank": "save answers to question bank"
+    "generate_one": "generate {{count}} answer automatically",
+    "generate_other": "generate {{count}} answers automatically",
+    "generating": "working…",
+    "autoHint": "automatic answering needs an ai key configured on the backend — the copy-the-prompt route above needs none.",
+    "saveToBank": "save answers to question bank",
+    "manual": {
+      "title": "answer with your own assistant",
+      "hint": "builds the full prompt — voice, profile, cv, proof points and similar past answers — with no ai call and no key. paste it into whichever assistant you already pay for, then paste the reply back.",
+      "buildPrompt": "build the prompt",
+      "copyPrompt": "copy prompt",
+      "copied": "copied",
+      "showPrompt": "show the prompt",
+      "paste": "the reply",
+      "pasteHint": "paste the whole reply — the json, code fence and any chatter around it are all fine.",
+      "apply": "fill in the answers",
+      "placeholder": {
+        "paste": "{\"answers\": [\"…\"]}"
+      }
+    }
   },
   "settings": {
     "title": "settings",

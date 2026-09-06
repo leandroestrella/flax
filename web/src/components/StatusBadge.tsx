@@ -3,7 +3,7 @@ import { STATUS_META } from '@/lib/status'
 import type { ApplicationStatus } from '@/api/types'
 import { cn } from 'cn'
 
-/** Status pill: icon + colour together, per LNDR-71 (never colour alone). */
+/** Status pill: icon + colour together, never colour alone — the icon is what carries the meaning. */
 export function StatusBadge({ status, className }: { status: ApplicationStatus; className?: string }) {
   const { t } = useTranslation()
   const meta = STATUS_META[status]

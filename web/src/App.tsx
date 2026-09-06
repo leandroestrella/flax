@@ -3,13 +3,14 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
-import { SettingsIcon } from 'lucide-react'
+import { SettingsIcon, SparklesIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { hasBackend } from '@/config'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { ApplicationsPage } from '@/pages/ApplicationsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
+import { GeneratePage } from '@/pages/GeneratePage'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AdminSlotContext, SubHeaderContext } from '@/components/subheader'
@@ -64,6 +65,20 @@ function Layout({ children }: { children: ReactNode }) {
           </div>
           <div className="flex items-center gap-2">
             <LanguageSwitcher />
+            {!locked && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to="/generate"
+                    aria-label={t('generate.title')}
+                    className={cn('rounded-md p-2 hover:bg-accent', location.pathname === '/generate' && 'bg-accent')}
+                  >
+                    <SparklesIcon className="size-5" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>{t('generate.title')}</TooltipContent>
+              </Tooltip>
+            )}
             {!locked && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -176,6 +191,7 @@ function Content() {
     <Suspense fallback={null}>
       <Routes>
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/generate" element={<GeneratePage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<ApplicationsPage />} />
       </Routes>

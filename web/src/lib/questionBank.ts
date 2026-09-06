@@ -43,6 +43,22 @@ export interface QuestionMatch {
   score: number
 }
 
+/** Every entry's best score against `query`, sorted highest first — the shared scoring pass behind both `matchQuestion` and `topMatches`. */
+function scoreAll(entries: QuestionBankEntry[], query: string): QuestionMatch[] {
+  const queryTokens = new Set(tokenize(query))
+  if (queryTokens.size === 0) return []
+
+  return entries
+    .map((entry) => {
+      let best = 0
+      for (const variant of [entry.question, ...entry.variants]) {
+        best = Math.max(best, jaccard(queryTokens, new Set(tokenize(variant))))
+      }
+      return { entry, score: best }
+    })
+    .sort((a, b) => b.score - a.score)
+}
+
 /**
  * Best match for `query` among `entries`, scored against every stored
  * variant (not just the entry's label) so an entry seen phrased five
@@ -54,17 +70,22 @@ export function matchQuestion(
   query: string,
   threshold = 0.3,
 ): QuestionMatch | null {
-  const queryTokens = new Set(tokenize(query))
-  if (queryTokens.size === 0) return null
-
-  let best: QuestionMatch | null = null
-  for (const entry of entries) {
-    for (const variant of [entry.question, ...entry.variants]) {
-      const score = jaccard(queryTokens, new Set(tokenize(variant)))
-      if (!best || score > best.score) best = { entry, score }
-    }
-  }
+  const best = scoreAll(entries, query)[0]
   return best && best.score >= threshold ? best : null
+}
+
+/**
+ * The `limit` closest entries to `query`, regardless of threshold — used as
+ * few-shot examples for a genuinely new question: even a loose
+ * match is useful context for *how* this person answers, not *what* the
+ * answer is, so this deliberately skips `matchQuestion`'s reuse threshold.
+ * Zero-score entries are still excluded — an unrelated example is worse
+ * than fewer examples.
+ */
+export function topMatches(entries: QuestionBankEntry[], query: string, limit = 3): QuestionMatch[] {
+  return scoreAll(entries, query)
+    .filter((m) => m.score > 0)
+    .slice(0, limit)
 }
 
 /** Slugifies free text into a canonical key, e.g. "What's your notice period?" → "whats_your_notice_period". */

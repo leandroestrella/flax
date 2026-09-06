@@ -163,3 +163,29 @@ export interface QuestionBankEntry {
   tags: string[]
   updatedAt: string
 }
+
+// ---------------------------------------------------------------------------
+// AI answer generation — see apps-script/generate.js
+// ---------------------------------------------------------------------------
+
+/** A past Q&A pair shown to the model as a style/consistency reference (see `lib/questionBank.ts`'s `topMatches`). */
+export interface FewShotExample {
+  question: string
+  answer: string
+}
+
+/** One question to answer, with the few-shot examples already picked for it client-side. */
+export interface GenerateQuestion {
+  text: string
+  fewShot: FewShotExample[]
+}
+
+/** Request body for the `generate` backend action — see apps-script/generate.js's `generateAnswers_`. */
+export interface GenerateRequest {
+  jd: string
+  voice: string
+  profile: Profile
+  cv: string
+  evidence: EvidenceItem[]
+  questions: GenerateQuestion[]
+}

@@ -75,12 +75,14 @@
     "tab": {
       "profile": "profilo",
       "evidence": "prove",
+      "questionBank": "domande",
       "voice": "tono",
       "cv": "cv"
     },
     "intro": {
       "profile": "dati fissi su di te, letti direttamente senza nessuna chiamata all'ai — cittadinanza, preavviso, livelli linguistici, fasce salariali. compilati una volta, coprono parola per parola buona parte di ciò che chiedono i moduli di candidatura.",
       "evidence": "le tue prove: la storia e i numeri dietro ogni lavoro fatto. due o tre vengono scelte per candidatura confrontando i tag con l'annuncio, così lo stesso risultato esce sempre con le stesse cifre.",
+      "questionBank": "ogni domanda a cui hai già risposto, raccolta in un'unica voce canonica — una formulazione diversa o un'altra lingua ricade sulla stessa voce, così una domanda ricorrente si risolve con una risposta già pronta, non riscrivendola da capo.",
       "voice": "regole in forma libera, iniettate testualmente come system prompt dietro ogni risposta generata. scrivile come istruzioni a chi scrive — tono, lunghezza delle frasi, parole da evitare, affermazioni da non fare mai. markdown o righe semplici, quel che si legge meglio.",
       "cv": "il testo completo di ogni cv, così il generatore cita il documento vero e non un riassunto. il formato atteso è markdown (è così che viene salvato), ma il testo semplice viene letto allo stesso modo — incolla tutto, titoli, elenchi e date compresi. una lingua per cui non hai un cv resta vuota."
     },
@@ -143,6 +145,27 @@
         "paragraph": "I costi infrastrutturali erano cresciuti di 4 volte in un anno a traffico invariato. Ho analizzato i tre servizi più pesanti, spostato lo storage freddo su un tier più economico e riscritto la policy di retention. La spesa è scesa del 38% in due trimestri, senza mancare nessun obiettivo di disponibilità.",
         "metrics": "38% di costi in meno in due trimestri\n240k € risparmiati all’anno",
         "tags": "cloud, costi, piattaforma"
+      }
+    },
+    "questionBank": {
+      "tryQuestion": "prova una domanda",
+      "tryQuestionHint": "incolla una domanda esattamente come la pone un modulo di candidatura, e controlla se la banca dati ha già una risposta prima di scriverne una nuova.",
+      "checkBank": "controlla la banca dati",
+      "matchFound": "corrisponde a {{key}}:",
+      "noAnswerYet": "nessuna risposta salvata ancora per questa voce.",
+      "reuseThis": "sì — ricorda questa formulazione",
+      "saveAsNewInstead": "no, salva come nuova",
+      "noMatch": "nessuna corrispondenza vicina — sembra una domanda nuova.",
+      "addAsNew": "aggiungi come nuova voce",
+      "question": "domanda",
+      "answer": "risposta",
+      "variants": "altre formulazioni viste",
+      "variantsHint": "una per riga, in qualsiasi lingua — è ciò con cui viene confrontata una nuova domanda, quindi aggiungi ogni formulazione con cui l'hai vista porre",
+      "empty": "nessuna domanda salvata ancora — provane una qui sopra.",
+      "add": "aggiungi voce",
+      "placeholder": {
+        "question": "Qual è il tuo preavviso?",
+        "answer": "30 giorni."
       }
     },
     "voice": {

@@ -75,12 +75,14 @@
     "tab": {
       "profile": "profile",
       "evidence": "evidence",
+      "questionBank": "questions",
       "voice": "voice",
       "cv": "cv"
     },
     "intro": {
       "profile": "static facts about you, answered by direct lookup with no ai call — citizenship, notice period, language levels, salary bands. filled in once, this covers a large share of what application forms ask, word for word.",
       "evidence": "your proof points: the story and the numbers behind each piece of work. two or three get picked per application by matching their tags against the job description, so the same achievement always comes out with the same figures.",
+      "questionBank": "every question you've answered, under one canonical entry per question — a re-phrasing in another wording or another language collapses onto the same entry, so a recurring question gets answered by lookup, not by asking again.",
       "voice": "free-form rules, injected verbatim as the system prompt behind every generated answer. write them as instructions to a writer — tone, sentence length, words to avoid, claims never to make. markdown or plain lines, whatever reads clearly.",
       "cv": "the full text of each cv, so the generator quotes the real document instead of a summary. markdown is expected (that's how it's stored) but plain text is read the same way — paste the whole thing, headings, bullets and dates included. a language you have no cv in stays empty."
     },
@@ -143,6 +145,27 @@
         "paragraph": "Infra costs had grown 4x in a year while traffic stayed flat. I audited the three heaviest services, moved cold storage to a lower tier and rewrote the retention policy. Spend dropped 38% over two quarters, and no availability target was missed.",
         "metrics": "38% cost reduction over two quarters\n€240k saved per year",
         "tags": "cloud, cost, platform"
+      }
+    },
+    "questionBank": {
+      "tryQuestion": "try a question",
+      "tryQuestionHint": "paste a question exactly as an application form asks it, and check whether the bank already has an answer before writing a new one.",
+      "checkBank": "check bank",
+      "matchFound": "matches {{key}}:",
+      "noAnswerYet": "no answer saved for this entry yet.",
+      "reuseThis": "yes — remember this phrasing",
+      "saveAsNewInstead": "no, save as new instead",
+      "noMatch": "no close match — this looks like a new question.",
+      "addAsNew": "add as new entry",
+      "question": "question",
+      "answer": "answer",
+      "variants": "other phrasings seen",
+      "variantsHint": "one per line, any language — this is what gets matched against, so add every wording you've seen this question asked",
+      "empty": "no questions saved yet — try one above.",
+      "add": "add entry",
+      "placeholder": {
+        "question": "What is your notice period?",
+        "answer": "30 days."
       }
     },
     "voice": {

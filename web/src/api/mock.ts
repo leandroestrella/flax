@@ -4,7 +4,7 @@
  * Made-up companies and roles, never real application data — chosen to
  * cover a representative slice of statuses, languages and interview rounds.
  */
-import type { Application, EvidenceItem, Interview, Profile } from './types'
+import type { Application, EvidenceItem, Interview, Profile, QuestionBankEntry } from './types'
 
 export const MOCK_APPLICATIONS: Application[] = [
   {
@@ -167,6 +167,36 @@ export const MOCK_EVIDENCE: EvidenceItem[] = [
     },
     metrics: ['0 → 1,000+ active connections'],
     tags: ['growth', 'onboarding', 'plg'],
+  },
+]
+
+export const MOCK_QUESTIONS: QuestionBankEntry[] = [
+  {
+    id: 'QST-1',
+    key: 'notice_period',
+    question: 'What is your notice period?',
+    variants: ['What is your notice period?', 'Qual è il tuo preavviso?', 'When can you start?'],
+    answer: '30 days.',
+    tags: ['logistics'],
+    updatedAt: '2026-06-01T09:00:00.000Z',
+  },
+  {
+    id: 'QST-2',
+    key: 'right_to_work_eu',
+    question: 'Do you have the right to work in the EU?',
+    variants: ['Do you have the right to work in the EU?', 'Hai il permesso di lavorare in UE?'],
+    answer: 'Yes — EU citizen, no sponsorship needed.',
+    tags: ['visa', 'eligibility'],
+    updatedAt: '2026-05-20T09:00:00.000Z',
+  },
+  {
+    id: 'QST-3',
+    key: 'why_this_company',
+    question: 'Why do you want to work here?',
+    variants: ['Why do you want to work here?', 'Perché vuoi lavorare per noi?'],
+    answer: 'One entry per application, in practice — kept here only as a placeholder for the shape.',
+    tags: ['motivation'],
+    updatedAt: '2026-04-10T09:00:00.000Z',
   },
 ]
 

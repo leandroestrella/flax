@@ -143,3 +143,23 @@ export interface EvidenceItem {
   metrics: string[]
   tags: string[]
 }
+
+/**
+ * A canonical question with every phrasing seen so far (any language) and
+ * the answer to reuse — "What is your notice period?", "Qual è il tuo
+ * preavviso?" and "When can you start?" all collapse to one entry keyed
+ * `notice_period`. See `lib/questionBank.ts` for the fuzzy match and
+ * docs/memory-stores.md.
+ */
+export interface QuestionBankEntry {
+  id: string
+  /** Human-readable slug, e.g. `notice_period` — auto-derived when a new entry is created, freely editable after. */
+  key: string
+  /** The phrasing shown as this entry's label — usually the first one seen. */
+  question: string
+  /** Every phrasing that has matched this entry, `question` included. */
+  variants: string[]
+  answer: string
+  tags: string[]
+  updatedAt: string
+}

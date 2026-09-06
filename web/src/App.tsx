@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
@@ -14,6 +14,11 @@ import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AdminSlotContext, SubHeaderContext } from '@/components/subheader'
 import { useHideOnScroll } from '@/hooks/useHideOnScroll'
+
+// The About page alone pulls in react-markdown/remark-gfm/rehype-raw (and,
+// dynamically, mermaid) to render the README — worth its own chunk rather
+// than bundling those into the main entry.
+const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default: m.AboutPage })))
 
 /**
  * App shell shared with `georgie`/`linkulino`: a sticky header (wordmark, then
@@ -31,7 +36,10 @@ function Layout({ children }: { children: ReactNode }) {
   const [avatarHovered, setAvatarHovered] = useState(false)
   const hidden = useHideOnScroll()
 
-  const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized)
+  const isAbout = location.pathname === '/about'
+  // /about is the rendered README — static, no API call — so it stays reachable
+  // even while signed out, unlike the rest of the app.
+  const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized) && !isAbout
   const onSettings = location.pathname === '/settings'
   // Nothing worth hovering into while auth is still resolving or the app is asking to sign in.
   const avatarHoverDisabled = status === 'loading' || locked
@@ -165,10 +173,13 @@ function Layout({ children }: { children: ReactNode }) {
 
 function Content() {
   return (
-    <Routes>
-      <Route path="/settings" element={<SettingsPage />} />
-      <Route path="*" element={<ApplicationsPage />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="*" element={<ApplicationsPage />} />
+      </Routes>
+    </Suspense>
   )
 }
 

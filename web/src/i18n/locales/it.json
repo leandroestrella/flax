@@ -7,7 +7,8 @@
   "nav": {
     "portfolio": "leandro estrella — portfolio",
     "about": "info su flax",
-    "repo": "codice su github"
+    "repo": "codice su github",
+    "back": "torna alle candidature"
   },
   "auth": {
     "notConfigured": "accesso non configurato (VITE_GOOGLE_CLIENT_ID non impostato)",

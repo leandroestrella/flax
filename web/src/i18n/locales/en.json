@@ -7,7 +7,8 @@
   "nav": {
     "portfolio": "leandro estrella — portfolio",
     "about": "about flax",
-    "repo": "source on github"
+    "repo": "source on github",
+    "back": "back to applications"
   },
   "auth": {
     "notConfigured": "sign-in not configured (VITE_GOOGLE_CLIENT_ID unset)",

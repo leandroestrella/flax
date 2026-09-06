@@ -12,6 +12,8 @@ export const LANGUAGES = [
   { code: 'es', label: 'Español', flag: '🇪🇸' },
 ] as const
 
+export type LanguageCode = (typeof LANGUAGES)[number]['code']
+
 void i18next
   .use(LanguageDetector)
   .use(initReactI18next)

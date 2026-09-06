@@ -64,11 +64,18 @@
   "settings": {
     "title": "settings",
     "addRow": "add row",
+    "sample": "greyed-out text is an example, not saved content",
     "tab": {
       "profile": "profile",
       "evidence": "evidence",
       "voice": "voice",
       "cv": "cv"
+    },
+    "intro": {
+      "profile": "static facts about you, answered by direct lookup with no ai call — citizenship, notice period, language levels, salary bands. filled in once, this covers a large share of what application forms ask, word for word.",
+      "evidence": "your proof points: the story and the numbers behind each piece of work. two or three get picked per application by matching their tags against the job description, so the same achievement always comes out with the same figures.",
+      "voice": "free-form rules, injected verbatim as the system prompt behind every generated answer. write them as instructions to a writer — tone, sentence length, words to avoid, claims never to make. markdown or plain lines, whatever reads clearly.",
+      "cv": "the full text of each cv, so the generator quotes the real document instead of a summary. markdown is expected (that's how it's stored) but plain text is read the same way — paste the whole thing, headings, bullets and dates included. a language you have no cv in stays empty."
     },
     "profile": {
       "fullName": "full name",
@@ -81,31 +88,62 @@
       "education": "education (comma-separated)",
       "certifications": "certifications (comma-separated)",
       "languages": "language levels",
-      "languageCode": "code (en)",
-      "languageLevel": "level (native)",
+      "languageCode": "code",
+      "languageLevel": "level",
       "salaryRanges": "salary ranges",
+      "salaryRangesHint": "one row per seniority you apply at — quoted straight back when a form asks for expectations",
       "seniority": "seniority",
       "min": "min",
       "max": "max",
       "links": "links",
       "linkLabel": "label",
-      "linkUrl": "url"
+      "linkUrl": "url",
+      "placeholder": {
+        "fullName": "Ada Lovelace",
+        "email": "ada@example.com",
+        "phone": "+39 340 000 0000",
+        "location": "Milan, Italy",
+        "citizenships": "Portuguese, Brazilian",
+        "noticePeriod": "30 days",
+        "education": "BSc Computer Science — Politecnico di Milano, 2014",
+        "certifications": "PSM I, AWS Solutions Architect Associate",
+        "languageCode": "en",
+        "languageLevel": "native / C2",
+        "linkLabel": "GitHub",
+        "linkUrl": "https://github.com/ada"
+      }
     },
     "evidence": {
       "oneLine": "one-line",
+      "oneLineHint": "one sentence, dropped straight into a bullet list",
       "paragraph": "paragraph",
+      "paragraphHint": "two to four sentences — the situation, what you did, what changed. this is the version that becomes cover-letter prose.",
       "overrides": "italian / spanish overrides (optional — frozen once set)",
+      "overridesHint": "english is canonical. leave these blank and each one gets translated at generation time; paste a translation you've already approved and it's used verbatim from then on.",
       "oneLineIt": "one-line (it)",
       "oneLineEs": "one-line (es)",
       "paragraphIt": "paragraph (it)",
       "paragraphEs": "paragraph (es)",
       "metrics": "metrics (comma-separated)",
-      "add": "add proof point"
+      "metricsHint": "the hard numbers, kept here so they read the same in every application",
+      "tagsHint": "matched against the job description to decide which proof points get used",
+      "empty": "no proof points yet — add the first one below.",
+      "add": "add proof point",
+      "placeholder": {
+        "oneLine": "Cut cloud spend 38% in two quarters without missing an SLA.",
+        "paragraph": "Infra costs had grown 4x in a year while traffic stayed flat. I audited the three heaviest services, moved cold storage to a lower tier and rewrote the retention policy. Spend dropped 38% over two quarters, and no availability target was missed.",
+        "metrics": "38% cost reduction, €240k saved per year",
+        "tags": "cloud, cost, platform"
+      }
+    },
+    "voice": {
+      "placeholder": "- first person, past tense, no hedging\n- one idea per sentence; nothing over 25 words\n- never use: leverage, synergy, passionate, rockstar\n- name the number before the adjective\n- open with what changed, not with who I am"
     },
     "cv": {
       "en": "english",
       "it": "italian",
-      "es": "spanish"
+      "es": "spanish",
+      "placeholder": "# Ada Lovelace\nMilan, Italy · ada@example.com · github.com/ada\n\n## Experience\n\n### Senior Product Manager — Acme (2021–present)\n- Rebuilt the billing platform; cut failed payments 22%.\n- Ran discovery with 40 customers to reset the 2023 roadmap.\n\n## Education\n\nBSc Computer Science — Politecnico di Milano, 2014"
     }
   }
 }

@@ -34,6 +34,7 @@ export interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client'
+const TOKEN_STORAGE_KEY = 'flax.idToken'
 
 /** Decodes the payload of a JWT (no verification — display only). */
 function decodeJwt(token: string): Record<string, unknown> {
@@ -46,6 +47,20 @@ function decodeJwt(token: string): Record<string, unknown> {
       .join(''),
   )
   return JSON.parse(json)
+}
+
+/**
+ * Whether a stored token is unusable. Treats "expires in the next minute" as
+ * already expired, so we don't restore a session only for the very next
+ * request to be rejected mid-flight.
+ */
+function tokenUnusable(token: string): boolean {
+  try {
+    const exp = Number(decodeJwt(token).exp ?? 0)
+    return !exp || exp * 1000 <= Date.now() + 60_000
+  } catch {
+    return true
+  }
 }
 
 /** Loads the GIS client script once; resolves when `window.google` is ready. */
@@ -77,13 +92,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [googleReady, setGoogleReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const tokenRef = useRef<string | null>(null)
+  /** True while a stored token is being re-validated, to keep GIS from racing it. */
+  const restoringRef = useRef(false)
 
   // Reads and writes carry the current ID token; register the provider once.
   useEffect(() => {
     setIdTokenProvider(() => tokenRef.current)
   }, [])
 
-  const handleCredential = useCallback(async (credential: string) => {
+  /**
+   * `restored` marks a token replayed from a previous visit rather than one the
+   * user just consented to. The distinction only matters when re-validation
+   * fails: an interactive sign-in that fails deserves a visible error, while a
+   * stale stored token should quietly drop back to signed-out.
+   */
+  const handleCredential = useCallback(async (credential: string, restored = false) => {
     tokenRef.current = credential
     try {
       const claims = decodeJwt(credential)
@@ -98,9 +121,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus('signed-in')
       if (!me.authorized) setError(`Signed in, but not on the allowlist (${me.reason}).`)
       else setError(null)
+      // Only worth replaying a token the backend actually accepted.
+      if (me.authorized) localStorage.setItem(TOKEN_STORAGE_KEY, credential)
+      else localStorage.removeItem(TOKEN_STORAGE_KEY)
     } catch (err) {
-      setError(String(err))
-      setStatus('signed-in')
+      if (restored) {
+        // Revoked, expired server-side, or the backend is unreachable. Showing
+        // a locked door here would be wrong — the visitor never asked to sign
+        // in on this load. Bin the token and fall through to signed-out.
+        tokenRef.current = null
+        localStorage.removeItem(TOKEN_STORAGE_KEY)
+        setUser(null)
+        setError(null)
+        setStatus('anonymous')
+      } else {
+        setError(String(err))
+        setStatus('signed-in')
+      }
+    } finally {
+      restoringRef.current = false
     }
   }, [])
 
@@ -117,6 +156,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!hasBackend || !configured) return
     let cancelled = false
+
+    // Restore a still-valid session from a previous tab/visit, so a refresh
+    // or a fresh tab doesn't sign the user back out.
+    const stored = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (stored && !tokenUnusable(stored)) {
+      restoringRef.current = true
+      void handleCredential(stored, true)
+    } else if (stored) {
+      localStorage.removeItem(TOKEN_STORAGE_KEY)
+    }
+
     loadGsi()
       .then(() => {
         if (cancelled || !window.google) return
@@ -127,16 +177,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           cancel_on_tap_outside: true,
         })
         setGoogleReady(true)
-        setStatus('anonymous')
+        // A restore that already landed (or is in flight) leaves a token
+        // behind; don't undo it by flipping back to anonymous underneath it.
+        if (!restoringRef.current && !tokenRef.current) setStatus('anonymous')
       })
       .catch((err) => {
         setError(String(err))
-        setStatus('anonymous')
+        if (!restoringRef.current && !tokenRef.current) setStatus('anonymous')
       })
     return () => {
       cancelled = true
     }
   }, [configured, handleCredential])
+
+  // Backstop: `status` gates the app behind a loading state, so any restore
+  // path that doesn't resolve (backend unreachable, GIS script wedged) must
+  // not leave the user stuck there indefinitely.
+  useEffect(() => {
+    if (status !== 'loading') return
+    const id = setTimeout(() => {
+      restoringRef.current = false
+      setStatus('anonymous')
+    }, 50_000)
+    return () => clearTimeout(id)
+  }, [status])
 
   const signIn = useCallback(() => {
     window.google?.accounts.id.prompt()
@@ -144,6 +208,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     tokenRef.current = null
+    localStorage.removeItem(TOKEN_STORAGE_KEY)
     window.google?.accounts.id.disableAutoSelect()
     setUser(null)
     setIsAuthorized(false)

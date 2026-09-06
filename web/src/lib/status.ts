@@ -1,8 +1,7 @@
 /**
  * Visual mapping for application status: an icon (so meaning survives without
  * colour) plus a colour class, per Linear/Jira/Monday/Trello's pattern of a
- * status pill carrying shape and colour together — see plan.md §5 and
- * LNDR-71.
+ * status pill carrying shape and colour together — see plan.md §5.
  */
 import {
   CircleDashedIcon,

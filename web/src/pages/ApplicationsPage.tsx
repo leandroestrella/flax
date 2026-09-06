@@ -1,5 +1,5 @@
 /**
- * List view — the only view (no kanban board), per plan.md §5 and LNDR-71.
+ * List view — the only view (no kanban board), per plan.md §5.
  * Rows are grouped by status with collapsible sections; terminal statuses
  * (Rejected/Withdrawn/Ghosted) start collapsed. A persistent filter bar
  * covers text search and status.

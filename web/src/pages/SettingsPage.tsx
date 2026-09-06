@@ -8,21 +8,31 @@ import {
   getCv,
   getEvidence,
   getProfile,
+  getQuestionBank,
   getVoice,
   saveCv,
   saveEvidence,
   saveProfile,
+  saveQuestionBank,
   saveVoice,
 } from '@/api/client'
-import { CV_LANGUAGES, EMPTY_PROFILE, type CvLanguage, type EvidenceItem, type Profile } from '@/api/types'
+import {
+  CV_LANGUAGES,
+  EMPTY_PROFILE,
+  type CvLanguage,
+  type EvidenceItem,
+  type Profile,
+  type QuestionBankEntry,
+} from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { ProfileEditor } from '@/components/settings/ProfileEditor'
 import { EvidenceEditor } from '@/components/settings/EvidenceEditor'
+import { QuestionBankEditor } from '@/components/settings/QuestionBankEditor'
 import { VoiceEditor } from '@/components/settings/VoiceEditor'
 import { CvEditor } from '@/components/settings/CvEditor'
 import { cn } from 'cn'
 
-const TABS = ['profile', 'evidence', 'voice', 'cv'] as const
+const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv'] as const
 type Tab = (typeof TABS)[number]
 
 export function SettingsPage() {
@@ -33,6 +43,7 @@ export function SettingsPage() {
 
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
   const [evidence, setEvidence] = useState<EvidenceItem[]>([])
+  const [questionBank, setQuestionBank] = useState<QuestionBankEntry[]>([])
   const [voice, setVoice] = useState('')
   const [cvs, setCvs] = useState<Record<CvLanguage, string>>({ en: '', it: '', es: '' })
 
@@ -42,15 +53,17 @@ export function SettingsPage() {
       setLoading(true)
       setError(null)
       try {
-        const [p, e, v, ...cvContents] = await Promise.all([
+        const [p, e, q, v, ...cvContents] = await Promise.all([
           getProfile(),
           getEvidence(),
+          getQuestionBank(),
           getVoice(),
           ...CV_LANGUAGES.map((lang) => getCv(lang)),
         ])
         if (cancelled) return
         setProfile(p)
         setEvidence(e)
+        setQuestionBank(q)
         setVoice(v)
         setCvs(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, cvContents[i]])) as Record<CvLanguage, string>)
       } catch (err) {
@@ -73,6 +86,11 @@ export function SettingsPage() {
   async function handleSaveEvidence(next: EvidenceItem[]) {
     await saveEvidence(next)
     setEvidence(next)
+  }
+
+  async function handleSaveQuestionBank(next: QuestionBankEntry[]) {
+    await saveQuestionBank(next)
+    setQuestionBank(next)
   }
 
   async function handleSaveVoice(next: string) {
@@ -116,6 +134,7 @@ export function SettingsPage() {
         <>
           {tab === 'profile' && <ProfileEditor value={profile} onSave={handleSaveProfile} />}
           {tab === 'evidence' && <EvidenceEditor value={evidence} onSave={handleSaveEvidence} />}
+          {tab === 'questionBank' && <QuestionBankEditor value={questionBank} onSave={handleSaveQuestionBank} />}
           {tab === 'voice' && <VoiceEditor value={voice} onSave={handleSaveVoice} />}
           {tab === 'cv' && <CvEditor value={cvs} onSave={handleSaveCv} />}
         </>

@@ -13,7 +13,15 @@
  */
 import { config, hasBackend } from '@/config'
 import { generateId } from './ids'
-import { MOCK_APPLICATIONS, MOCK_EVIDENCE, MOCK_INTERVIEWS, MOCK_PROFILE, MOCK_VOICE, MOCK_CVS } from './mock'
+import {
+  MOCK_APPLICATIONS,
+  MOCK_EVIDENCE,
+  MOCK_INTERVIEWS,
+  MOCK_PROFILE,
+  MOCK_QUESTIONS,
+  MOCK_VOICE,
+  MOCK_CVS,
+} from './mock'
 import {
   EMPTY_PROFILE,
   type Application,
@@ -25,6 +33,7 @@ import {
   type NewApplication,
   type NewInterview,
   type Profile,
+  type QuestionBankEntry,
 } from './types'
 
 /** Shape of every backend JSON response. */
@@ -153,6 +162,17 @@ export async function saveEvidence(items: EvidenceItem[]): Promise<void> {
   await writeMemoryFile(`${MEMORY_DIR}/evidence.json`, JSON.stringify(items, null, 2))
 }
 
+/** Fetches `questions.json`, the canonical Q&A bank, or an empty list if it hasn't been created yet. */
+export async function getQuestionBank(): Promise<QuestionBankEntry[]> {
+  const content = await readMemoryFile(`${MEMORY_DIR}/questions.json`)
+  return content ? (JSON.parse(content) as QuestionBankEntry[]) : []
+}
+
+/** Overwrites `questions.json` in full. */
+export async function saveQuestionBank(entries: QuestionBankEntry[]): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/questions.json`, JSON.stringify(entries, null, 2))
+}
+
 /** Fetches `voice.md`, injected verbatim as the generation system prompt. */
 export async function getVoice(): Promise<string> {
   return readMemoryFile(`${MEMORY_DIR}/voice.md`)
@@ -262,6 +282,7 @@ function initialMockFiles(): Record<string, string> {
   return {
     'memory/profile.json': JSON.stringify(MOCK_PROFILE, null, 2),
     'memory/evidence.json': JSON.stringify(MOCK_EVIDENCE, null, 2),
+    'memory/questions.json': JSON.stringify(MOCK_QUESTIONS, null, 2),
     'memory/voice.md': MOCK_VOICE,
     'memory/cv_en.md': MOCK_CVS.en,
     'memory/cv_it.md': MOCK_CVS.it,

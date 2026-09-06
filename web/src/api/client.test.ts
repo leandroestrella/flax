@@ -15,10 +15,12 @@ import {
   getEvidence,
   getInterviews,
   getProfile,
+  getQuestionBank,
   getVoice,
   saveCv,
   saveEvidence,
   saveProfile,
+  saveQuestionBank,
   saveVoice,
   updateApplication,
   updateInterview,
@@ -145,6 +147,24 @@ describe('memory stores', () => {
     ]
     await saveEvidence(next)
     expect((await getEvidence()).some((i) => i.id === 'EVI-test')).toBe(true)
+  })
+
+  it('getQuestionBank / saveQuestionBank round-trip', async () => {
+    const entries = await getQuestionBank()
+    const next = [
+      ...entries,
+      {
+        id: 'QST-test',
+        key: 'test_key',
+        question: 'A test question?',
+        variants: ['A test question?'],
+        answer: 'A test answer.',
+        tags: [],
+        updatedAt: new Date().toISOString(),
+      },
+    ]
+    await saveQuestionBank(next)
+    expect((await getQuestionBank()).some((q) => q.id === 'QST-test')).toBe(true)
   })
 
   it('getVoice / saveVoice round-trip', async () => {

@@ -19,7 +19,11 @@ function Content() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="flex items-center justify-between gap-2 border-b border-border/60 p-4">
-        <h1 className="text-lg font-semibold">{t('app.name')}</h1>
+        <h1 className="text-lg font-semibold">
+          <Link to="/" className="rounded-sm outline-none hover:opacity-70 focus-visible:ring-3 focus-visible:ring-ring/50">
+            {t('app.name')}
+          </Link>
+        </h1>
         <div className="flex items-center gap-1">
           {!locked && (
             <Button asChild variant={onSettings ? 'secondary' : 'ghost'} size="icon-sm">

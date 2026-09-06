@@ -10,16 +10,10 @@ import { PlusIcon, TrashIcon } from 'lucide-react'
 import { generateId } from '@/api/ids'
 import { emptyLocalizedText, type EvidenceItem } from '@/api/types'
 import { Button } from '@/components/ui/button'
+import { CsvInput } from '@/components/CsvInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-
-function splitCsv(value: string): string[] {
-  return value
-    .split(',')
-    .map((v) => v.trim())
-    .filter(Boolean)
-}
 
 interface Props {
   value: EvidenceItem[]
@@ -82,18 +76,27 @@ export function EvidenceEditor({ value, onSave }: Props) {
 
           <div className="flex flex-col gap-1.5">
             <Label>{t('settings.evidence.oneLine')}</Label>
-            <Input value={item.oneLine.en} onChange={(e) => updateLocalized(i, 'oneLine', 'en', e.target.value)} />
+            <p className="text-xs text-muted-foreground">{t('settings.evidence.oneLineHint')}</p>
+            <Input
+              value={item.oneLine.en}
+              onChange={(e) => updateLocalized(i, 'oneLine', 'en', e.target.value)}
+              placeholder={t('settings.evidence.placeholder.oneLine')}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label>{t('settings.evidence.paragraph')}</Label>
+            <p className="text-xs text-muted-foreground">{t('settings.evidence.paragraphHint')}</p>
             <Textarea
               value={item.paragraph.en}
               onChange={(e) => updateLocalized(i, 'paragraph', 'en', e.target.value)}
+              placeholder={t('settings.evidence.placeholder.paragraph')}
+              className="min-h-24"
             />
           </div>
 
           <details className="text-sm">
             <summary className="cursor-pointer text-muted-foreground">{t('settings.evidence.overrides')}</summary>
+            <p className="mt-2 text-xs text-muted-foreground">{t('settings.evidence.overridesHint')}</p>
             <div className="mt-2 grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <Label>{t('settings.evidence.oneLineIt')}</Label>
@@ -123,18 +126,27 @@ export function EvidenceEditor({ value, onSave }: Props) {
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
               <Label>{t('settings.evidence.metrics')}</Label>
-              <Input
-                value={item.metrics.join(', ')}
-                onChange={(e) => update(i, { metrics: splitCsv(e.target.value) })}
+              <p className="text-xs text-muted-foreground">{t('settings.evidence.metricsHint')}</p>
+              <CsvInput
+                value={item.metrics}
+                onChange={(next) => update(i, { metrics: next })}
+                placeholder={t('settings.evidence.placeholder.metrics')}
               />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label>{t('field.tags')}</Label>
-              <Input value={item.tags.join(', ')} onChange={(e) => update(i, { tags: splitCsv(e.target.value) })} />
+              <p className="text-xs text-muted-foreground">{t('settings.evidence.tagsHint')}</p>
+              <CsvInput
+                value={item.tags}
+                onChange={(next) => update(i, { tags: next })}
+                placeholder={t('settings.evidence.placeholder.tags')}
+              />
             </div>
           </div>
         </div>
       ))}
+
+      {items.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.evidence.empty')}</p>}
 
       <Button type="button" variant="outline" size="sm" onClick={addItem} className="self-start">
         <PlusIcon />

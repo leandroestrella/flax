@@ -7,6 +7,8 @@ const {
   APPLICATIONS_COLUMNS,
   INTERVIEWS_COLUMNS,
   STATUSES,
+  cellToDateString,
+  cellToTimestampString,
   splitMulti,
   joinMulti,
   indexHeaders,
@@ -67,6 +69,39 @@ test('mapRowToApplication / applicationToCells round-trip', () => {
   const roundTripped = mapRowToApplication(row, headerIndex)
 
   assert.deepEqual(roundTripped, app)
+})
+
+test('mapRowToApplication renders date cells as YYYY-MM-DD, not JS date strings', () => {
+  const headerIndex = indexHeaders(APPLICATIONS_HEADER)
+  const row = rowFromCells(APPLICATIONS_HEADER, {
+    id: 'APP-3',
+    company: 'Acme',
+    role: 'PM',
+    status: 'Interviewing',
+    // A date-formatted cell arrives as a Date at local midnight — the case that
+    // used to surface as "Tue Sep 08 2026 00:00:00 GMT+0200 (…)" in the list.
+    applied_at: new Date(2026, 6, 30),
+    next_action_date: new Date(2026, 8, 8),
+  })
+  const app = mapRowToApplication(row, headerIndex)
+  assert.equal(app.appliedAt, '2026-07-30')
+  assert.equal(app.nextActionDate, '2026-09-08')
+})
+
+test('cellToDateString leaves already-normalized strings and blanks alone', () => {
+  assert.equal(cellToDateString('2026-08-14'), '2026-08-14')
+  assert.equal(cellToDateString(''), '')
+  assert.equal(cellToDateString(null), '')
+})
+
+test('cellToTimestampString keeps created_at precise', () => {
+  assert.equal(cellToTimestampString(new Date(Date.UTC(2026, 0, 1, 9, 30))), '2026-01-01T09:30:00.000Z')
+  assert.equal(cellToTimestampString('2026-01-01T00:00:00.000Z'), '2026-01-01T00:00:00.000Z')
+})
+
+test('mapRowToInterview renders a date cell as YYYY-MM-DD', () => {
+  const row = rowFromCells(INTERVIEWS_HEADER, { id: 'INT-1', application_id: 'APP-3', date: new Date(2026, 8, 8) })
+  assert.equal(mapRowToInterview(row, indexHeaders(INTERVIEWS_HEADER)).date, '2026-09-08')
 })
 
 test('mapRowToApplication falls back to the first status for an invalid/blank stored value', () => {

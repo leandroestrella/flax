@@ -82,6 +82,45 @@ function cellToString(v) {
 }
 
 /**
+ * True when a cell came back as a real Date. Any date-formatted sheet cell
+ * does, whatever was typed into it.
+ * @param {*} v
+ * @return {boolean}
+ */
+function isDateCell(v) {
+  return Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v.getTime())
+}
+
+/**
+ * Normalizes a date cell to `YYYY-MM-DD`.
+ *
+ * Date columns reach us as Date objects, and `cellToString` would render one
+ * as `Tue Sep 08 2026 00:00:00 GMT+0200 (Central European Summer Time)` — the
+ * list shows that verbatim, and `<input type="date">` rejects it outright and
+ * comes up blank (so re-saving the row would silently wipe the date). Reads
+ * the local (script timezone) parts on purpose: a cell displaying Sep 8 is
+ * midnight local, which is Sep 7 in UTC.
+ * @param {*} v
+ * @return {string}
+ */
+function cellToDateString(v) {
+  if (!isDateCell(v)) return cellToString(v)
+  var month = v.getMonth() + 1
+  var day = v.getDate()
+  return v.getFullYear() + '-' + (month < 10 ? '0' : '') + month + '-' + (day < 10 ? '0' : '') + day
+}
+
+/**
+ * Normalizes a timestamp cell to ISO 8601. `created_at` is written as an ISO
+ * string, but a sheet may have coerced the column into real dates.
+ * @param {*} v
+ * @return {string}
+ */
+function cellToTimestampString(v) {
+  return isDateCell(v) ? v.toISOString() : cellToString(v)
+}
+
+/**
  * Parses a cell as a number, or null when blank/unparseable.
  * @param {*} v
  * @return {number|null}
@@ -161,8 +200,8 @@ function mapRowToApplication(row, headerIndex) {
   var status = cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.status))
   return {
     id: id,
-    createdAt: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.createdAt)),
-    appliedAt: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.appliedAt)),
+    createdAt: cellToTimestampString(cell(row, headerIndex, APPLICATIONS_COLUMNS.createdAt)),
+    appliedAt: cellToDateString(cell(row, headerIndex, APPLICATIONS_COLUMNS.appliedAt)),
     status: isValidStatus(status) ? status : STATUSES[0],
     company: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.company)),
     role: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.role)),
@@ -176,7 +215,7 @@ function mapRowToApplication(row, headerIndex) {
     salaryAsked: parseNumber(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryAsked)),
     salaryCurrency: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryCurrency)),
     salaryPeriod: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryPeriod)),
-    nextActionDate: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
+    nextActionDate: cellToDateString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
     outcomeReason: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.outcomeReason)),
     mdPath: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.mdPath)),
     pdfPaths: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.pdfPaths)),
@@ -262,7 +301,7 @@ function mapRowToInterview(row, headerIndex) {
   return {
     id: id,
     applicationId: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.applicationId)),
-    date: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.date)),
+    date: cellToDateString(cell(row, headerIndex, INTERVIEWS_COLUMNS.date)),
     round: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.round)),
     format: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.format)),
     contactName: cellToString(cell(row, headerIndex, INTERVIEWS_COLUMNS.contactName)),
@@ -345,6 +384,9 @@ if (typeof module !== 'undefined' && module.exports) {
     INTERVIEWS_COLUMNS: INTERVIEWS_COLUMNS,
     STATUSES: STATUSES,
     cellToString: cellToString,
+    isDateCell: isDateCell,
+    cellToDateString: cellToDateString,
+    cellToTimestampString: cellToTimestampString,
     parseNumber: parseNumber,
     splitMulti: splitMulti,
     joinMulti: joinMulti,

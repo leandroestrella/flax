@@ -5,7 +5,15 @@
  */
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { buildSystemPrompt_, buildUserPrompt_, formatEvidence_, formatQuestion_, parseAnswers_ } = require('./generate.js')
+const {
+  buildSystemPrompt_,
+  buildUserPrompt_,
+  buildPrompt_,
+  chooseProvider,
+  formatEvidence_,
+  formatQuestion_,
+  parseAnswers_,
+} = require('./generate.js')
 
 test('buildSystemPrompt_ includes voice verbatim, profile as JSON, and the CV text', () => {
   const prompt = buildSystemPrompt_('- be direct', { noticePeriod: '30 days' }, '# CV\nSenior PM')
@@ -65,6 +73,42 @@ test('buildUserPrompt_ includes the JD, evidence, every question, and a strict J
 test('buildUserPrompt_ singularizes "string" for exactly one question', () => {
   const prompt = buildUserPrompt_('JD', [{ text: 'Only question?', fewShot: [] }], [])
   assert.match(prompt, /exactly 1 string,/)
+})
+
+test('buildPrompt_ returns both halves of the prompt without calling a model', () => {
+  const prompt = buildPrompt_({
+    jd: 'We need a PM.',
+    voice: '- be direct',
+    profile: { noticePeriod: '30 days' },
+    cv: '# CV',
+    evidence: [],
+    questions: [{ text: 'Notice period?', fewShot: [] }],
+  })
+  assert.match(prompt.system, /be direct/)
+  assert.match(prompt.user, /Notice period\?/)
+})
+
+test('buildPrompt_ requires at least one question', () => {
+  assert.throws(() => buildPrompt_({ questions: [] }), /at least one question/i)
+  assert.throws(() => buildPrompt_(null), /at least one question/i)
+})
+
+test('chooseProvider honours an explicit GENERATE_PROVIDER, case-insensitively', () => {
+  assert.equal(chooseProvider('gemini', false, true), 'gemini')
+  assert.equal(chooseProvider('Anthropic', true, false), 'anthropic')
+  assert.equal(chooseProvider('  GEMINI  ', false, false), 'gemini')
+})
+
+test('chooseProvider falls back to whichever key exists, preferring the free one', () => {
+  assert.equal(chooseProvider('', true, true), 'gemini')
+  assert.equal(chooseProvider('', true, false), 'gemini')
+  assert.equal(chooseProvider('', false, true), 'anthropic')
+})
+
+test('chooseProvider reports "none" when nothing is configured', () => {
+  assert.equal(chooseProvider('', false, false), 'none')
+  assert.equal(chooseProvider(null, false, false), 'none')
+  assert.equal(chooseProvider('nonsense', false, false), 'none')
 })
 
 test('parseAnswers_ parses a clean JSON object', () => {

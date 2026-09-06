@@ -6,7 +6,7 @@
  *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=])
  *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
  *              addInterview, updateInterview, deleteInterview, readFile,
- *              writeFile, deleteFile, listFiles, generate)
+ *              writeFile, deleteFile, listFiles, generate, buildPrompt)
  *
  * All pure logic (auth decisions in auth.js; row↔object mapping and
  * validation in applications.js) is unit-tested in Node. This file is just
@@ -97,6 +97,10 @@ function doPost(e) {
         return json({ ok: true, paths: listFiles_(body.path) })
       case 'generate':
         return json({ ok: true, answers: generateAnswers_(body) })
+      case 'buildPrompt':
+        // Assembles the prompt without calling any model — manual mode needs
+        // no provider key at all.
+        return json({ ok: true, prompt: buildPrompt_(body) })
       default:
         return json({ ok: false, error: 'unknown action: ' + body.action })
     }

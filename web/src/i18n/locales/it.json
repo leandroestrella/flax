@@ -86,10 +86,25 @@
     "matches": "corrisponde a {{key}}",
     "new": "nuova",
     "copy": "copia",
-    "generate_one": "genera {{count}} risposta",
-    "generate_other": "genera {{count}} risposte",
-    "generating": "generazione in corso…",
-    "saveToBank": "salva risposte nella banca dati"
+    "generate_one": "genera {{count}} risposta automaticamente",
+    "generate_other": "genera {{count}} risposte automaticamente",
+    "generating": "un attimo…",
+    "autoHint": "la generazione automatica richiede una chiave ai configurata sul backend — copiare il prompt qui sopra non richiede nulla.",
+    "saveToBank": "salva risposte nella banca dati",
+    "manual": {
+      "title": "rispondi con l'assistente che già usi",
+      "hint": "costruisce il prompt completo — tono, profilo, cv, prove e risposte simili già date — senza nessuna chiamata all'ai e senza chiave. incollalo nell'assistente che già paghi, poi incolla qui la risposta.",
+      "buildPrompt": "costruisci il prompt",
+      "copyPrompt": "copia prompt",
+      "copied": "copiato",
+      "showPrompt": "mostra il prompt",
+      "paste": "la risposta",
+      "pasteHint": "incolla tutta la risposta — json, blocco di codice e testo attorno vanno bene lo stesso.",
+      "apply": "inserisci le risposte",
+      "placeholder": {
+        "paste": "{\"answers\": [\"…\"]}"
+      }
+    }
   },
   "settings": {
     "title": "impostazioni",

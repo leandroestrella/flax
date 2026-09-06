@@ -180,7 +180,13 @@ export interface GenerateQuestion {
   fewShot: FewShotExample[]
 }
 
-/** Request body for the `generate` backend action — see apps-script/generate.js's `generateAnswers_`. */
+/** The two halves of an assembled prompt, as returned by the `buildPrompt` action (manual mode — no model call, no key). */
+export interface GeneratedPrompt {
+  system: string
+  user: string
+}
+
+/** Request body for the `generate` and `buildPrompt` backend actions — see apps-script/generate.js. */
 export interface GenerateRequest {
   jd: string
   voice: string

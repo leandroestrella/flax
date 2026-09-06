@@ -12,19 +12,36 @@
  * one call, not one call per question — each "Generate" click is exactly one
  * billed request regardless of how many questions are in it.
  *
- * COST: requires `ANTHROPIC_API_KEY` in Script Properties — a
- * console.anthropic.com API key with its own (pay-per-token) billing,
- * separate from a claude.ai subscription. Nothing in this file runs, and
- * nothing is ever charged, until that property is set. `ANTHROPIC_MODEL`
- * defaults to Haiku — Anthropic's cheapest current model — specifically to
- * keep a generation's cost minimal; override the property only deliberately.
+ * THREE WAYS TO ANSWER, cheapest first (see docs/ai-generation.md):
+ *
+ *  1. **manual** — `buildPrompt` returns the assembled prompt and calls no
+ *     model at all, so it needs no API key, no billing and no provider
+ *     account. The app shows the prompt to copy into whatever assistant the
+ *     user already pays for, and parses the reply pasted back. Free.
+ *  2. **gemini** — Google AI Studio's free tier: an API key with no credit
+ *     card and no billing account attached. Free-tier inputs and outputs may
+ *     be used by Google to improve their models, which is a real
+ *     consideration for CV/salary/contact data — the docs spell this out.
+ *  3. **anthropic** — a console.anthropic.com key, billed per token on its
+ *     own account, separate from any claude.ai subscription.
+ *
+ * `generate` picks the provider from `GENERATE_PROVIDER`, or infers it from
+ * whichever key is present. With no key configured at all it throws a clear
+ * error pointing at manual mode — nothing here is ever charged silently.
  *
  * Loaded by both Apps Script (globals) and Node (guarded module.exports).
  */
 
 var DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-4-5-20251001'
 var ANTHROPIC_API_VERSION = '2023-06-01'
-var ANTHROPIC_MAX_TOKENS = 1536
+var MAX_OUTPUT_TOKENS = 1536
+
+/**
+ * Free-tier-eligible Flash model. Google's free tier is Flash-only and its
+ * model ids move (2.0 Flash was shut down in June 2026); `GEMINI_MODEL`
+ * overrides this, and a 404 from the API says so explicitly.
+ */
+var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite'
 
 /**
  * The system prompt: voice rules verbatim, then the structured profile and
@@ -143,21 +160,75 @@ function parseAnswers_(text, expectedCount) {
 }
 
 /**
- * Calls the Anthropic Messages API. The only impure function in this file.
+ * Decides which provider `generate` should call: `GENERATE_PROVIDER` when
+ * set, otherwise whichever key exists (preferring the free one). Pure, so
+ * the precedence is unit-tested rather than inferred from Script Properties.
+ * @param {string} configured the GENERATE_PROVIDER property ('' when unset)
+ * @param {boolean} hasGeminiKey
+ * @param {boolean} hasAnthropicKey
+ * @return {string} 'gemini' | 'anthropic' | 'none'
+ */
+function chooseProvider(configured, hasGeminiKey, hasAnthropicKey) {
+  var name = String(configured || '').trim().toLowerCase()
+  if (name === 'gemini') return 'gemini'
+  if (name === 'anthropic') return 'anthropic'
+  if (hasGeminiKey) return 'gemini'
+  if (hasAnthropicKey) return 'anthropic'
+  return 'none'
+}
+
+/**
+ * Calls Google's Gemini API (free tier — an AI Studio key, no billing
+ * account). Uses the `generateContent` endpoint: the Interactions API is
+ * Google's newer recommendation, but `generateContent` is still documented
+ * and its request/response shape is the stable, widely-used one.
+ * @param {string} apiKey
  * @param {string} system
  * @param {string} user
  * @return {string} the model's raw text response
  */
-function callAnthropic_(system, user) {
-  var props = PropertiesService.getScriptProperties()
-  var apiKey = props.getProperty('ANTHROPIC_API_KEY')
-  if (!apiKey) {
+function callGemini_(apiKey, system, user) {
+  var model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || DEFAULT_GEMINI_MODEL
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent'
+
+  // The key goes in a header, never the query string.
+  var res = UrlFetchApp.fetch(url, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': apiKey },
+    payload: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' },
+    }),
+    muteHttpExceptions: true,
+  })
+  var code = res.getResponseCode()
+  if (code === 404) {
     throw new Error(
-      'AI generation is not configured yet — set ANTHROPIC_API_KEY in Script Properties ' +
-        '(a console.anthropic.com API key; this is billed separately from a claude.ai subscription).',
+      'Gemini model "' + model + '" not found — free-tier model ids change; ' +
+        'set GEMINI_MODEL in Script Properties to a current Flash model.',
     )
   }
-  var model = props.getProperty('ANTHROPIC_MODEL') || DEFAULT_ANTHROPIC_MODEL
+  if (code !== 200) {
+    throw new Error('Gemini API error (HTTP ' + code + '): ' + res.getContentText().slice(0, 300))
+  }
+  var body = JSON.parse(res.getContentText())
+  var candidate = body.candidates && body.candidates[0]
+  var text = candidate && candidate.content && candidate.content.parts && candidate.content.parts[0] && candidate.content.parts[0].text
+  if (!text) throw new Error('Gemini API returned no text content')
+  return text
+}
+
+/**
+ * Calls the Anthropic Messages API (paid — billed per token on its own account).
+ * @param {string} apiKey
+ * @param {string} system
+ * @param {string} user
+ * @return {string} the model's raw text response
+ */
+function callAnthropic_(apiKey, system, user) {
+  var model = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_MODEL') || DEFAULT_ANTHROPIC_MODEL
 
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
     method: 'post',
@@ -165,7 +236,7 @@ function callAnthropic_(system, user) {
     headers: { 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_API_VERSION },
     payload: JSON.stringify({
       model: model,
-      max_tokens: ANTHROPIC_MAX_TOKENS,
+      max_tokens: MAX_OUTPUT_TOKENS,
       system: system,
       messages: [{ role: 'user', content: user }],
     }),
@@ -181,6 +252,32 @@ function callAnthropic_(system, user) {
 }
 
 /**
+ * Routes to the configured provider. The only impure step in the generate path.
+ * @param {string} system
+ * @param {string} user
+ * @return {string} the model's raw text response
+ */
+function callModel_(system, user) {
+  var props = PropertiesService.getScriptProperties()
+  var geminiKey = props.getProperty('GEMINI_API_KEY')
+  var anthropicKey = props.getProperty('ANTHROPIC_API_KEY')
+  var provider = chooseProvider(props.getProperty('GENERATE_PROVIDER'), !!geminiKey, !!anthropicKey)
+
+  if (provider === 'gemini') {
+    if (!geminiKey) throw new Error('GENERATE_PROVIDER is "gemini" but GEMINI_API_KEY is not set in Script Properties.')
+    return callGemini_(geminiKey, system, user)
+  }
+  if (provider === 'anthropic') {
+    if (!anthropicKey) throw new Error('GENERATE_PROVIDER is "anthropic" but ANTHROPIC_API_KEY is not set in Script Properties.')
+    return callAnthropic_(anthropicKey, system, user)
+  }
+  throw new Error(
+    'No AI provider configured. Either use the app\'s copy-the-prompt flow (needs no key at all), ' +
+      'or set GEMINI_API_KEY in Script Properties — a Google AI Studio key, free and with no billing account.',
+  )
+}
+
+/**
  * The glue: assemble the prompt from an already-context-picked request body
  * and return the parsed answers.
  * @param {Object} input `{ jd, voice, profile, cv, evidence, questions }` — see
@@ -188,13 +285,26 @@ function callAnthropic_(system, user) {
  * @return {Array<string>}
  */
 function generateAnswers_(input) {
+  var prompt = buildPrompt_(input)
+  var raw = callModel_(prompt.system, prompt.user)
+  return parseAnswers_(raw, input.questions.length)
+}
+
+/**
+ * Assembles the prompt and stops there — no model call, so no key, no
+ * provider account and no cost. This is what manual mode serves: the app
+ * shows the result to copy into whatever assistant the user already has.
+ * @param {Object} input same shape as generateAnswers_
+ * @return {{system: string, user: string}}
+ */
+function buildPrompt_(input) {
   if (!input || !Array.isArray(input.questions) || input.questions.length === 0) {
     throw new Error('At least one question is required')
   }
-  var system = buildSystemPrompt_(input.voice || '', input.profile || {}, input.cv || '')
-  var user = buildUserPrompt_(input.jd || '', input.questions, input.evidence || [])
-  var raw = callAnthropic_(system, user)
-  return parseAnswers_(raw, input.questions.length)
+  return {
+    system: buildSystemPrompt_(input.voice || '', input.profile || {}, input.cv || ''),
+    user: buildUserPrompt_(input.jd || '', input.questions, input.evidence || []),
+  }
 }
 
 // Node-only export (skipped in Apps Script, where `module` is undefined).
@@ -202,9 +312,12 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     buildSystemPrompt_: buildSystemPrompt_,
     buildUserPrompt_: buildUserPrompt_,
+    buildPrompt_: buildPrompt_,
+    chooseProvider: chooseProvider,
     formatEvidence_: formatEvidence_,
     formatQuestion_: formatQuestion_,
     parseAnswers_: parseAnswers_,
     DEFAULT_ANTHROPIC_MODEL: DEFAULT_ANTHROPIC_MODEL,
+    DEFAULT_GEMINI_MODEL: DEFAULT_GEMINI_MODEL,
   }
 }

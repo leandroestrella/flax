@@ -2,14 +2,22 @@
  * The guided AI-generation flow: paste a JD, check the pasted
  * questions against the question bank first (no model call for anything
  * already answered — see `lib/questionBank.ts`), and only send genuinely new
- * questions to the backend, which answers all of them in a single call
- * (apps-script/generate.js). Context assembly — which evidence, which past
- * Q&A as few-shot — happens here, client side, and travels with the request.
+ * questions onward. Context assembly — which evidence, which past Q&A as
+ * few-shot — happens here, client side, and travels with the request.
+ *
+ * Two ways to answer the new questions (see docs/ai-generation.md):
+ *  - **manual**, the default: the backend assembles the prompt without
+ *    calling anything (no API key, no provider account, no cost), the page
+ *    hands it over to copy into whichever assistant is already paid for, and
+ *    parses the reply pasted back.
+ *  - **automatic**: one backend call answers them all, if a provider key is
+ *    configured server-side.
  */
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CopyIcon, SparklesIcon } from 'lucide-react'
+import { CheckIcon, ClipboardPasteIcon, CopyIcon, SparklesIcon } from 'lucide-react'
 import {
+  buildPrompt,
   generateAnswers,
   getCv,
   getEvidence,
@@ -19,8 +27,9 @@ import {
   saveQuestionBank,
 } from '@/api/client'
 import { generateId } from '@/api/ids'
-import { CV_LANGUAGES, EMPTY_PROFILE, type CvLanguage, type EvidenceItem, type Profile, type QuestionBankEntry } from '@/api/types'
+import { CV_LANGUAGES, EMPTY_PROFILE, type CvLanguage, type EvidenceItem, type GenerateRequest, type Profile, type QuestionBankEntry } from '@/api/types'
 import { pickEvidence } from '@/lib/evidenceMatch'
+import { parsePastedAnswers } from '@/lib/generateParse'
 import { detectLanguage } from '@/lib/language'
 import { matchQuestion, slugifyKey, topMatches, type QuestionMatch } from '@/lib/questionBank'
 import { Button } from '@/components/ui/button'
@@ -56,6 +65,11 @@ export function GeneratePage() {
   const [generating, setGenerating] = useState(false)
   const [generateError, setGenerateError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // Manual mode: the assembled prompt to copy out, and the reply pasted back.
+  const [prompt, setPrompt] = useState<string | null>(null)
+  const [promptCopied, setPromptCopied] = useState(false)
+  const [pasted, setPasted] = useState('')
 
   async function loadContext() {
     setContextError(null)
@@ -94,6 +108,11 @@ export function GeneratePage() {
         .map((c) => ({ ...c, answer: c.match ? c.match.entry.answer : '' })),
     )
     setGenerateError(null)
+    // A re-check can change which questions are new, so any prompt built for
+    // the previous set — and anything pasted against it — no longer lines up.
+    setPrompt(null)
+    setPromptCopied(false)
+    setPasted('')
   }
 
   function updateAnswer(index: number, answer: string) {
@@ -102,39 +121,73 @@ export function GeneratePage() {
 
   const newIndexes = useMemo(() => (checked ? checked.flatMap((c, i) => (c.match ? [] : [i])) : []), [checked])
 
+  /** The context bundle for the new questions — identical for both modes. */
+  function buildRequest(newOnes: number[], from: CheckedQuestion[]): GenerateRequest {
+    return {
+      jd,
+      voice,
+      profile,
+      cv: cvs[cvVariant] || '',
+      evidence: pickEvidence(evidence, jd, 3),
+      questions: newOnes.map((i) => ({
+        text: from[i].text,
+        fewShot: topMatches(questionBank, from[i].text, 3).map((m) => ({
+          question: m.entry.question,
+          answer: m.entry.answer,
+        })),
+      })),
+    }
+  }
+
+  /** Writes generated/pasted answers back into the new-question slots, in order. */
+  function applyAnswers(answers: string[]) {
+    setChecked((prev) => {
+      if (!prev) return prev
+      const next = [...prev]
+      newIndexes.forEach((i, n) => {
+        next[i] = { ...next[i], answer: answers[n] ?? next[i].answer }
+      })
+      return next
+    })
+  }
+
   async function handleGenerate() {
     if (!checked || newIndexes.length === 0) return
     setGenerating(true)
     setGenerateError(null)
     try {
-      const pickedEvidence = pickEvidence(evidence, jd, 3)
-      const cv = cvs[cvVariant] || ''
-      const answers = await generateAnswers({
-        jd,
-        voice,
-        profile,
-        cv,
-        evidence: pickedEvidence,
-        questions: newIndexes.map((i) => ({
-          text: checked[i].text,
-          fewShot: topMatches(questionBank, checked[i].text, 3).map((m) => ({
-            question: m.entry.question,
-            answer: m.entry.answer,
-          })),
-        })),
-      })
-      setChecked((prev) => {
-        if (!prev) return prev
-        const next = [...prev]
-        newIndexes.forEach((i, n) => {
-          next[i] = { ...next[i], answer: answers[n] ?? next[i].answer }
-        })
-        return next
-      })
+      applyAnswers(await generateAnswers(buildRequest(newIndexes, checked)))
     } catch (err) {
       setGenerateError(String(err))
     } finally {
       setGenerating(false)
+    }
+  }
+
+  /** Manual mode: assemble the prompt (no model call, no key) ready to copy out. */
+  async function handleBuildPrompt() {
+    if (!checked || newIndexes.length === 0) return
+    setGenerating(true)
+    setGenerateError(null)
+    try {
+      const built = await buildPrompt(buildRequest(newIndexes, checked))
+      setPrompt(`${built.system}\n\n---\n\n${built.user}`)
+      setPromptCopied(false)
+    } catch (err) {
+      setGenerateError(String(err))
+    } finally {
+      setGenerating(false)
+    }
+  }
+
+  /** Manual mode: read the reply pasted back and fill in the new questions' answers. */
+  function handleApplyPasted() {
+    setGenerateError(null)
+    try {
+      applyAnswers(parsePastedAnswers(pasted, newIndexes.length))
+      setPasted('')
+    } catch (err) {
+      setGenerateError(err instanceof Error ? err.message : String(err))
     }
   }
 
@@ -287,17 +340,66 @@ export function GeneratePage() {
             </div>
           ))}
 
+          {newIndexes.length > 0 && (
+            <div className="flex flex-col gap-2 rounded-lg border border-border/60 p-3">
+              <Label>{t('generate.manual.title')}</Label>
+              <p className="text-xs text-muted-foreground">{t('generate.manual.hint')}</p>
+
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" variant="outline" size="sm" onClick={() => void handleBuildPrompt()} disabled={generating}>
+                  {generating ? t('generate.generating') : t('generate.manual.buildPrompt')}
+                </Button>
+                {prompt && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      void copy(prompt)
+                      setPromptCopied(true)
+                    }}
+                  >
+                    {promptCopied ? <CheckIcon /> : <CopyIcon />}
+                    {promptCopied ? t('generate.manual.copied') : t('generate.manual.copyPrompt')}
+                  </Button>
+                )}
+              </div>
+
+              {prompt && (
+                <>
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-muted-foreground">{t('generate.manual.showPrompt')}</summary>
+                    <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-2 text-xs whitespace-pre-wrap">{prompt}</pre>
+                  </details>
+
+                  <Label className="mt-1">{t('generate.manual.paste')}</Label>
+                  <p className="text-xs text-muted-foreground">{t('generate.manual.pasteHint')}</p>
+                  <Textarea
+                    value={pasted}
+                    onChange={(e) => setPasted(e.target.value)}
+                    placeholder={t('generate.manual.placeholder.paste')}
+                    className="min-h-20"
+                  />
+                  <Button type="button" size="sm" onClick={handleApplyPasted} disabled={!pasted.trim()} className="self-start">
+                    <ClipboardPasteIcon />
+                    {t('generate.manual.apply')}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-2">
             {newIndexes.length > 0 && (
-              <Button type="button" onClick={() => void handleGenerate()} disabled={generating}>
+              <Button type="button" variant="outline" onClick={() => void handleGenerate()} disabled={generating}>
                 <SparklesIcon />
                 {generating ? t('generate.generating') : t('generate.generate', { count: newIndexes.length })}
               </Button>
             )}
-            <Button type="button" variant="outline" onClick={() => void handleSaveToBank()} disabled={saving}>
+            <Button type="button" onClick={() => void handleSaveToBank()} disabled={saving}>
               {saving ? t('form.saving') : t('generate.saveToBank')}
             </Button>
           </div>
+          {newIndexes.length > 0 && <p className="text-xs text-muted-foreground">{t('generate.autoHint')}</p>}
 
           {generateError && <p className="text-sm text-destructive">{generateError}</p>}
         </div>

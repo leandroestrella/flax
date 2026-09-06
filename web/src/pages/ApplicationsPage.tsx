@@ -23,7 +23,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
-import { APPLICATION_STATUSES, TERMINAL_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
+import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
+import { STATUS_DISPLAY_ORDER } from '@/lib/status'
 import { cn } from 'cn'
 
 export function ApplicationsPage() {
@@ -34,7 +35,9 @@ export function ApplicationsPage() {
 
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
-  const [collapsed, setCollapsed] = useState<Set<ApplicationStatus>>(new Set(TERMINAL_STATUSES))
+  // Every group starts collapsed: the page opens as a per-status summary and
+  // you expand the one you came for, rather than scrolling a wall of rows.
+  const [collapsed, setCollapsed] = useState<Set<ApplicationStatus>>(new Set(APPLICATION_STATUSES))
   const [editing, setEditing] = useState<Application | undefined>(undefined)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [interviewsFor, setInterviewsFor] = useState<Application | null>(null)
@@ -57,7 +60,7 @@ export function ApplicationsPage() {
     const byStatus = new Map<ApplicationStatus, Application[]>()
     for (const status of APPLICATION_STATUSES) byStatus.set(status, [])
     for (const app of filtered) byStatus.get(app.status)?.push(app)
-    return APPLICATION_STATUSES.map((status) => ({ status, apps: byStatus.get(status) ?? [] })).filter(
+    return STATUS_DISPLAY_ORDER.map((status) => ({ status, apps: byStatus.get(status) ?? [] })).filter(
       (group) => group.apps.length > 0,
     )
   }, [filtered])
@@ -122,7 +125,7 @@ export function ApplicationsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
-                {APPLICATION_STATUSES.map((s) => (
+                {STATUS_DISPLAY_ORDER.map((s) => (
                   <SelectItem key={s} value={s}>
                     {t(`status.${s}`)}
                   </SelectItem>

@@ -10,6 +10,7 @@ import {
   deleteApplication,
   deleteInterview,
   fetchMe,
+  generateAnswers,
   getApplications,
   getCv,
   getEvidence,
@@ -25,7 +26,7 @@ import {
   updateApplication,
   updateInterview,
 } from './client'
-import { emptyLocalizedText, type NewApplication, type NewInterview } from './types'
+import { EMPTY_PROFILE, emptyLocalizedText, type NewApplication, type NewInterview } from './types'
 
 afterEach(() => __resetMockStore())
 
@@ -128,6 +129,25 @@ describe('interviews', () => {
     await deleteInterview(interview.id)
     const remaining = await getInterviews(interview.applicationId)
     expect(remaining.some((i) => i.id === interview.id)).toBe(false)
+  })
+})
+
+describe('generateAnswers', () => {
+  it('returns one placeholder answer per question, in order, with no backend configured', async () => {
+    const answers = await generateAnswers({
+      jd: 'We need a PM.',
+      voice: '',
+      profile: EMPTY_PROFILE,
+      cv: '',
+      evidence: [],
+      questions: [
+        { text: 'What is your notice period?', fewShot: [] },
+        { text: 'What is your desired salary?', fewShot: [] },
+      ],
+    })
+    expect(answers).toHaveLength(2)
+    expect(answers[0]).toContain('notice period')
+    expect(answers[1]).toContain('desired salary')
   })
 })
 

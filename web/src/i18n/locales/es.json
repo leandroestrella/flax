@@ -68,6 +68,29 @@
     "Month": "al mes",
     "Day": "al día"
   },
+  "generate": {
+    "title": "generar",
+    "intro": "pega una oferta de trabajo, comprueba las preguntas contra lo que ya has respondido, y solo las realmente nuevas van a la ia — una petición por clic, sin importar cuántas preguntas haya.",
+    "start": "empezar",
+    "jd": "descripción del puesto",
+    "placeholder": {
+      "jd": "Pega aquí la oferta completa…",
+      "questions": "¿Cuál es tu preaviso?\n¿Por qué quieres trabajar aquí?",
+      "answer": "la respuesta aparecerá aquí"
+    },
+    "language": "idioma detectado",
+    "cvVariant": "versión de cv",
+    "questions": "preguntas de la candidatura",
+    "questionsHint": "una por línea, tal cual las hace el formulario",
+    "checkQuestions": "comprobar preguntas",
+    "matches": "coincide con {{key}}",
+    "new": "nueva",
+    "copy": "copiar",
+    "generate_one": "generar {{count}} respuesta",
+    "generate_other": "generar {{count}} respuestas",
+    "generating": "generando…",
+    "saveToBank": "guardar respuestas en la base de preguntas"
+  },
   "settings": {
     "title": "ajustes",
     "addRow": "añadir fila",

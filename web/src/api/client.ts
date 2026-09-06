@@ -28,6 +28,7 @@ import {
   type ApplicationPatch,
   type CvLanguage,
   type EvidenceItem,
+  type GenerateRequest,
   type Interview,
   type InterviewPatch,
   type NewApplication,
@@ -225,6 +226,33 @@ function base64ToUtf8(b64: string): string {
   const binary = atob(b64)
   const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0))
   return new TextDecoder().decode(bytes)
+}
+
+// ---------------------------------------------------------------------------
+// AI answer generation
+// ---------------------------------------------------------------------------
+
+/**
+ * Answers every question in `request`, in order — one backend call
+ * regardless of question count (see apps-script/generate.js). Requires
+ * `ANTHROPIC_API_KEY` to be configured server-side; throws a clear
+ * `ApiError` otherwise rather than silently returning nothing.
+ */
+export async function generateAnswers(request: GenerateRequest): Promise<string[]> {
+  if (!hasBackend) return mockGenerateAnswers(request)
+  const data = await post<{ answers: string[] }>({ action: 'generate', ...request })
+  return data.answers
+}
+
+/**
+ * Mock mode has no model to call, so it fabricates a placeholder answer per
+ * question — clearly labeled `[mock]` so it's never mistaken for a real
+ * generated answer — after the same artificial delay a real API round trip
+ * would have, so the UI's loading state is exercised too.
+ */
+async function mockGenerateAnswers(request: GenerateRequest): Promise<string[]> {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  return request.questions.map((q) => `[mock] Answer to: ${q.text}`)
 }
 
 // ---------------------------------------------------------------------------

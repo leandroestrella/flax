@@ -6,7 +6,7 @@
  *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=])
  *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
  *              addInterview, updateInterview, deleteInterview, readFile,
- *              writeFile, deleteFile, listFiles)
+ *              writeFile, deleteFile, listFiles, generate)
  *
  * All pure logic (auth decisions in auth.js; row↔object mapping and
  * validation in applications.js) is unit-tested in Node. This file is just
@@ -95,6 +95,8 @@ function doPost(e) {
         return json({ ok: true })
       case 'listFiles':
         return json({ ok: true, paths: listFiles_(body.path) })
+      case 'generate':
+        return json({ ok: true, answers: generateAnswers_(body) })
       default:
         return json({ ok: false, error: 'unknown action: ' + body.action })
     }

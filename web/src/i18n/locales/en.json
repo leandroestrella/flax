@@ -68,6 +68,29 @@
     "Month": "per month",
     "Day": "per day"
   },
+  "generate": {
+    "title": "generate",
+    "intro": "paste a job description, check the questions against what you've already answered, and only genuinely new ones go to the ai — one request per click, regardless of how many questions.",
+    "start": "start",
+    "jd": "job description",
+    "placeholder": {
+      "jd": "Paste the full job posting here…",
+      "questions": "What is your notice period?\nWhy do you want to work here?",
+      "answer": "the answer will appear here"
+    },
+    "language": "detected language",
+    "cvVariant": "cv variant",
+    "questions": "application questions",
+    "questionsHint": "one per line, exactly as the form asks them",
+    "checkQuestions": "check questions",
+    "matches": "matches {{key}}",
+    "new": "new",
+    "copy": "copy",
+    "generate_one": "generate {{count}} answer",
+    "generate_other": "generate {{count}} answers",
+    "generating": "generating…",
+    "saveToBank": "save answers to question bank"
+  },
   "settings": {
     "title": "settings",
     "addRow": "add row",

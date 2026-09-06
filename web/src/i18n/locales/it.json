@@ -68,6 +68,29 @@
     "Month": "al mese",
     "Day": "al giorno"
   },
+  "generate": {
+    "title": "genera",
+    "intro": "incolla un annuncio di lavoro, controlla le domande rispetto a ciò a cui hai già risposto, e solo quelle davvero nuove vanno all'ai — una richiesta per clic, indipendentemente da quante domande ci sono.",
+    "start": "inizia",
+    "jd": "descrizione della posizione",
+    "placeholder": {
+      "jd": "Incolla qui l'annuncio completo…",
+      "questions": "Qual è il tuo preavviso?\nPerché vuoi lavorare per noi?",
+      "answer": "la risposta comparirà qui"
+    },
+    "language": "lingua rilevata",
+    "cvVariant": "versione cv",
+    "questions": "domande della candidatura",
+    "questionsHint": "una per riga, esattamente come le pone il modulo",
+    "checkQuestions": "controlla domande",
+    "matches": "corrisponde a {{key}}",
+    "new": "nuova",
+    "copy": "copia",
+    "generate_one": "genera {{count}} risposta",
+    "generate_other": "genera {{count}} risposte",
+    "generating": "generazione in corso…",
+    "saveToBank": "salva risposte nella banca dati"
+  },
   "settings": {
     "title": "impostazioni",
     "addRow": "aggiungi riga",

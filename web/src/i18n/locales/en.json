@@ -38,8 +38,29 @@
   "row": {
     "actions": "actions",
     "edit": "edit",
+    "interviews": "interviews",
     "delete": "delete",
     "confirmDelete": "delete the application to {{company}}? this can't be undone."
+  },
+  "interview": {
+    "title": "interviews",
+    "empty": "no interviews logged yet.",
+    "add": "log an interview",
+    "cancel": "cancel",
+    "round": "round {{n}}",
+    "unnumbered": "interview",
+    "date": "date",
+    "roundNumber": "round",
+    "format": "format",
+    "formatPlaceholder": "how it happened",
+    "contactName": "contact",
+    "contactRole": "their role",
+    "contactEmail": "email",
+    "contactPhone": "phone or linkedin",
+    "notes": "notes",
+    "outcome": "outcome",
+    "promote": "move this application to interviewing, and point its next action at this date",
+    "confirmDelete": "delete round {{round}}? this can't be undone."
   },
   "form": {
     "createTitle": "new application",

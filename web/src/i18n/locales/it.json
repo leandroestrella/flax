@@ -38,8 +38,29 @@
   "row": {
     "actions": "azioni",
     "edit": "modifica",
+    "interviews": "colloqui",
     "delete": "elimina",
     "confirmDelete": "eliminare la candidatura a {{company}}? l'operazione è irreversibile."
+  },
+  "interview": {
+    "title": "colloqui",
+    "empty": "nessun colloquio registrato.",
+    "add": "registra un colloquio",
+    "cancel": "annulla",
+    "round": "round {{n}}",
+    "unnumbered": "colloquio",
+    "date": "data",
+    "roundNumber": "round",
+    "format": "modalità",
+    "formatPlaceholder": "come si è svolto",
+    "contactName": "contatto",
+    "contactRole": "ruolo",
+    "contactEmail": "email",
+    "contactPhone": "telefono o linkedin",
+    "notes": "note",
+    "outcome": "esito",
+    "promote": "sposta la candidatura in interviewing e imposta la prossima azione a questa data",
+    "confirmDelete": "eliminare il round {{round}}? l'operazione è irreversibile."
   },
   "form": {
     "createTitle": "nuova candidatura",

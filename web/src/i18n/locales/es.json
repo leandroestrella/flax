@@ -38,8 +38,29 @@
   "row": {
     "actions": "acciones",
     "edit": "editar",
+    "interviews": "entrevistas",
     "delete": "eliminar",
     "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer."
+  },
+  "interview": {
+    "title": "entrevistas",
+    "empty": "todavía no hay entrevistas registradas.",
+    "add": "registrar una entrevista",
+    "cancel": "cancelar",
+    "round": "ronda {{n}}",
+    "unnumbered": "entrevista",
+    "date": "fecha",
+    "roundNumber": "ronda",
+    "format": "formato",
+    "formatPlaceholder": "cómo fue",
+    "contactName": "contacto",
+    "contactRole": "su rol",
+    "contactEmail": "email",
+    "contactPhone": "teléfono o linkedin",
+    "notes": "notas",
+    "outcome": "resultado",
+    "promote": "mueve la postulación a interviewing y apunta su próxima acción a esta fecha",
+    "confirmDelete": "¿eliminar la ronda {{round}}? esto no se puede deshacer."
   },
   "form": {
     "createTitle": "nueva postulación",

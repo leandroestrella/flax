@@ -10,7 +10,7 @@ import { PlusIcon, TrashIcon } from 'lucide-react'
 import { generateId } from '@/api/ids'
 import { emptyLocalizedText, type EvidenceItem } from '@/api/types'
 import { Button } from '@/components/ui/button'
-import { CsvInput } from '@/components/CsvInput'
+import { CsvInput, LinesInput } from '@/components/ListInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -127,10 +127,11 @@ export function EvidenceEditor({ value, onSave }: Props) {
             <div className="flex flex-col gap-1.5">
               <Label>{t('settings.evidence.metrics')}</Label>
               <p className="text-xs text-muted-foreground">{t('settings.evidence.metricsHint')}</p>
-              <CsvInput
+              <LinesInput
                 value={item.metrics}
                 onChange={(next) => update(i, { metrics: next })}
                 placeholder={t('settings.evidence.placeholder.metrics')}
+                className="min-h-16"
               />
             </div>
             <div className="flex flex-col gap-1.5">

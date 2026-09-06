@@ -1,7 +1,13 @@
 {
   "app": {
     "name": "flax",
+    "tagline": "a private job application tracker and drafting assistant.",
     "locked": "sign in with an allowlisted google account to continue"
+  },
+  "nav": {
+    "portfolio": "leandro estrella — portfolio",
+    "about": "about flax",
+    "repo": "source on github"
   },
   "auth": {
     "notConfigured": "sign-in not configured (VITE_GOOGLE_CLIENT_ID unset)",
@@ -85,8 +91,8 @@
       "citizenships": "citizenships (comma-separated)",
       "euWorkRights": "eu work rights",
       "noticePeriod": "notice period",
-      "education": "education (comma-separated)",
-      "certifications": "certifications (comma-separated)",
+      "education": "education (one per line)",
+      "certifications": "certifications (one per line)",
       "languages": "language levels",
       "languageCode": "code",
       "languageLevel": "level",
@@ -105,13 +111,15 @@
         "location": "Milan, Italy",
         "citizenships": "Italian, Argentine",
         "noticePeriod": "30 days",
-        "education": "BSc Computer Science — Politecnico di Milano, 2014",
-        "certifications": "PSM I, AWS Solutions Architect Associate",
+        "education": "Master's Degree, Visual and Motion Design — Accademia di Belle Arti di Urbino, 2017 — 110/110\nBachelor's Degree, Multimedia Arts — Accademia di Belle Arti di Carrara, 2013 — 110/110 summa cum laude",
+        "certifications": "Google Project Management Professional Certificate — Coursera (ABC123)\nUX Design Foundations — Coursera (DEF456)",
         "languageCode": "en",
         "languageLevel": "native / C2",
         "linkLabel": "GitHub",
         "linkUrl": "https://github.com/ada"
-      }
+      },
+      "educationHint": "one qualification per line — commas are safe here, so keep the institution, dates and grade on the line",
+      "certificationsHint": "one per line, issuer and credential id included"
     },
     "evidence": {
       "oneLine": "one-line",
@@ -124,15 +132,15 @@
       "oneLineEs": "one-line (es)",
       "paragraphIt": "paragraph (it)",
       "paragraphEs": "paragraph (es)",
-      "metrics": "metrics (comma-separated)",
-      "metricsHint": "the hard numbers, kept here so they read the same in every application",
+      "metrics": "metrics (one per line)",
+      "metricsHint": "the hard numbers, one per line, kept here so they read the same in every application",
       "tagsHint": "matched against the job description to decide which proof points get used",
       "empty": "no proof points yet — add the first one below.",
       "add": "add proof point",
       "placeholder": {
         "oneLine": "Cut cloud spend 38% in two quarters without missing an SLA.",
         "paragraph": "Infra costs had grown 4x in a year while traffic stayed flat. I audited the three heaviest services, moved cold storage to a lower tier and rewrote the retention policy. Spend dropped 38% over two quarters, and no availability target was missed.",
-        "metrics": "38% cost reduction, €240k saved per year",
+        "metrics": "38% cost reduction over two quarters\n€240k saved per year",
         "tags": "cloud, cost, platform"
       }
     },

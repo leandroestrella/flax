@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { PlusIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { CsvInput } from '@/components/CsvInput'
+import { CsvInput, LinesInput } from '@/components/ListInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Profile, ProfileLanguage, ProfileLink, SalaryRange } from '@/api/types'
@@ -131,20 +131,24 @@ export function ProfileEditor({ value, onSave }: Props) {
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="education">{t('settings.profile.education')}</Label>
-          <CsvInput
+          <p className="text-xs text-muted-foreground">{t('settings.profile.educationHint')}</p>
+          <LinesInput
             id="education"
             value={form.education}
             onChange={(next) => set('education', next)}
             placeholder={t('settings.profile.placeholder.education')}
+            className="min-h-24"
           />
         </div>
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="certifications">{t('settings.profile.certifications')}</Label>
-          <CsvInput
+          <p className="text-xs text-muted-foreground">{t('settings.profile.certificationsHint')}</p>
+          <LinesInput
             id="certifications"
             value={form.certifications}
             onChange={(next) => set('certifications', next)}
             placeholder={t('settings.profile.placeholder.certifications')}
+            className="min-h-24"
           />
         </div>
       </div>

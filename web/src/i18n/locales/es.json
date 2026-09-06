@@ -1,7 +1,13 @@
 {
   "app": {
     "name": "flax",
+    "tagline": "un rastreador privado de candidaturas, con asistente de redacción.",
     "locked": "inicia sesión con una cuenta de google autorizada para continuar"
+  },
+  "nav": {
+    "portfolio": "leandro estrella — portfolio",
+    "about": "acerca de flax",
+    "repo": "código en github"
   },
   "auth": {
     "notConfigured": "inicio de sesión no configurado (VITE_GOOGLE_CLIENT_ID sin definir)",
@@ -85,8 +91,8 @@
       "citizenships": "ciudadanías (separadas por coma)",
       "euWorkRights": "derecho de trabajo ue",
       "noticePeriod": "preaviso",
-      "education": "educación (separada por coma)",
-      "certifications": "certificaciones (separadas por coma)",
+      "education": "educación (una por línea)",
+      "certifications": "certificaciones (una por línea)",
       "languages": "niveles de idioma",
       "languageCode": "código",
       "languageLevel": "nivel",
@@ -105,13 +111,15 @@
         "location": "Madrid, España",
         "citizenships": "española, argentina",
         "noticePeriod": "30 días",
-        "education": "Grado en Informática — Universidad Politécnica de Madrid, 2014",
-        "certifications": "PSM I, AWS Solutions Architect Associate",
+        "education": "Máster, Visual and Motion Design — Accademia di Belle Arti di Urbino, 2017 — 110/110\nGrado, Artes Multimedia — Accademia di Belle Arti di Carrara, 2013 — 110/110 summa cum laude",
+        "certifications": "Google Project Management Professional Certificate — Coursera (ABC123)\nUX Design Foundations — Coursera (DEF456)",
         "languageCode": "es",
         "languageLevel": "nativo / C2",
         "linkLabel": "GitHub",
         "linkUrl": "https://github.com/ada"
-      }
+      },
+      "educationHint": "una titulación por línea — aquí las comas no molestan, así que deja centro, fechas y nota en la misma línea",
+      "certificationsHint": "una por línea, con el organismo y el código si lo tiene"
     },
     "evidence": {
       "oneLine": "una línea",
@@ -124,15 +132,15 @@
       "oneLineEs": "una línea (es)",
       "paragraphIt": "párrafo (it)",
       "paragraphEs": "párrafo (es)",
-      "metrics": "métricas (separadas por coma)",
-      "metricsHint": "los números concretos, guardados aquí para que salgan iguales en todas las candidaturas",
+      "metrics": "métricas (una por línea)",
+      "metricsHint": "los números concretos, uno por línea, guardados aquí para que salgan iguales en todas las candidaturas",
       "tagsHint": "se cruzan con la oferta para decidir qué evidencias se usan",
       "empty": "aún no hay evidencias — añade la primera abajo.",
       "add": "añadir evidencia",
       "placeholder": {
         "oneLine": "Reduje un 38% el gasto en cloud en dos trimestres sin incumplir un solo SLA.",
         "paragraph": "Los costes de infraestructura se habían multiplicado por 4 en un año con el tráfico plano. Audité los tres servicios más pesados, moví el almacenamiento en frío a un tier más barato y reescribí la política de retención. El gasto bajó un 38% en dos trimestres, sin incumplir ningún objetivo de disponibilidad.",
-        "metrics": "38% menos de coste, 240k € ahorrados al año",
+        "metrics": "38% menos de coste en dos trimestres\n240k € ahorrados al año",
         "tags": "cloud, costes, plataforma"
       }
     },

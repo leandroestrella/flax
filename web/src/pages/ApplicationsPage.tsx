@@ -5,6 +5,7 @@
  * covers text search and status.
  */
 import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useApplications } from '@/api/useApplications'
@@ -20,12 +21,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
 import { APPLICATION_STATUSES, TERMINAL_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
 import { cn } from 'cn'
 
 export function ApplicationsPage() {
   const { t } = useTranslation()
   const { applications, loading, error, create, update, remove } = useApplications()
+  const adminSlot = useAdminSlotContainer()
+  const subHeader = useSubHeaderContainer()
 
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
@@ -81,34 +85,45 @@ export function ApplicationsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 p-3 sm:p-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative flex-1 min-w-40">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('filter.search')}
-            className="pl-8"
-          />
-        </div>
-        <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
-          <SelectTrigger className="w-40">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
-            {APPLICATION_STATUSES.map((s) => (
-              <SelectItem key={s} value={s}>
-                {t(`status.${s}`)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Button onClick={openCreate} size="sm">
-          <PlusIcon />
-          {t('filter.add')}
-        </Button>
-      </div>
+      {/* The primary write action lives beside sign-in (see useAdminSlotContainer). */}
+      {adminSlot &&
+        createPortal(
+          <Button onClick={openCreate} size="sm">
+            <PlusIcon />
+            {t('filter.add')}
+          </Button>,
+          adminSlot,
+        )}
+
+      {/* The rest of the toolbar lives in the sticky header slot so it anchors while scrolling. */}
+      {subHeader &&
+        createPortal(
+          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 pb-3 sm:px-6">
+            <div className="relative min-w-40 flex-1">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('filter.search')}
+                className="pl-8"
+              />
+            </div>
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
+                {APPLICATION_STATUSES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`status.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>,
+          subHeader,
+        )}
 
       {loading && <p className="p-4 text-sm text-muted-foreground">{t('list.loading')}</p>}
       {error && <p className="p-4 text-sm text-destructive">{error}</p>}

@@ -5,6 +5,13 @@ import en from './locales/en.json'
 import it from './locales/it.json'
 import es from './locales/es.json'
 
+/** The languages the UI ships in, with the flag shown in the switcher. */
+export const LANGUAGES = [
+  { code: 'en', label: 'English', flag: '🇬🇧' },
+  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
+  { code: 'es', label: 'Español', flag: '🇪🇸' },
+] as const
+
 void i18next
   .use(LanguageDetector)
   .use(initReactI18next)

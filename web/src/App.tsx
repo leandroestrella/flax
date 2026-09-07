@@ -50,9 +50,13 @@ function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-svh flex-col">
+      {/* Safe-area insets so the header clears a notch in portrait and a
+          rounded corner in landscape. Below 480px of height — a phone in
+          landscape — the chrome stops being sticky and scrolls away with the
+          content instead of standing on a viewport that has none to spare. */}
       <header
         className={cn(
-          'sticky top-0 z-30 border-b bg-background/90 backdrop-blur transition-transform duration-200',
+          'sticky top-0 z-30 border-b bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur transition-transform duration-200 [@media(max-height:480px)]:static',
           hidden && '-translate-y-full',
         )}
       >
@@ -131,7 +135,7 @@ function Layout({ children }: { children: ReactNode }) {
           useHideOnScroll signal. */}
       <footer
         className={cn(
-          'sticky bottom-0 z-30 border-t bg-background/90 backdrop-blur transition-transform duration-200',
+          'sticky bottom-0 z-30 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur transition-transform duration-200 [@media(max-height:480px)]:static',
           hidden && 'translate-y-full',
         )}
       >

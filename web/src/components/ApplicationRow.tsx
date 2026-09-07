@@ -94,7 +94,10 @@ export function ApplicationRow({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="shrink-0"
+            /* The drawn button stays small, but its hit area grows to a
+               thumb-sized 44px so opening the menu and opening the
+               application are not the same gesture on a phone. */
+            className="relative shrink-0 after:absolute after:-inset-2 after:content-['']"
             onClick={(e) => e.stopPropagation()}
             aria-label={t('row.actions')}
           >

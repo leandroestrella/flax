@@ -19,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { TruncatedText } from '@/components/TruncatedText'
 import { isSafeHttpUrl } from '@/lib/url'
 import type { Application } from '@/api/types'
 
@@ -56,7 +57,7 @@ export function ApplicationRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-2">
           <StatusBadge status={application.status} />
-          <span className="truncate font-medium">{application.company}</span>
+          <TruncatedText className="font-medium">{application.company}</TruncatedText>
           <span className="text-muted-foreground">·</span>
           {/* The link must not swallow the row click. */}
           {linked ? (
@@ -67,11 +68,11 @@ export function ApplicationRow({
               onClick={(e) => e.stopPropagation()}
               className="inline-flex min-w-0 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
             >
-              <span className="truncate">{application.role}</span>
+              <TruncatedText>{application.role}</TruncatedText>
               <ExternalLinkIcon className="size-3 shrink-0" />
             </a>
           ) : (
-            <span className="truncate text-muted-foreground">{application.role}</span>
+            <TruncatedText className="text-muted-foreground">{application.role}</TruncatedText>
           )}
         </div>
 

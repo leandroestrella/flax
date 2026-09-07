@@ -14,6 +14,8 @@ import { CsvInput, LinesInput } from '@/components/ListInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { JsonPort } from '@/components/settings/JsonPort'
+import { parseEvidence } from '@/lib/memoryImport'
 
 interface Props {
   value: EvidenceItem[]
@@ -65,6 +67,13 @@ export function EvidenceEditor({ value, onSave }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <JsonPort
+        value={items}
+        parse={parseEvidence}
+        onImport={setItems}
+        hint={t('settings.json.hint.evidence')}
+      />
+
       {items.map((item, i) => (
         <div key={item.id} className="flex flex-col gap-3 rounded-lg border border-border/60 p-3">
           <div className="flex items-center justify-between">

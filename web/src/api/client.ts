@@ -339,7 +339,14 @@ async function mockGenerateAnswers(request: GenerateRequest): Promise<string[]> 
 // HTTP transport (backend mode)
 // ---------------------------------------------------------------------------
 
-const FETCH_TIMEOUT_MS = 45_000
+/**
+ * Generous on purpose. Apps Script serialises a user's executions, so several
+ * reads queue rather than overlap, and /generate needs every store before it
+ * can start; a blocking model call on top of that runs 20 to 40 seconds by
+ * itself. 45s left both close enough to the edge that an imported question
+ * bank of a few hundred KB tipped them over.
+ */
+const FETCH_TIMEOUT_MS = 120_000
 
 async function get<T>(action: string, params?: Record<string, string>): Promise<T> {
   // Reads are gated the same as writes (see apps-script/Code.js) — GET has no

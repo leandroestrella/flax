@@ -1,4 +1,4 @@
-<img src="assets/flax.png" alt="flax mascot" width=15%>
+<img src="assets/flax.gif" alt="flax mascot" width=15%>
 
 🇬🇧 English · 🇮🇹 [Italiano](README.it.md) · 🇪🇸 [Español](README.es.md)
 

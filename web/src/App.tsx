@@ -42,8 +42,9 @@ function Layout({ children }: { children: ReactNode }) {
   // even while signed out, unlike the rest of the app.
   const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized) && !isAbout
   const onSettings = location.pathname === '/settings'
-  // Nothing worth hovering into while auth is still resolving or the app is asking to sign in.
-  const avatarHoverDisabled = status === 'loading' || locked
+  // /about (what the mascot links to) stays reachable regardless of lock state,
+  // so only suppress the hover preview while auth is still resolving.
+  const avatarHoverDisabled = status === 'loading'
 
   return (
     <div className="flex min-h-svh flex-col">
@@ -148,8 +149,8 @@ function Layout({ children }: { children: ReactNode }) {
             />
           </a>
           {/* The mascot's own /about link + hover lightbox (frameless — just the
-              image), suppressed via avatarHoverDisabled while auth is still
-              resolving or the app is asking the visitor to sign in. */}
+              image), suppressed via avatarHoverDisabled only while auth is
+              still resolving — /about itself stays reachable regardless. */}
           <div className="relative justify-self-center">
             <Link
               to="/about"

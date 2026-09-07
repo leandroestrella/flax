@@ -42,6 +42,9 @@
     "delete": "delete",
     "confirmDelete": "delete the application to {{company}}? this can't be undone."
   },
+  "detail": {
+    "notFound": "no application with this id — it may have been deleted."
+  },
   "interview": {
     "title": "interviews",
     "empty": "no interviews logged yet.",
@@ -75,14 +78,21 @@
     "status": "status",
     "language": "language",
     "url": "job posting url",
+    "urlSecondary": "secondary url",
     "location": "location",
     "workMode": "work mode",
+    "contractType": "contract type",
     "salary": "salary asked",
     "currency": "currency",
     "salaryPeriod": "period",
+    "cvVariant": "cv variant",
     "appliedAt": "applied on",
     "nextActionDate": "next action date",
-    "tags": "tags (comma-separated)"
+    "outcomeReason": "outcome reason",
+    "tags": "tags",
+    "mdPath": "markdown file",
+    "pdfPaths": "pdf files",
+    "createdAt": "created on"
   },
   "salaryPeriod": {
     "Year": "per year",

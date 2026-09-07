@@ -42,6 +42,9 @@
     "delete": "elimina",
     "confirmDelete": "eliminare la candidatura a {{company}}? l'operazione è irreversibile."
   },
+  "detail": {
+    "notFound": "nessuna candidatura con questo id — potrebbe essere stata eliminata."
+  },
   "interview": {
     "title": "colloqui",
     "empty": "nessun colloquio registrato.",
@@ -75,14 +78,21 @@
     "status": "stato",
     "language": "lingua",
     "url": "url dell'annuncio",
+    "urlSecondary": "url secondario",
     "location": "sede",
     "workMode": "modalità",
+    "contractType": "tipo di contratto",
     "salary": "stipendio richiesto",
     "currency": "valuta",
     "salaryPeriod": "periodo",
+    "cvVariant": "versione del cv",
     "appliedAt": "inviata il",
     "nextActionDate": "prossima azione",
-    "tags": "tag (separati da virgola)"
+    "outcomeReason": "motivo dell'esito",
+    "tags": "tag",
+    "mdPath": "file markdown",
+    "pdfPaths": "file pdf",
+    "createdAt": "creata il"
   },
   "salaryPeriod": {
     "Year": "all'anno",

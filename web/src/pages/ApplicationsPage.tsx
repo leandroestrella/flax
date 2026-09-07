@@ -1,14 +1,18 @@
 /**
- * List view — the only view (no kanban board), per plan.md §5.
- * Rows are grouped by status with collapsible sections; terminal statuses
- * (Rejected/Withdrawn/Ghosted) start collapsed. A persistent filter bar
- * covers text search and status.
+ * List view — the home view (no kanban board), per plan.md §5.
+ * Rows are grouped by status with collapsible sections; every group starts
+ * collapsed. A persistent filter bar covers text search and status. Clicking
+ * a row opens the application's own page; editing stays in the dialog.
+ *
+ * The filters and the collapsed groups live in `ApplicationsProvider`, not
+ * here, so coming back from a detail page finds the list as it was left.
  */
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
-import { useApplications } from '@/api/useApplications'
+import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { InterviewSheet } from '@/components/InterviewSheet'
@@ -29,15 +33,24 @@ import { cn } from 'cn'
 
 export function ApplicationsPage() {
   const { t } = useTranslation()
-  const { applications, loading, error, create, update, remove } = useApplications()
+  const navigate = useNavigate()
+  const {
+    applications,
+    loading,
+    error,
+    create,
+    update,
+    remove,
+    query,
+    setQuery,
+    statusFilter,
+    setStatusFilter,
+    collapsed,
+    toggleGroup,
+  } = useApplications()
   const adminSlot = useAdminSlotContainer()
   const subHeader = useSubHeaderContainer()
 
-  const [query, setQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
-  // Every group starts collapsed: the page opens as a per-status summary and
-  // you expand the one you came for, rather than scrolling a wall of rows.
-  const [collapsed, setCollapsed] = useState<Set<ApplicationStatus>>(new Set(APPLICATION_STATUSES))
   const [editing, setEditing] = useState<Application | undefined>(undefined)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [interviewsFor, setInterviewsFor] = useState<Application | null>(null)
@@ -64,15 +77,6 @@ export function ApplicationsPage() {
       (group) => group.apps.length > 0,
     )
   }, [filtered])
-
-  function toggleGroup(status: ApplicationStatus) {
-    setCollapsed((prev) => {
-      const next = new Set(prev)
-      if (next.has(status)) next.delete(status)
-      else next.add(status)
-      return next
-    })
-  }
 
   function openCreate() {
     setEditing(undefined)
@@ -162,6 +166,7 @@ export function ApplicationsPage() {
                     <ApplicationRow
                       key={app.id}
                       application={app}
+                      onOpen={() => void navigate(`/applications/${app.id}`)}
                       onEdit={() => openEdit(app)}
                       onDelete={() => void handleDelete(app)}
                       onOpenInterviews={() => openInterviews(app)}
@@ -182,7 +187,6 @@ export function ApplicationsPage() {
         onUpdate={update}
       />
 
-      {/* The interview timeline doubles as the detail view — flax has no detail route. */}
       <InterviewSheet
         application={interviewsFor}
         open={interviewsOpen}

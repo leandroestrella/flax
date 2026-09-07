@@ -18,86 +18,13 @@ import { FieldLabel, StatusHelp } from '@/components/FieldHelp'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { APPLICATION_STATUSES, SALARY_PERIODS, type Application, type ApplicationPatch, type NewApplication } from '@/api/types'
-
-interface FormState {
-  status: Application['status']
-  company: string
-  role: string
-  urlPrimary: string
-  location: string
-  workMode: string
-  contractType: string
-  salaryAsked: string
-  salaryCurrency: string
-  salaryPeriod: string
-  language: string
-  appliedAt: string
-  nextActionDate: string
-  tags: string
-}
-
-const EMPTY: FormState = {
-  status: 'Draft',
-  company: '',
-  role: '',
-  urlPrimary: '',
-  location: '',
-  workMode: '',
-  contractType: '',
-  salaryAsked: '',
-  salaryCurrency: '',
-  salaryPeriod: '',
-  language: '',
-  appliedAt: '',
-  nextActionDate: '',
-  tags: '',
-}
-
-function toFormState(app: Application): FormState {
-  return {
-    status: app.status,
-    company: app.company,
-    role: app.role,
-    urlPrimary: app.urlPrimary,
-    location: app.location,
-    workMode: app.workMode,
-    contractType: app.contractType,
-    salaryAsked: app.salaryAsked == null ? '' : String(app.salaryAsked),
-    salaryCurrency: app.salaryCurrency,
-    salaryPeriod: app.salaryPeriod,
-    language: app.language,
-    appliedAt: app.appliedAt,
-    nextActionDate: app.nextActionDate,
-    tags: app.tags.join(', '),
-  }
-}
-
-function toPayload(form: FormState): NewApplication {
-  return {
-    status: form.status,
-    company: form.company.trim(),
-    role: form.role.trim(),
-    urlPrimary: form.urlPrimary.trim(),
-    urlSecondary: '',
-    location: form.location.trim(),
-    workMode: form.workMode.trim(),
-    contractType: form.contractType.trim(),
-    salaryAsked: form.salaryAsked === '' ? null : Number(form.salaryAsked),
-    salaryCurrency: form.salaryCurrency.trim(),
-    salaryPeriod: form.salaryPeriod,
-    language: form.language.trim(),
-    cvVariant: '',
-    appliedAt: form.appliedAt,
-    nextActionDate: form.nextActionDate,
-    outcomeReason: '',
-    mdPath: '',
-    pdfPaths: [],
-    tags: form.tags
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean),
-  }
-}
+import {
+  EMPTY_FORM,
+  toFormState,
+  toManagedFields,
+  toNewApplication,
+  type FormState,
+} from '@/lib/applicationForm'
 
 interface Props {
   open: boolean
@@ -110,13 +37,13 @@ interface Props {
 
 export function ApplicationFormDialog({ open, onOpenChange, application, onCreate, onUpdate }: Props) {
   const { t } = useTranslation()
-  const [form, setForm] = useState<FormState>(EMPTY)
+  const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     if (open) {
-      setForm(application ? toFormState(application) : EMPTY)
+      setForm(application ? toFormState(application) : EMPTY_FORM)
       setError(null)
     }
   }, [open, application])
@@ -130,9 +57,11 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
     setSaving(true)
     setError(null)
     try {
-      const payload = toPayload(form)
-      if (application) await onUpdate(application.id, payload)
-      else await onCreate(payload)
+      // Editing sends only what the form asks about: anything else on the
+      // record (cv variant, outcome reason, the generated file paths) has no
+      // input here and must survive the save untouched.
+      if (application) await onUpdate(application.id, toManagedFields(form))
+      else await onCreate(toNewApplication(form))
       onOpenChange(false)
     } catch (err) {
       setError(String(err))

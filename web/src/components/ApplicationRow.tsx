@@ -1,10 +1,15 @@
 /**
- * One dense list row: `[icon] company · role · applied date · tags   [due]`
- * per plan.md §5. Desktop adds columns; mobile keeps to a single line plus a
- * wrapped tag row.
+ * One list row, two lines on every viewport — one layout to maintain, and
+ * room for the role to be a link:
+ *
+ *   [status] company · role ↗
+ *   applied date · tags · next action
+ *
+ * The role points at the job posting, which is the one field where the
+ * natural gesture is "take me to the ad" rather than "open the record".
  */
 import { useTranslation } from 'react-i18next'
-import { MoreHorizontalIcon } from 'lucide-react'
+import { ExternalLinkIcon, MoreHorizontalIcon } from 'lucide-react'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -14,6 +19,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { isSafeHttpUrl } from '@/lib/url'
 import type { Application } from '@/api/types'
 
 function isOverdue(dateStr: string): boolean {
@@ -35,10 +41,11 @@ export function ApplicationRow({
 }) {
   const { t } = useTranslation()
   const overdue = isOverdue(application.nextActionDate)
+  const linked = isSafeHttpUrl(application.urlPrimary)
 
   return (
     <div
-      className="flex items-center gap-3 border-b border-border/60 px-3 py-2.5 text-sm last:border-b-0 hover:bg-muted/40"
+      className="flex items-start gap-3 border-b border-border/60 px-3 py-2.5 text-sm last:border-b-0 hover:bg-muted/40"
       role="button"
       tabIndex={0}
       onClick={onOpen}
@@ -46,33 +53,41 @@ export function ApplicationRow({
         if (e.key === 'Enter') onOpen()
       }}
     >
-      <StatusBadge status={application.status} className="hidden sm:inline-flex" />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-        <StatusBadge status={application.status} className="sm:hidden" />
-        <span className="truncate font-medium">{application.company}</span>
-        <span className="hidden text-muted-foreground sm:inline">·</span>
-        <span className="truncate text-muted-foreground">{application.role}</span>
-        {application.appliedAt && (
-          <>
-            <span className="hidden text-muted-foreground sm:inline">·</span>
-            <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">{application.appliedAt}</span>
-          </>
-        )}
-        {application.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1">
-            {application.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="text-[0.65rem]">
-                {tag}
-              </Badge>
-            ))}
-          </div>
-        )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <StatusBadge status={application.status} />
+          <span className="truncate font-medium">{application.company}</span>
+          <span className="text-muted-foreground">·</span>
+          {/* The link must not swallow the row click. */}
+          {linked ? (
+            <a
+              href={application.urlPrimary}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              className="inline-flex min-w-0 items-center gap-1 text-muted-foreground hover:text-foreground hover:underline"
+            >
+              <span className="truncate">{application.role}</span>
+              <ExternalLinkIcon className="size-3 shrink-0" />
+            </a>
+          ) : (
+            <span className="truncate text-muted-foreground">{application.role}</span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          {application.appliedAt && <span className="tabular-nums">{application.appliedAt}</span>}
+          {application.tags.map((tag) => (
+            <Badge key={tag} variant="outline" className="text-[0.65rem]">
+              {tag}
+            </Badge>
+          ))}
+          {application.nextActionDate && (
+            <Badge variant={overdue ? 'destructive' : 'secondary'}>{application.nextActionDate}</Badge>
+          )}
+        </div>
       </div>
-      {application.nextActionDate && (
-        <Badge variant={overdue ? 'destructive' : 'secondary'} className="shrink-0">
-          {application.nextActionDate}
-        </Badge>
-      )}
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

@@ -12,6 +12,8 @@ import { CsvInput, LinesInput } from '@/components/ListInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { Profile, ProfileLanguage, ProfileLink, SalaryRange } from '@/api/types'
+import { JsonPort } from '@/components/settings/JsonPort'
+import { parseProfile } from '@/lib/memoryImport'
 
 interface Props {
   value: Profile
@@ -65,6 +67,8 @@ export function ProfileEditor({ value, onSave }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <JsonPort value={form} parse={parseProfile} onImport={setForm} hint={t('settings.json.hint.profile')} />
+
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 flex flex-col gap-1.5">
           <Label htmlFor="fullName">{t('settings.profile.fullName')}</Label>

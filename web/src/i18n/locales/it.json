@@ -286,6 +286,19 @@
       "placeholder": "# Ada Lovelace\nMilano, Italia · ada@example.com · github.com/ada\n\n## Esperienza\n\n### Senior Product Manager — Acme (2021–oggi)\n- Rifatta la piattaforma di fatturazione; pagamenti falliti -22%.\n- Condotta discovery con 40 clienti per ridefinire la roadmap 2023.\n\n## Istruzione\n\nLaurea in Informatica — Politecnico di Milano, 2014",
       "unsaved": "modifiche non salvate",
       "savesAll": "il salvataggio scrive tutte le lingue che hai modificato, non solo quella a schermo. il puntino segnala una scheda con modifiche non salvate."
+    },
+    "json": {
+      "title": "importa / esporta json",
+      "copy": "copia come json",
+      "copied": "copiato",
+      "import": "sostituisci da json",
+      "placeholder": "incolla qui l'intero archivio",
+      "thenSave": "poi salva qui sotto per confermare",
+      "hint": {
+        "evidence": "una lista di prove, ognuna con id, oneLine, paragraph, metrics e tags. sostituisce tutti gli elementi presenti nel modulo.",
+        "profile": "un singolo oggetto profilo. sostituisce tutti i campi presenti nel modulo.",
+        "questionBank": "una lista di voci, ognuna con key, question, variants, answer e tags. sostituisce l'intero archivio."
+      }
     }
   }
 }

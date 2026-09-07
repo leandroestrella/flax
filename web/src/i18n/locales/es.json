@@ -38,7 +38,6 @@
   "row": {
     "actions": "acciones",
     "edit": "editar",
-    "interviews": "entrevistas",
     "delete": "eliminar",
     "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer."
   },

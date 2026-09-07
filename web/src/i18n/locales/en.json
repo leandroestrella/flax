@@ -44,6 +44,11 @@
   "detail": {
     "notFound": "no application with this id — it may have been deleted."
   },
+  "jd": {
+    "title": "job posting",
+    "open": "open in a new tab",
+    "blockedHint": "blank? many job boards refuse to be embedded. open it in a new tab instead."
+  },
   "interview": {
     "title": "interviews",
     "empty": "no interviews logged yet.",

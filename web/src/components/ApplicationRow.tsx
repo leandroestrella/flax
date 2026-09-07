@@ -2,7 +2,7 @@
  * One list row, two lines on every viewport — one layout to maintain, and
  * room for the role to be a link:
  *
- *   [status] company · role ↗
+ *   company · role ↗                          [status] [⋯]
  *   applied date · tags · next action
  *
  * The role points at the job posting, which is the one field where the
@@ -56,7 +56,6 @@ export function ApplicationRow({
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex min-w-0 items-center gap-2">
-          <StatusBadge status={application.status} />
           <TruncatedText className="font-medium">{application.company}</TruncatedText>
           <span className="text-muted-foreground">·</span>
           {/* The link must not swallow the row click. */}
@@ -89,28 +88,32 @@ export function ApplicationRow({
         </div>
       </div>
 
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            /* The drawn button stays small, but its hit area grows to a
-               thumb-sized 44px so opening the menu and opening the
-               application are not the same gesture on a phone. */
-            className="relative shrink-0 after:absolute after:-inset-2 after:content-['']"
-            onClick={(e) => e.stopPropagation()}
-            aria-label={t('row.actions')}
-          >
-            <MoreHorizontalIcon />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-          <DropdownMenuItem onSelect={onEdit}>{t('row.edit')}</DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
-            {t('row.delete')}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div className="flex shrink-0 items-center gap-2">
+        <StatusBadge status={application.status} />
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              /* The drawn button stays small, but its hit area grows to a
+                 thumb-sized 44px so opening the menu and opening the
+                 application are not the same gesture on a phone. */
+              className="relative shrink-0 after:absolute after:-inset-2 after:content-['']"
+              onClick={(e) => e.stopPropagation()}
+              aria-label={t('row.actions')}
+            >
+              <MoreHorizontalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+            <DropdownMenuItem onSelect={onEdit}>{t('row.edit')}</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+              {t('row.delete')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
     </div>
   )
 }

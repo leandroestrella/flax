@@ -5,7 +5,7 @@
  * page, and editing happens in the same `ApplicationFormDialog` the list uses —
  * one form, two entry points. A real route (rather than a dialog) also means
  * back/forward and a shareable link per application, and leaves room for the
- * interview timeline and the job-description panel to live on the page.
+ * interview timeline to live on the page.
  */
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -15,12 +15,10 @@ import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
-import { JobDescriptionPanel } from '@/components/JobDescriptionPanel'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { isSafeHttpUrl, urlHost } from '@/lib/url'
-import { cn } from 'cn'
+import { isSafeHttpUrl } from '@/lib/url'
 import type { Application } from '@/api/types'
 
 /** One label/value line, with the field's explanation on its label; renders nothing when the value is empty. */
@@ -46,7 +44,7 @@ function ExternalLink({ url }: { url: string }) {
       rel="noopener noreferrer"
       className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
     >
-      {urlHost(url)}
+      <span className="break-all">{url}</span>
       <ExternalLinkIcon className="size-3 shrink-0" />
     </a>
   )
@@ -99,45 +97,42 @@ export function ApplicationDetailPage() {
           .filter(Boolean)
           .join(' ')
 
-  const posting = isSafeHttpUrl(application.urlPrimary) ? application.urlPrimary : ''
-
   return (
-    <div className={cn('mx-auto flex w-full flex-col gap-5 p-4 sm:p-6', posting ? 'max-w-3xl lg:max-w-6xl' : 'max-w-3xl')}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6 lg:max-w-6xl">
       {back}
 
-      {/* The record on the left, the posting it came from on the right — the
-          two things you read together. One column when there is no posting,
-          and stacked below the lg breakpoint. */}
-      <div className={cn('grid items-start gap-5', posting && 'lg:grid-cols-2')}>
-        <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex items-center gap-1">
-                <StatusBadge status={application.status} />
-                <FieldHelp label={t('field.status')}>
-                  <StatusHelp />
-                </FieldHelp>
-              </div>
-              <h1 className="text-2xl leading-tight font-semibold break-words">{application.company}</h1>
-              <p className="text-muted-foreground break-words">{application.role}</p>
-            </div>
-            <div className="flex shrink-0 gap-2">
-              <Button size="sm" onClick={() => setEditing(true)}>
-                <PencilIcon />
-                {t('row.edit')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                onClick={() => void handleDelete(application)}
-              >
-                <TrashIcon />
-                {t('row.delete')}
-              </Button>
-            </div>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-2">
+          <div className="flex items-center gap-1">
+            <StatusBadge status={application.status} />
+            <FieldHelp label={t('field.status')}>
+              <StatusHelp />
+            </FieldHelp>
           </div>
+          <h1 className="text-2xl leading-tight font-semibold break-words">{application.company}</h1>
+          <p className="text-muted-foreground break-words">{application.role}</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <Button size="sm" onClick={() => setEditing(true)}>
+            <PencilIcon />
+            {t('row.edit')}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-destructive hover:text-destructive"
+            onClick={() => void handleDelete(application)}
+          >
+            <TrashIcon />
+            {t('row.delete')}
+          </Button>
+        </div>
+      </div>
 
+      {/* The record on the left, the interview timeline on the right — stacked
+          below the lg breakpoint. Both cards start at the same top edge. */}
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="flex flex-col gap-5">
           {/* Empty fields are left out rather than shown as blanks — the record is
               being read here, not filled in. */}
           <dl className="flex flex-col rounded-lg border border-border/60 px-3">
@@ -175,13 +170,11 @@ export function ApplicationDetailPage() {
             </Row>
             <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt}</Row>
           </dl>
-
-          {/* The rounds and the people behind them, on the page rather than behind
-              a menu item — open an application that is in play and they are there. */}
-          <InterviewSection application={application} onPatchApplication={update} />
         </div>
 
-        {posting && <JobDescriptionPanel url={posting} />}
+        {/* The rounds and the people behind them, on the page rather than behind
+            a menu item — open an application that is in play and they are there. */}
+        <InterviewSection application={application} onPatchApplication={update} />
       </div>
 
       <ApplicationFormDialog

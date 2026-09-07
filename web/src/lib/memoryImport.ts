@@ -124,51 +124,66 @@ export function parseQuestionBank(raw: string): QuestionBankEntry[] {
   })
 }
 
-/** `profile.json` — one object, not a list. */
-export function parseProfile(raw: string): Profile {
+/**
+ * `profile.json` — one object, not a list.
+ *
+ * Merges onto `base` (the profile as it currently stands in the form) rather
+ * than onto an empty one, so a paste carrying only the field being changed
+ * leaves the rest alone. Replacing the whole store here would mean a paste of
+ * `{"salaryRanges": [...]}` silently blanking name, email, phone and the rest
+ * on the next save, which is a lot of typing to lose to a plausible-looking
+ * paste.
+ */
+export function parseProfile(raw: string, base: Profile = EMPTY_PROFILE): Profile {
   const data = parseJson(raw)
-  if (Array.isArray(data)) fail('The profile is a single object, not a list.')
+  if (Array.isArray(data)) {
+    fail('The profile is a single object, not a list. If you have just a list of salary ranges, wrap it: {"salaryRanges": [ ... ]}')
+  }
   if (!isObject(data)) fail('The profile must be a JSON object.')
 
-  const languages: ProfileLanguage[] = asArray(data.languages, 'languages').map((l, i) => {
-    if (!isObject(l)) fail(`languages[${i}] must be an object with code and level.`)
-    return { code: asString(l.code, `languages[${i}].code`), level: asString(l.level, `languages[${i}].level`) }
-  })
-
-  const salaryRanges: SalaryRange[] = asArray(data.salaryRanges, 'salaryRanges').map((s, i) => {
-    if (!isObject(s)) fail(`salaryRanges[${i}] must be an object.`)
-    return {
-      currency: asString(s.currency, `salaryRanges[${i}].currency`),
-      seniority: asString(s.seniority, `salaryRanges[${i}].seniority`),
-      period: asString(s.period, `salaryRanges[${i}].period`),
-      min: asNumberOrNull(s.min, `salaryRanges[${i}].min`),
-      max: asNumberOrNull(s.max, `salaryRanges[${i}].max`),
-    }
-  })
-
-  const links: ProfileLink[] = asArray(data.links, 'links').map((l, i) => {
-    if (!isObject(l)) fail(`links[${i}] must be an object with label and url.`)
-    return { label: asString(l.label, `links[${i}].label`), url: asString(l.url, `links[${i}].url`) }
-  })
+  /** Uses the pasted value when the key is present, the current one when not. */
+  function pick<K extends keyof Profile>(key: K, read: (v: unknown) => Profile[K]): Profile[K] {
+    return key in data && data[key] !== undefined && data[key] !== null ? read(data[key]) : base[key]
+  }
 
   if (data.euWorkRights !== undefined && data.euWorkRights !== null && typeof data.euWorkRights !== 'boolean') {
     fail('euWorkRights must be true or false.')
   }
 
   return {
-    ...EMPTY_PROFILE,
-    fullName: asString(data.fullName, 'fullName'),
-    email: asString(data.email, 'email'),
-    phone: asString(data.phone, 'phone'),
-    location: asString(data.location, 'location'),
-    citizenships: asStringList(data.citizenships, 'citizenships'),
-    euWorkRights: data.euWorkRights === true,
-    noticePeriod: asString(data.noticePeriod, 'noticePeriod'),
-    education: asStringList(data.education, 'education'),
-    certifications: asStringList(data.certifications, 'certifications'),
-    languages,
-    salaryRanges,
-    links,
+    fullName: pick('fullName', (v) => asString(v, 'fullName')),
+    email: pick('email', (v) => asString(v, 'email')),
+    phone: pick('phone', (v) => asString(v, 'phone')),
+    location: pick('location', (v) => asString(v, 'location')),
+    citizenships: pick('citizenships', (v) => asStringList(v, 'citizenships')),
+    euWorkRights: pick('euWorkRights', (v) => v === true),
+    noticePeriod: pick('noticePeriod', (v) => asString(v, 'noticePeriod')),
+    education: pick('education', (v) => asStringList(v, 'education')),
+    certifications: pick('certifications', (v) => asStringList(v, 'certifications')),
+    languages: pick('languages', (v) =>
+      asArray(v, 'languages').map((l, i): ProfileLanguage => {
+        if (!isObject(l)) fail(`languages[${i}] must be an object with code and level.`)
+        return { code: asString(l.code, `languages[${i}].code`), level: asString(l.level, `languages[${i}].level`) }
+      }),
+    ),
+    salaryRanges: pick('salaryRanges', (v) =>
+      asArray(v, 'salaryRanges').map((s, i): SalaryRange => {
+        if (!isObject(s)) fail(`salaryRanges[${i}] must be an object.`)
+        return {
+          currency: asString(s.currency, `salaryRanges[${i}].currency`),
+          seniority: asString(s.seniority, `salaryRanges[${i}].seniority`),
+          period: asString(s.period, `salaryRanges[${i}].period`),
+          min: asNumberOrNull(s.min, `salaryRanges[${i}].min`),
+          max: asNumberOrNull(s.max, `salaryRanges[${i}].max`),
+        }
+      }),
+    ),
+    links: pick('links', (v) =>
+      asArray(v, 'links').map((l, i): ProfileLink => {
+        if (!isObject(l)) fail(`links[${i}] must be an object with label and url.`)
+        return { label: asString(l.label, `links[${i}].label`), url: asString(l.url, `links[${i}].url`) }
+      }),
+    ),
   }
 }
 

@@ -296,7 +296,7 @@
       "thenSave": "luego guarda abajo para confirmar",
       "hint": {
         "evidence": "una lista de pruebas, cada una con id, oneLine, paragraph, metrics y tags. reemplaza todos los elementos del formulario.",
-        "profile": "un único objeto de perfil. reemplaza todos los campos del formulario.",
+        "profile": "un único objeto de perfil. los campos que omitas conservan su valor actual, así que puedes pegar solo la parte que cambias, por ejemplo {\"salaryRanges\": [ ... ]}.",
         "questionBank": "una lista de entradas, cada una con key, question, variants, answer y tags. reemplaza todo el archivo."
       }
     }

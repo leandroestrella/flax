@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
 import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'
@@ -115,19 +116,26 @@ export function ApplicationsPage() {
                 className="pl-8"
               />
             </div>
-            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
-                {STATUS_DISPLAY_ORDER.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {t(`status.${s}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <div className="flex items-center gap-1.5">
+              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
+                <SelectTrigger className="w-40">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
+                  {STATUS_DISPLAY_ORDER.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`status.${s}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {/* What the eight statuses mean — attached to the filter, which is
+                  the one place every status name is listed together. */}
+              <FieldHelp label={t('field.status')}>
+                <StatusHelp />
+              </FieldHelp>
+            </div>
           </div>,
           subHeader,
         )}

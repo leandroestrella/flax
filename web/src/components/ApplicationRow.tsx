@@ -23,11 +23,14 @@ function isOverdue(dateStr: string): boolean {
 
 export function ApplicationRow({
   application,
+  onOpen,
   onEdit,
   onDelete,
   onOpenInterviews,
 }: {
   application: Application
+  /** Clicking the row opens the application's page — reading, not editing. */
+  onOpen: () => void
   onEdit: () => void
   onDelete: () => void
   onOpenInterviews: () => void
@@ -40,9 +43,9 @@ export function ApplicationRow({
       className="flex items-center gap-3 border-b border-border/60 px-3 py-2.5 text-sm last:border-b-0 hover:bg-muted/40"
       role="button"
       tabIndex={0}
-      onClick={onEdit}
+      onClick={onOpen}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') onEdit()
+        if (e.key === 'Enter') onOpen()
       }}
     >
       <StatusBadge status={application.status} className="hidden sm:inline-flex" />

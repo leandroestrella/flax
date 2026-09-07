@@ -8,7 +8,9 @@ import { cn } from 'cn'
 import { hasBackend } from '@/config'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
+import { ApplicationsProvider } from '@/api/ApplicationsProvider'
 import { ApplicationsPage } from '@/pages/ApplicationsPage'
+import { ApplicationDetailPage } from '@/pages/ApplicationDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { GeneratePage } from '@/pages/GeneratePage'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
@@ -191,6 +193,7 @@ function Content() {
   return (
     <Suspense fallback={null}>
       <Routes>
+        <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/generate" element={<GeneratePage />} />
         <Route path="/about" element={<AboutPage />} />
@@ -204,9 +207,13 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Layout>
-          <Content />
-        </Layout>
+        {/* Applications load once, above the routes: the list and a detail page
+            share one cache, so opening a row costs no round trip. */}
+        <ApplicationsProvider>
+          <Layout>
+            <Content />
+          </Layout>
+        </ApplicationsProvider>
       </AuthProvider>
     </BrowserRouter>
   )

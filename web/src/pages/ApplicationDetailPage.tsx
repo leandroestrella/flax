@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeftIcon, ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
+import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
@@ -20,12 +21,15 @@ import { Button } from '@/components/ui/button'
 import { isSafeHttpUrl, urlHost } from '@/lib/url'
 import type { Application } from '@/api/types'
 
-/** One label/value line; renders nothing when the value is empty. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** One label/value line, with the field's explanation on its label; renders nothing when the value is empty. */
+function Row({ label, help, children }: { label: string; help: ReactNode; children: ReactNode }) {
   if (children === null || children === undefined || children === '' || children === false) return null
   return (
     <div className="grid grid-cols-[8rem_1fr] gap-3 border-b border-border/60 py-2 text-sm last:border-b-0">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="flex items-center gap-1 text-muted-foreground">
+        {label}
+        <FieldHelp label={label}>{help}</FieldHelp>
+      </dt>
       <dd className="min-w-0 break-words">{children}</dd>
     </div>
   )
@@ -99,7 +103,12 @@ export function ApplicationDetailPage() {
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-2">
-          <StatusBadge status={application.status} />
+          <div className="flex items-center gap-1">
+            <StatusBadge status={application.status} />
+            <FieldHelp label={t('field.status')}>
+              <StatusHelp />
+            </FieldHelp>
+          </div>
           <h1 className="text-2xl leading-tight font-semibold break-words">{application.company}</h1>
           <p className="text-muted-foreground break-words">{application.role}</p>
         </div>
@@ -123,22 +132,22 @@ export function ApplicationDetailPage() {
       {/* Empty fields are left out rather than shown as blanks — the record is
           being read here, not filled in. */}
       <dl className="flex flex-col rounded-lg border border-border/60 px-3">
-        <Row label={t('field.appliedAt')}>{application.appliedAt}</Row>
-        <Row label={t('field.nextActionDate')}>{application.nextActionDate}</Row>
-        <Row label={t('field.location')}>{application.location}</Row>
-        <Row label={t('field.workMode')}>{application.workMode}</Row>
-        <Row label={t('field.contractType')}>{application.contractType}</Row>
-        <Row label={t('field.salary')}>{salary}</Row>
-        <Row label={t('field.language')}>{application.language}</Row>
-        <Row label={t('field.cvVariant')}>{application.cvVariant}</Row>
-        <Row label={t('field.url')}>
+        <Row label={t('field.appliedAt')} help={t('help.appliedAt')}>{application.appliedAt}</Row>
+        <Row label={t('field.nextActionDate')} help={t('help.nextActionDate')}>{application.nextActionDate}</Row>
+        <Row label={t('field.location')} help={t('help.location')}>{application.location}</Row>
+        <Row label={t('field.workMode')} help={t('help.workMode')}>{application.workMode}</Row>
+        <Row label={t('field.contractType')} help={t('help.contractType')}>{application.contractType}</Row>
+        <Row label={t('field.salary')} help={t('help.salary')}>{salary}</Row>
+        <Row label={t('field.language')} help={t('help.language')}>{application.language}</Row>
+        <Row label={t('field.cvVariant')} help={t('help.cvVariant')}>{application.cvVariant}</Row>
+        <Row label={t('field.url')} help={t('help.url')}>
           {application.urlPrimary ? <ExternalLink url={application.urlPrimary} /> : ''}
         </Row>
-        <Row label={t('field.urlSecondary')}>
+        <Row label={t('field.urlSecondary')} help={t('help.urlSecondary')}>
           {application.urlSecondary ? <ExternalLink url={application.urlSecondary} /> : ''}
         </Row>
-        <Row label={t('field.outcomeReason')}>{application.outcomeReason}</Row>
-        <Row label={t('field.tags')}>
+        <Row label={t('field.outcomeReason')} help={t('help.outcomeReason')}>{application.outcomeReason}</Row>
+        <Row label={t('field.tags')} help={t('help.tags')}>
           {application.tags.length > 0 ? (
             <div className="flex flex-wrap gap-1">
               {application.tags.map((tag) => (
@@ -151,11 +160,11 @@ export function ApplicationDetailPage() {
             ''
           )}
         </Row>
-        <Row label={t('field.mdPath')}>{application.mdPath}</Row>
-        <Row label={t('field.pdfPaths')}>
+        <Row label={t('field.mdPath')} help={t('help.mdPath')}>{application.mdPath}</Row>
+        <Row label={t('field.pdfPaths')} help={t('help.pdfPaths')}>
           {application.pdfPaths.length > 0 ? application.pdfPaths.join(', ') : ''}
         </Row>
-        <Row label={t('field.createdAt')}>{application.createdAt}</Row>
+        <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt}</Row>
       </dl>
 
       {/* The rounds and the people behind them, on the page rather than behind

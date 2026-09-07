@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { FieldLabel, StatusHelp } from '@/components/FieldHelp'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { APPLICATION_STATUSES, SALARY_PERIODS, type Application, type ApplicationPatch, type NewApplication } from '@/api/types'
@@ -152,15 +152,15 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
 
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2 flex flex-col gap-1.5">
-              <Label htmlFor="company">{t('field.company')}</Label>
+              <FieldLabel htmlFor="company" label={t('field.company')} help={t('help.company')} />
               <Input id="company" required value={form.company} onChange={(e) => set('company', e.target.value)} />
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
-              <Label htmlFor="role">{t('field.role')}</Label>
+              <FieldLabel htmlFor="role" label={t('field.role')} help={t('help.role')} />
               <Input id="role" required value={form.role} onChange={(e) => set('role', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="status">{t('field.status')}</Label>
+              <FieldLabel htmlFor="status" label={t('field.status')} help={<StatusHelp />} />
               <Select value={form.status} onValueChange={(v) => set('status', v as Application['status'])}>
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
@@ -175,23 +175,23 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               </Select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="language">{t('field.language')}</Label>
+              <FieldLabel htmlFor="language" label={t('field.language')} help={t('help.language')} />
               <Input id="language" value={form.language} onChange={(e) => set('language', e.target.value)} placeholder="en" />
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
-              <Label htmlFor="urlPrimary">{t('field.url')}</Label>
+              <FieldLabel htmlFor="urlPrimary" label={t('field.url')} help={t('help.url')} />
               <Input id="urlPrimary" type="url" value={form.urlPrimary} onChange={(e) => set('urlPrimary', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="location">{t('field.location')}</Label>
+              <FieldLabel htmlFor="location" label={t('field.location')} help={t('help.location')} />
               <Input id="location" value={form.location} onChange={(e) => set('location', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="workMode">{t('field.workMode')}</Label>
+              <FieldLabel htmlFor="workMode" label={t('field.workMode')} help={t('help.workMode')} />
               <Input id="workMode" value={form.workMode} onChange={(e) => set('workMode', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="salaryAsked">{t('field.salary')}</Label>
+              <FieldLabel htmlFor="salaryAsked" label={t('field.salary')} help={t('help.salary')} />
               <Input
                 id="salaryAsked"
                 type="number"
@@ -200,11 +200,11 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="salaryCurrency">{t('field.currency')}</Label>
+              <FieldLabel htmlFor="salaryCurrency" label={t('field.currency')} help={t('help.currency')} />
               <Input id="salaryCurrency" value={form.salaryCurrency} onChange={(e) => set('salaryCurrency', e.target.value)} placeholder="EUR" />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="salaryPeriod">{t('field.salaryPeriod')}</Label>
+              <FieldLabel htmlFor="salaryPeriod" label={t('field.salaryPeriod')} help={t('help.salaryPeriod')} />
               <Select value={form.salaryPeriod} onValueChange={(v) => set('salaryPeriod', v)}>
                 <SelectTrigger id="salaryPeriod" className="w-full">
                   <SelectValue placeholder={t('field.salaryPeriod')} />
@@ -219,11 +219,11 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               </Select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="appliedAt">{t('field.appliedAt')}</Label>
+              <FieldLabel htmlFor="appliedAt" label={t('field.appliedAt')} help={t('help.appliedAt')} />
               <Input id="appliedAt" type="date" value={form.appliedAt} onChange={(e) => set('appliedAt', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="nextActionDate">{t('field.nextActionDate')}</Label>
+              <FieldLabel htmlFor="nextActionDate" label={t('field.nextActionDate')} help={t('help.nextActionDate')} />
               <Input
                 id="nextActionDate"
                 type="date"
@@ -232,7 +232,7 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               />
             </div>
             <div className="col-span-2 flex flex-col gap-1.5">
-              <Label htmlFor="tags">{t('field.tags')}</Label>
+              <FieldLabel htmlFor="tags" label={t('field.tags')} help={t('help.tags')} />
               <Textarea id="tags" value={form.tags} onChange={(e) => set('tags', e.target.value)} placeholder="product, b2b" />
             </div>
           </div>

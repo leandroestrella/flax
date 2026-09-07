@@ -1,8 +1,16 @@
 /**
- * In-memory fixtures for mock mode (no `VITE_API_URL` configured).
+ * In-memory fixtures, serving two jobs.
  *
- * Made-up companies and roles, never real application data — chosen to
- * cover a representative slice of statuses, languages and interview rounds.
+ * 1. Mock mode — no `VITE_API_URL` configured, so the whole app runs offline.
+ * 2. The signed-out demo, where a real backend exists but nobody is signed
+ *    in, and every read and write is answered from here instead (see
+ *    `setDemoMode` in `api/client.ts`).
+ *
+ * Because of (2) these are not only test data: they are what a visitor is
+ * shown. Every company, person, number and email below is invented, and the
+ * set deliberately covers all eight statuses, all three languages and a
+ * couple of applications at different round counts — an ordering or a
+ * grouping that has no rows cannot be seen.
  */
 import type { Application, EvidenceItem, Interview, Profile, QuestionBankEntry } from './types'
 
@@ -99,6 +107,99 @@ export const MOCK_APPLICATIONS: Application[] = [
     pdfPaths: [],
     tags: ['data'],
   },
+  {
+    id: 'APP-5',
+    createdAt: '2026-07-14T09:00:00.000Z',
+    appliedAt: '2026-07-15',
+    status: 'Final / Offer',
+    company: 'Meridian Health',
+    role: 'Director of Product',
+    urlPrimary: 'https://example.com/jobs/meridian-dop',
+    urlSecondary: 'https://example.com/meridian/careers',
+    language: 'en',
+    cvVariant: 'en',
+    location: 'Lisbon, Portugal',
+    workMode: 'Hybrid',
+    contractType: 'Full-time',
+    salaryAsked: 110000,
+    salaryCurrency: 'EUR',
+    salaryPeriod: 'Year',
+    nextActionDate: '2026-09-12',
+    outcomeReason: '',
+    mdPath: '',
+    pdfPaths: [],
+    tags: ['product', 'health', 'leadership'],
+  },
+  {
+    id: 'APP-6',
+    createdAt: '2026-08-19T09:00:00.000Z',
+    appliedAt: '2026-08-20',
+    status: 'Screening',
+    company: 'Lumen Foundry',
+    role: 'Responsable de Producto',
+    urlPrimary: 'https://example.com/jobs/lumen-rp',
+    urlSecondary: '',
+    language: 'es',
+    cvVariant: 'es',
+    location: 'Madrid, Spain',
+    workMode: 'Remote',
+    contractType: 'Full-time',
+    salaryAsked: 6800,
+    salaryCurrency: 'EUR',
+    salaryPeriod: 'Month',
+    // Deliberately in the past, so the overdue badge is visible in the demo.
+    nextActionDate: '2026-09-01',
+    outcomeReason: '',
+    mdPath: '',
+    pdfPaths: [],
+    tags: ['product', 'marketplace'],
+  },
+  {
+    id: 'APP-7',
+    createdAt: '2026-02-02T09:00:00.000Z',
+    appliedAt: '2026-02-03',
+    status: 'Ghosted',
+    company: 'Cobalt Works',
+    role: 'Product Owner',
+    urlPrimary: 'https://example.com/jobs/cobalt-po',
+    urlSecondary: '',
+    language: 'it',
+    cvVariant: 'it',
+    location: 'Bologna, Italy',
+    workMode: 'Hybrid',
+    contractType: 'Contract',
+    salaryAsked: 420,
+    salaryCurrency: 'EUR',
+    salaryPeriod: 'Day',
+    nextActionDate: '',
+    outcomeReason: 'two follow-ups, no reply after the second round — stopped waiting in May',
+    mdPath: '',
+    pdfPaths: [],
+    tags: ['po', 'logistics'],
+  },
+  {
+    id: 'APP-8',
+    createdAt: '2026-01-12T09:00:00.000Z',
+    appliedAt: '2026-01-13',
+    status: 'Withdrawn',
+    company: 'Delta Provisions',
+    role: 'Group Product Manager',
+    urlPrimary: 'https://example.com/jobs/delta-gpm',
+    urlSecondary: '',
+    language: 'en',
+    cvVariant: 'en',
+    location: 'Porto, Portugal',
+    workMode: 'On-site',
+    contractType: 'Full-time',
+    salaryAsked: 88000,
+    salaryCurrency: 'EUR',
+    salaryPeriod: 'Year',
+    nextActionDate: '',
+    outcomeReason: 'five days on-site was never going to work; pulled out before the final round',
+    mdPath: '',
+    pdfPaths: [],
+    tags: ['product', 'retail'],
+  },
 ]
 
 export const MOCK_INTERVIEWS: Interview[] = [
@@ -128,6 +229,58 @@ export const MOCK_INTERVIEWS: Interview[] = [
     notes: 'Case study review',
     outcome: '',
   },
+  {
+    id: 'INT-3',
+    applicationId: 'APP-5',
+    date: '2026-07-28',
+    round: '1',
+    format: 'Phone',
+    contactName: 'Alex Moreau',
+    contactRole: 'Recruiter',
+    contactEmail: 'alex@meridianhealth.example',
+    contactPhone: '+351 900 000 000',
+    notes: 'Screening call — budget confirmed at the top of the range.',
+    outcome: 'passed',
+  },
+  {
+    id: 'INT-4',
+    applicationId: 'APP-5',
+    date: '2026-08-11',
+    round: '2',
+    format: 'Google Meet',
+    contactName: 'Dr. Ines Carvalho',
+    contactRole: 'VP Product',
+    contactEmail: 'ines@meridianhealth.example',
+    contactPhone: '',
+    notes: 'Product sense, then a long detour into regulated-data constraints.',
+    outcome: 'passed',
+  },
+  {
+    id: 'INT-5',
+    applicationId: 'APP-5',
+    date: '2026-09-12',
+    round: '3',
+    format: 'In person',
+    contactName: 'Dr. Ines Carvalho',
+    contactRole: 'VP Product',
+    contactEmail: 'ines@meridianhealth.example',
+    contactPhone: '',
+    notes: 'Final panel in Lisbon. Bring the retention teardown.',
+    outcome: '',
+  },
+  {
+    id: 'INT-6',
+    applicationId: 'APP-7',
+    date: '2026-02-20',
+    round: '1',
+    format: 'Teams',
+    contactName: 'Marco Bellini',
+    contactRole: 'Delivery Lead',
+    contactEmail: 'marco@cobaltworks.example',
+    contactPhone: '',
+    notes: 'Andato bene. Dopo il secondo giro, silenzio.',
+    outcome: 'passed',
+  },
 ]
 
 export const MOCK_PROFILE: Profile = {
@@ -144,6 +297,7 @@ export const MOCK_PROFILE: Profile = {
     { code: 'en', level: 'Native' },
     { code: 'pt', level: 'Native' },
     { code: 'es', level: 'Professional' },
+    { code: 'it', level: 'Working' },
   ],
   salaryRanges: [{ currency: 'EUR', seniority: 'Senior', period: 'Year', min: 70000, max: 90000 }],
   links: [
@@ -168,6 +322,38 @@ export const MOCK_EVIDENCE: EvidenceItem[] = [
     metrics: ['0 → 1,000+ active connections'],
     tags: ['growth', 'onboarding', 'plg'],
   },
+  {
+    id: 'EVI-2',
+    oneLine: {
+      en: 'Cut checkout failures 22% by rebuilding the payment retry path.',
+      // One item carries frozen it/es overrides, so the "translate at
+      // generation time vs. use the approved wording" distinction is visible.
+      it: 'Ridotto del 22% i pagamenti falliti riscrivendo la logica di retry al checkout.',
+      es: 'Reduje un 22% los pagos fallidos reescribiendo la lógica de reintentos del checkout.',
+    },
+    paragraph: {
+      en: 'Failed payments were quietly costing more than the whole growth budget. I instrumented the checkout, found three retry paths that gave up too early, and rewrote them behind a flag. Failures fell 22% in six weeks and stayed down.',
+      it: '',
+      es: '',
+    },
+    metrics: ['22% fewer failed payments', '6 weeks from instrumentation to rollout'],
+    tags: ['payments', 'checkout', 'reliability', 'b2c'],
+  },
+  {
+    id: 'EVI-3',
+    oneLine: {
+      en: 'Took a four-person team through a platform migration with no missed release.',
+      it: '',
+      es: '',
+    },
+    paragraph: {
+      en: 'The old platform was out of support and the team had never run a migration. I split it into eleven reversible steps, put one behind each sprint, and kept the release train running throughout. It shipped a week early with no rollback.',
+      it: '',
+      es: '',
+    },
+    metrics: ['11 reversible steps, 0 rollbacks', 'shipped 1 week early'],
+    tags: ['platform', 'migration', 'leadership', 'delivery'],
+  },
 ]
 
 export const MOCK_QUESTIONS: QuestionBankEntry[] = [
@@ -175,7 +361,13 @@ export const MOCK_QUESTIONS: QuestionBankEntry[] = [
     id: 'QST-1',
     key: 'notice_period',
     question: 'What is your notice period?',
-    variants: ['What is your notice period?', 'Qual è il tuo preavviso?', 'When can you start?'],
+    variants: [
+      'What is your notice period?',
+      'Qual è il tuo preavviso?',
+      'Quali sono i tuoi tempi di preavviso?',
+      '¿Cuál es tu periodo de preaviso?',
+      'When can you start?',
+    ],
     answer: '30 days.',
     tags: ['logistics'],
     updatedAt: '2026-06-01T09:00:00.000Z',
@@ -198,6 +390,62 @@ export const MOCK_QUESTIONS: QuestionBankEntry[] = [
     tags: ['motivation'],
     updatedAt: '2026-04-10T09:00:00.000Z',
   },
+  {
+    id: 'QST-4',
+    key: 'salary_expectations',
+    question: 'What are your salary expectations?',
+    variants: [
+      'What are your salary expectations?',
+      'Quali sono le tue aspettative economiche?',
+      '¿Cuáles son tus expectativas salariales?',
+      'What compensation are you looking for?',
+    ],
+    answer: '€70–90k for a senior product role, negotiable on the rest of the package.',
+    tags: ['compensation', 'logistics'],
+    updatedAt: '2026-07-15T09:00:00.000Z',
+  },
+  {
+    id: 'QST-5',
+    key: 'remote_preference',
+    question: 'Are you open to hybrid or on-site work?',
+    variants: [
+      'Are you open to hybrid or on-site work?',
+      'Sei disponibile a lavorare in sede?',
+      '¿Estás dispuesto a trabajar de forma híbrida?',
+      'What is your preferred working arrangement?',
+    ],
+    answer: 'Remote by default, hybrid up to two days a week if the office is in Lisbon.',
+    tags: ['logistics', 'location'],
+    updatedAt: '2026-08-20T09:00:00.000Z',
+  },
+  {
+    id: 'QST-6',
+    key: 'biggest_achievement',
+    question: 'What achievement are you most proud of?',
+    variants: [
+      'What achievement are you most proud of?',
+      'Qual è il risultato di cui vai più fiero?',
+      '¿De qué logro estás más orgulloso?',
+      'Tell us about your proudest piece of work.',
+    ],
+    answer:
+      'Rebuilding the payment retry path: failed checkouts fell 22% in six weeks, and the fix held after I left the team.',
+    tags: ['motivation', 'evidence'],
+    updatedAt: '2026-07-02T09:00:00.000Z',
+  },
+  {
+    id: 'QST-7',
+    key: 'availability_start',
+    question: 'What is your earliest start date?',
+    variants: [
+      'What is your earliest start date?',
+      'Da quando saresti disponibile?',
+      '¿Cuándo podrías incorporarte?',
+    ],
+    answer: 'Thirty days from signing, or sooner if the notice is bought out.',
+    tags: ['logistics'],
+    updatedAt: '2026-08-01T09:00:00.000Z',
+  },
 ]
 
 export const MOCK_VOICE = `# voice
@@ -208,7 +456,52 @@ export const MOCK_VOICE = `# voice
 `
 
 export const MOCK_CVS: Record<'en' | 'it' | 'es', string> = {
-  en: '# Jordan Rivera\n\nProduct manager, B2B SaaS. See profile.json for the structured facts.',
-  it: '',
-  es: '',
+  en: `# Jordan Rivera
+
+Lisbon, Portugal · jordan@example.com
+
+## Experience
+
+### Senior Product Manager — Northwind Robotics (2022–present)
+- Rebuilt the payment retry path; failed checkouts down 22% in six weeks.
+- Ran a platform migration in eleven reversible steps, no missed release.
+
+### Product Manager — Fictive Systems (2019–2022)
+- Redesigned self-service onboarding; 0 → 1,000+ active connections.
+
+## Education
+
+BSc Computer Science — Fictional University, 2018`,
+  it: `# Jordan Rivera
+
+Lisbona, Portogallo · jordan@example.com
+
+## Esperienza
+
+### Senior Product Manager — Northwind Robotics (2022–oggi)
+- Riscritta la logica di retry dei pagamenti: checkout falliti -22% in sei settimane.
+- Migrazione di piattaforma in undici passi reversibili, senza saltare una release.
+
+### Product Manager — Fictive Systems (2019–2022)
+- Ridisegnato l'onboarding self-service: da 0 a oltre 1.000 connessioni attive.
+
+## Formazione
+
+Laurea triennale in Informatica — Fictional University, 2018`,
+  es: `# Jordan Rivera
+
+Lisboa, Portugal · jordan@example.com
+
+## Experiencia
+
+### Senior Product Manager — Northwind Robotics (2022–actualidad)
+- Reescribí la lógica de reintentos de pago: los checkouts fallidos bajaron un 22% en seis semanas.
+- Migración de plataforma en once pasos reversibles, sin perder una sola release.
+
+### Product Manager — Fictive Systems (2019–2022)
+- Rediseñé el onboarding self-service: de 0 a más de 1.000 conexiones activas.
+
+## Formación
+
+Grado en Informática — Fictional University, 2018`,
 }

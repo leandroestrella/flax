@@ -17,7 +17,6 @@ import type { ReactNode } from 'react'
 import { addApplication, deleteApplication, getApplications, updateApplication } from './client'
 import { APPLICATION_STATUSES, type Application, type ApplicationPatch, type ApplicationStatus, type NewApplication } from './types'
 import { useAuth } from '@/auth/AuthProvider'
-import { hasBackend } from '@/config'
 
 interface ApplicationsContextValue {
   applications: Application[]
@@ -41,7 +40,7 @@ interface ApplicationsContextValue {
 const ApplicationsContext = createContext<ApplicationsContextValue | null>(null)
 
 export function ApplicationsProvider({ children }: { children: ReactNode }) {
-  const { status, isAuthorized, configured } = useAuth()
+  const { locked } = useAuth()
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -51,10 +50,6 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   // Every group starts collapsed: the page opens as a per-status summary and
   // you expand the one you came for, rather than scrolling a wall of rows.
   const [collapsed, setCollapsed] = useState<Set<ApplicationStatus>>(new Set(APPLICATION_STATUSES))
-
-  // Same condition the app shell locks on: reads carry an ID token, so asking
-  // for the list before sign-in resolves would only ever get a 401.
-  const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized)
 
   const reload = useCallback(async () => {
     setLoading(true)
@@ -68,6 +63,9 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // `locked` is the shell's own gate: reads carry an ID token, so asking for
+  // the list before sign-in resolves would only ever get a 401. In the demo
+  // it is false and the same call is answered from the fixtures instead.
   useEffect(() => {
     if (locked) return
     void reload()

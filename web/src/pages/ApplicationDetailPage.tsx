@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowLeftIcon, ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
+import { InterviewSection } from '@/components/InterviewSection'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -156,6 +157,10 @@ export function ApplicationDetailPage() {
         </Row>
         <Row label={t('field.createdAt')}>{application.createdAt}</Row>
       </dl>
+
+      {/* The rounds and the people behind them, on the page rather than behind
+          a menu item — open an application that is in play and they are there. */}
+      <InterviewSection application={application} onPatchApplication={update} />
 
       <ApplicationFormDialog
         open={editing}

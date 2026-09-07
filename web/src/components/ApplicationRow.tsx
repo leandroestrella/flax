@@ -26,14 +26,12 @@ export function ApplicationRow({
   onOpen,
   onEdit,
   onDelete,
-  onOpenInterviews,
 }: {
   application: Application
   /** Clicking the row opens the application's page — reading, not editing. */
   onOpen: () => void
   onEdit: () => void
   onDelete: () => void
-  onOpenInterviews: () => void
 }) {
   const { t } = useTranslation()
   const overdue = isOverdue(application.nextActionDate)
@@ -89,7 +87,6 @@ export function ApplicationRow({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
           <DropdownMenuItem onSelect={onEdit}>{t('row.edit')}</DropdownMenuItem>
-          <DropdownMenuItem onSelect={onOpenInterviews}>{t('row.interviews')}</DropdownMenuItem>
           <DropdownMenuItem variant="destructive" onSelect={onDelete}>
             {t('row.delete')}
           </DropdownMenuItem>

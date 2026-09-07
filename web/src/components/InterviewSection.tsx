@@ -1,6 +1,8 @@
 /**
- * The interview timeline for one application, in a side sheet — flax has no
- * separate detail route, so this is the detail view.
+ * The interview timeline for one application, as a collapsible section at the
+ * bottom of its detail page. It used to be a side sheet behind a menu item —
+ * one hop too many for something you want to see every time you open an
+ * application that is actually in play.
  *
  * Contacts live on the interview rather than on the application row on
  * purpose: one application routinely involves several people across several
@@ -9,7 +11,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlusIcon, TrashIcon } from 'lucide-react'
+import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { addInterview, deleteInterview, getInterviews, updateInterview } from '@/api/client'
 import type { Application, ApplicationPatch, Interview, NewInterview } from '@/api/types'
 import { Button } from '@/components/ui/button'
@@ -18,7 +20,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { cn } from 'cn'
 
 /** Stored verbatim (they are product names), so they are not translated. */
 const FORMATS = ['Phone', 'Google Meet', 'Teams', 'Webex', 'In person'] as const
@@ -77,17 +79,20 @@ function isFuture(dateStr: string): boolean {
 }
 
 interface Props {
-  application: Application | null
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  application: Application
   onPatchApplication: (id: string, patch: ApplicationPatch) => Promise<unknown>
 }
 
-export function InterviewSheet({ application, open, onOpenChange, onPatchApplication }: Props) {
+export function InterviewSection({ application, onPatchApplication }: Props) {
   const { t } = useTranslation()
   const [interviews, setInterviews] = useState<Interview[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // null until the section is toggled by hand: an application with rounds
+  // logged opens expanded, an empty one (a Draft, a fresh Applied) opens
+  // collapsed rather than shouting about interviews it will never have.
+  const [manualOpen, setManualOpen] = useState<boolean | null>(null)
 
   const [form, setForm] = useState<FormState>(EMPTY)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -95,7 +100,7 @@ export function InterviewSheet({ application, open, onOpenChange, onPatchApplica
   const [saving, setSaving] = useState(false)
   const [promote, setPromote] = useState(true)
 
-  const applicationId = application?.id ?? ''
+  const applicationId = application.id
 
   const load = useCallback(async () => {
     if (!applicationId) return
@@ -111,11 +116,11 @@ export function InterviewSheet({ application, open, onOpenChange, onPatchApplica
   }, [applicationId])
 
   useEffect(() => {
-    if (!open || !applicationId) return
+    if (!applicationId) return
     setFormOpen(false)
     setEditingId(null)
     void load()
-  }, [open, applicationId, load])
+  }, [applicationId, load])
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -142,7 +147,7 @@ export function InterviewSheet({ application, open, onOpenChange, onPatchApplica
    * next action date only moves for an interview that hasn't happened yet.
    */
   async function applyPromotion() {
-    if (!application || editingId || !promote) return
+    if (editingId || !promote) return
     const patch: ApplicationPatch = {}
     if (PROMOTABLE.includes(application.status)) patch.status = 'Interviewing'
     if (isFuture(form.date)) patch.nextActionDate = form.date
@@ -195,20 +200,25 @@ export function InterviewSheet({ application, open, onOpenChange, onPatchApplica
     }
   }
 
-  const promotionMatters =
-    !editingId && !!application && (PROMOTABLE.includes(application.status) || isFuture(form.date))
+  const promotionMatters = !editingId && (PROMOTABLE.includes(application.status) || isFuture(form.date))
+
+  const open = manualOpen ?? (loading || interviews.length > 0)
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-y-auto sm:max-w-lg">
-        <SheetHeader>
-          <SheetTitle>{t('interview.title')}</SheetTitle>
-          <SheetDescription>
-            {application ? `${application.company} · ${application.role}` : ''}
-          </SheetDescription>
-        </SheetHeader>
+    <section className="overflow-hidden rounded-lg border border-border/60">
+      <button
+        type="button"
+        onClick={() => setManualOpen(!open)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2 bg-muted/40 px-3 py-2 text-left text-sm font-medium"
+      >
+        <ChevronDownIcon className={cn('size-4 transition-transform', !open && '-rotate-90')} />
+        {t('interview.title')}
+        <span className="text-muted-foreground">{interviews.length}</span>
+      </button>
 
-        <div className="flex flex-col gap-4 px-4 pb-6">
+      {open && (
+        <div className="flex flex-col gap-4 p-3">
           {loading && <p className="text-sm text-muted-foreground">{t('list.loading')}</p>}
           {error && <p className="text-sm text-destructive">{error}</p>}
 
@@ -382,7 +392,7 @@ export function InterviewSheet({ application, open, onOpenChange, onPatchApplica
             </form>
           )}
         </div>
-      </SheetContent>
-    </Sheet>
+      )}
+    </section>
   )
 }

@@ -15,7 +15,6 @@ import { ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
-import { InterviewSheet } from '@/components/InterviewSheet'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -53,8 +52,6 @@ export function ApplicationsPage() {
 
   const [editing, setEditing] = useState<Application | undefined>(undefined)
   const [dialogOpen, setDialogOpen] = useState(false)
-  const [interviewsFor, setInterviewsFor] = useState<Application | null>(null)
-  const [interviewsOpen, setInterviewsOpen] = useState(false)
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -86,11 +83,6 @@ export function ApplicationsPage() {
   function openEdit(app: Application) {
     setEditing(app)
     setDialogOpen(true)
-  }
-
-  function openInterviews(app: Application) {
-    setInterviewsFor(app)
-    setInterviewsOpen(true)
   }
 
   async function handleDelete(app: Application) {
@@ -169,7 +161,6 @@ export function ApplicationsPage() {
                       onOpen={() => void navigate(`/applications/${app.id}`)}
                       onEdit={() => openEdit(app)}
                       onDelete={() => void handleDelete(app)}
-                      onOpenInterviews={() => openInterviews(app)}
                     />
                   ))}
                 </div>
@@ -185,13 +176,6 @@ export function ApplicationsPage() {
         application={editing}
         onCreate={create}
         onUpdate={update}
-      />
-
-      <InterviewSheet
-        application={interviewsFor}
-        open={interviewsOpen}
-        onOpenChange={setInterviewsOpen}
-        onPatchApplication={update}
       />
     </div>
   )

@@ -44,6 +44,11 @@
   "detail": {
     "notFound": "nessuna candidatura con questo id — potrebbe essere stata eliminata."
   },
+  "jd": {
+    "title": "annuncio",
+    "open": "apri in una nuova scheda",
+    "blockedHint": "riquadro vuoto? molti portali di lavoro non si lasciano incorporare. aprilo in una nuova scheda."
+  },
   "interview": {
     "title": "colloqui",
     "empty": "nessun colloquio registrato.",

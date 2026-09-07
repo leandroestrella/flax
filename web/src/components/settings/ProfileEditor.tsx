@@ -67,7 +67,7 @@ export function ProfileEditor({ value, onSave }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <JsonPort value={form} parse={parseProfile} onImport={setForm} hint={t('settings.json.hint.profile')} />
+      <JsonPort value={form} parse={(raw) => parseProfile(raw, form)} onImport={setForm} hint={t('settings.json.hint.profile')} />
 
       <div className="grid grid-cols-2 gap-3">
         <div className="col-span-2 flex flex-col gap-1.5">

@@ -296,7 +296,7 @@
       "thenSave": "then save below to commit it",
       "hint": {
         "evidence": "a list of proof points, each with id, oneLine, paragraph, metrics and tags. replaces every item currently in the form.",
-        "profile": "one profile object. replaces every field currently in the form.",
+        "profile": "one profile object. fields you leave out keep their current value, so you can paste just the part you're changing — e.g. {\"salaryRanges\": [ ... ]}.",
         "questionBank": "a list of entries, each with key, question, variants, answer and tags. replaces the whole bank."
       }
     }

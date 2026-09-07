@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { EMPTY_PROFILE } from '@/api/types'
 import { ImportError, parseEvidence, parseProfile, parseQuestionBank, toJson } from './memoryImport'
 
 describe('parseEvidence', () => {
@@ -101,10 +102,36 @@ describe('parseProfile', () => {
     expect(() => parseProfile(toJson([]))).toThrow(/single object/)
   })
 
-  it('fills every omitted field from the empty profile', () => {
+  it('fills every omitted field from the empty profile when there is no base', () => {
     const p = parseProfile(toJson({ fullName: 'A' }))
     expect(p.fullName).toBe('A')
     expect(p.citizenships).toEqual([])
     expect(p.links).toEqual([])
+  })
+
+  it('keeps fields the paste omits, so a partial paste does not blank the profile', () => {
+    const base = {
+      ...EMPTY_PROFILE,
+      fullName: 'Leandro',
+      email: 'a@b.c',
+      phone: '+39',
+      citizenships: ['Italian', 'Argentine'],
+      links: [{ label: 'GitHub', url: 'https://example.com' }],
+    }
+    const p = parseProfile(toJson({ salaryRanges: [{ currency: 'EUR', seniority: 'Mid', period: 'Year', min: 45000, max: 55000 }] }), base)
+    expect(p.salaryRanges).toHaveLength(1)
+    expect(p.fullName).toBe('Leandro')
+    expect(p.email).toBe('a@b.c')
+    expect(p.citizenships).toEqual(['Italian', 'Argentine'])
+    expect(p.links).toEqual([{ label: 'GitHub', url: 'https://example.com' }])
+  })
+
+  it('lets an explicit empty list clear a field the base had filled', () => {
+    const base = { ...EMPTY_PROFILE, certifications: ['CSPO'] }
+    expect(parseProfile(toJson({ certifications: [] }), base).certifications).toEqual([])
+  })
+
+  it('tells you how to wrap a bare list of salary ranges', () => {
+    expect(() => parseProfile(toJson([{ currency: 'EUR' }]))).toThrow(/wrap it/)
   })
 })

@@ -296,7 +296,7 @@
       "thenSave": "poi salva qui sotto per confermare",
       "hint": {
         "evidence": "una lista di prove, ognuna con id, oneLine, paragraph, metrics e tags. sostituisce tutti gli elementi presenti nel modulo.",
-        "profile": "un singolo oggetto profilo. sostituisce tutti i campi presenti nel modulo.",
+        "profile": "un singolo oggetto profilo. i campi omessi mantengono il valore attuale, quindi puoi incollare solo la parte che stai cambiando, ad esempio {\"salaryRanges\": [ ... ]}.",
         "questionBank": "una lista di voci, ognuna con key, question, variants, answer e tags. sostituisce l'intero archivio."
       }
     }

@@ -2,7 +2,9 @@
   "app": {
     "name": "flax",
     "tagline": "un tracker privato per le candidature, con assistente di scrittura.",
-    "locked": "accedi con un account google autorizzato per continuare"
+    "locked": "accedi con un account google autorizzato per continuare",
+    "demo": "dati di esempio — aziende inventate, persona inventata. accedi per vedere quelli veri; qualsiasi modifica qui sparisce al ricaricamento.",
+    "checkingSession": "verifica della sessione…"
   },
   "nav": {
     "portfolio": "leandro estrella — portfolio",

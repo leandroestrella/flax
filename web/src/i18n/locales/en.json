@@ -2,7 +2,9 @@
   "app": {
     "name": "flax",
     "tagline": "a private job application tracker and drafting assistant.",
-    "locked": "sign in with an allowlisted google account to continue"
+    "locked": "sign in with an allowlisted google account to continue",
+    "demo": "sample data — invented companies, invented person. sign in to see the real thing; anything you change here vanishes on reload.",
+    "checkingSession": "checking your session…"
   },
   "nav": {
     "portfolio": "leandro estrella — portfolio",

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { config, hasBackend } from '@/config'
-import { fetchMe, setIdTokenProvider } from '@/api/client'
+import { fetchMe, setDemoMode, setIdTokenProvider } from '@/api/client'
 
 /** The signed-in person's public profile (decoded from the Google ID token). */
 export interface AuthUser {
@@ -19,6 +19,20 @@ export interface AuthContextValue {
   isAuthorized: boolean
   /** Owner label mapped from the user's email (e.g. `leandro`). */
   owner: string
+  /**
+   * Signed out, but looking at the sample data rather than a locked door.
+   * Never true without a backend: that is already mock mode for local dev,
+   * and badging it "demo" would be noise.
+   */
+  demo: boolean
+  /** Whether writes are allowed — a signed-in allowlisted user, local dev, or the demo (where they land in memory and vanish on reload). */
+  canWrite: boolean
+  /**
+   * True when the app has nothing it may show and must ask for a sign-in:
+   * a real backend, sign-in configured, no demo, and either still resolving
+   * or signed in without being on the allowlist.
+   */
+  locked: boolean
   /** Whether Google sign-in is configured (a client ID is present). */
   configured: boolean
   /** Whether the GIS library has loaded and initialized. */
@@ -101,6 +115,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /**
+   * Drop to the signed-out demo, flipping the API client to the fixtures in
+   * the same breath. The `demo` effect below cannot be relied on for that
+   * part: child effects run before parent ones, so the page mounted by this
+   * very status change fires its first fetch first — and with the demo off
+   * and no token, that request hits the real backend unauthenticated and
+   * fails.
+   */
+  const enterDemo = useCallback(() => {
+    setDemoMode(true)
+    setStatus('anonymous')
+  }, [])
+
+  /**
    * `restored` marks a token replayed from a previous visit rather than one the
    * user just consented to. The distinction only matters when re-validation
    * fails: an interactive sign-in that fails deserves a visible error, while a
@@ -108,6 +135,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    */
   const handleCredential = useCallback(async (credential: string, restored = false) => {
     tokenRef.current = credential
+    // Leave the demo BEFORE asking the backend who we are: while the demo is
+    // on, fetchMe answers from the fixtures and its canned reply says
+    // "authorized", which would wrongly admit a real, non-allowlisted user.
+    // This is a security bug, not a cosmetic one.
+    setDemoMode(false)
     try {
       const claims = decodeJwt(credential)
       setUser({
@@ -133,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(TOKEN_STORAGE_KEY)
         setUser(null)
         setError(null)
-        setStatus('anonymous')
+        enterDemo()
       } else {
         setError(String(err))
         setStatus('signed-in')
@@ -141,7 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       restoringRef.current = false
     }
-  }, [])
+  }, [enterDemo])
 
   // Mock mode: no sign-in, treat local dev as authorized.
   useEffect(() => {
@@ -178,17 +210,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         })
         setGoogleReady(true)
         // A restore that already landed (or is in flight) leaves a token
-        // behind; don't undo it by flipping back to anonymous underneath it.
-        if (!restoringRef.current && !tokenRef.current) setStatus('anonymous')
+        // behind; don't undo it by flipping to the demo underneath it — that
+        // would swap the API client to the fixtures while a real fetchMe is
+        // still in flight.
+        if (!restoringRef.current && !tokenRef.current) enterDemo()
       })
       .catch((err) => {
         setError(String(err))
-        if (!restoringRef.current && !tokenRef.current) setStatus('anonymous')
+        if (!restoringRef.current && !tokenRef.current) enterDemo()
       })
     return () => {
       cancelled = true
     }
-  }, [configured, handleCredential])
+  }, [configured, handleCredential, enterDemo])
 
   // Backstop: `status` gates the app behind a loading state, so any restore
   // path that doesn't resolve (backend unreachable, GIS script wedged) must
@@ -197,10 +231,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (status !== 'loading') return
     const id = setTimeout(() => {
       restoringRef.current = false
-      setStatus('anonymous')
+      enterDemo()
     }, 50_000)
     return () => clearTimeout(id)
-  }, [status])
+  }, [status, enterDemo])
+
+  const demo = hasBackend && status === 'anonymous'
+  const canWrite = demo || !configured || (status === 'signed-in' && isAuthorized)
+  const locked = hasBackend && configured && !demo && (status !== 'signed-in' || !isAuthorized)
+
+  // Keep the API client in step, so reads and writes go to the fixtures for
+  // exactly as long as the UI is showing the demo.
+  useEffect(() => {
+    setDemoMode(demo)
+  }, [demo])
 
   const signIn = useCallback(() => {
     window.google?.accounts.id.prompt()
@@ -214,8 +258,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsAuthorized(false)
     setOwner('')
     setError(null)
-    setStatus('anonymous')
-  }, [])
+    enterDemo()
+  }, [enterDemo])
 
   const renderButton = useCallback((el: HTMLElement | null) => {
     if (el && window.google) {
@@ -229,6 +273,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       isAuthorized,
+      demo,
+      canWrite,
+      locked,
       owner,
       configured,
       googleReady,
@@ -237,7 +284,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signOut,
       renderButton,
     }),
-    [status, user, isAuthorized, owner, configured, googleReady, error, signIn, signOut, renderButton],
+    [status, user, isAuthorized, demo, canWrite, locked, owner, configured, googleReady, error, signIn, signOut, renderButton],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

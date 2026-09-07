@@ -131,7 +131,29 @@ describe('parseProfile', () => {
     expect(parseProfile(toJson({ certifications: [] }), base).certifications).toEqual([])
   })
 
-  it('tells you how to wrap a bare list of salary ranges', () => {
-    expect(() => parseProfile(toJson([{ currency: 'EUR' }]))).toThrow(/wrap it/)
+  it('accepts a bare list of salary ranges, keeping the rest of the profile', () => {
+    const base = { ...EMPTY_PROFILE, fullName: 'Leandro', email: 'a@b.c' }
+    const p = parseProfile(
+      toJson([
+        { currency: 'EUR', seniority: 'Mid', period: 'Year', min: 45000, max: 55000 },
+        { currency: 'EUR', seniority: 'Freelance', period: 'Day', min: 250, max: 300 },
+      ]),
+      base,
+    )
+    expect(p.salaryRanges).toHaveLength(2)
+    expect(p.fullName).toBe('Leandro')
+    expect(p.email).toBe('a@b.c')
+  })
+
+  it('says which tab the evidence store belongs on', () => {
+    expect(() => parseProfile(toJson([{ id: 'EVI-1', oneLine: { en: 'x' }, tags: [] }]))).toThrow(/evidence tab/)
+  })
+
+  it('says which tab the question bank belongs on', () => {
+    expect(() => parseProfile(toJson([{ question: 'Notice period?', answer: '1 month' }]))).toThrow(/questions tab/)
+  })
+
+  it('still refuses a list it cannot recognise', () => {
+    expect(() => parseProfile(toJson([{ nonsense: true }]))).toThrow(/single object/)
   })
 })

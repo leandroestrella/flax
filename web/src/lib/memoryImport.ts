@@ -124,6 +124,19 @@ export function parseQuestionBank(raw: string): QuestionBankEntry[] {
   })
 }
 
+function readSalaryRanges(v: unknown): SalaryRange[] {
+  return asArray(v, 'salaryRanges').map((s, i): SalaryRange => {
+    if (!isObject(s)) fail(`salaryRanges[${i}] must be an object.`)
+    return {
+      currency: asString(s.currency, `salaryRanges[${i}].currency`),
+      seniority: asString(s.seniority, `salaryRanges[${i}].seniority`),
+      period: asString(s.period, `salaryRanges[${i}].period`),
+      min: asNumberOrNull(s.min, `salaryRanges[${i}].min`),
+      max: asNumberOrNull(s.max, `salaryRanges[${i}].max`),
+    }
+  })
+}
+
 /**
  * `profile.json` — one object, not a list.
  *
@@ -136,7 +149,20 @@ export function parseQuestionBank(raw: string): QuestionBankEntry[] {
  */
 export function parseProfile(raw: string, base: Profile = EMPTY_PROFILE): Profile {
   const data = parseJson(raw)
+  // A pasted list is always a mistake, but the useful ones are recognisable:
+  // a list of salary ranges is what the profile most often gets edited for, so
+  // take it rather than making the reader wrap it by hand; a list of evidence
+  // items means the wrong tab, which is worth saying outright.
   if (Array.isArray(data)) {
+    if (data.length > 0 && data.every((e) => isObject(e) && ('currency' in e || 'seniority' in e) && ('min' in e || 'max' in e || 'period' in e))) {
+      return { ...base, salaryRanges: readSalaryRanges(data) }
+    }
+    if (data.some((e) => isObject(e) && ('oneLine' in e || 'paragraph' in e))) {
+      fail('That looks like the evidence store, not the profile. Paste it on the evidence tab instead.')
+    }
+    if (data.some((e) => isObject(e) && ('question' in e || 'variants' in e))) {
+      fail('That looks like the question bank, not the profile. Paste it on the questions tab instead.')
+    }
     fail('The profile is a single object, not a list. If you have just a list of salary ranges, wrap it: {"salaryRanges": [ ... ]}')
   }
   if (!isObject(data)) fail('The profile must be a JSON object.')
@@ -169,18 +195,7 @@ export function parseProfile(raw: string, base: Profile = EMPTY_PROFILE): Profil
         return { code: asString(l.code, `languages[${i}].code`), level: asString(l.level, `languages[${i}].level`) }
       }),
     ),
-    salaryRanges: pick('salaryRanges', (v) =>
-      asArray(v, 'salaryRanges').map((s, i): SalaryRange => {
-        if (!isObject(s)) fail(`salaryRanges[${i}] must be an object.`)
-        return {
-          currency: asString(s.currency, `salaryRanges[${i}].currency`),
-          seniority: asString(s.seniority, `salaryRanges[${i}].seniority`),
-          period: asString(s.period, `salaryRanges[${i}].period`),
-          min: asNumberOrNull(s.min, `salaryRanges[${i}].min`),
-          max: asNumberOrNull(s.max, `salaryRanges[${i}].max`),
-        }
-      }),
-    ),
+    salaryRanges: pick('salaryRanges', readSalaryRanges),
     links: pick('links', (v) =>
       asArray(v, 'links').map((l, i): ProfileLink => {
         if (!isObject(l)) fail(`links[${i}] must be an object with label and url.`)

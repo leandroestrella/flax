@@ -140,13 +140,16 @@ export function parseProfile(raw: string, base: Profile = EMPTY_PROFILE): Profil
     fail('The profile is a single object, not a list. If you have just a list of salary ranges, wrap it: {"salaryRanges": [ ... ]}')
   }
   if (!isObject(data)) fail('The profile must be a JSON object.')
+  // Bound to its own const: the narrowing above does not survive into the
+  // closure below under the app's build config.
+  const fields = data
 
   /** Uses the pasted value when the key is present, the current one when not. */
   function pick<K extends keyof Profile>(key: K, read: (v: unknown) => Profile[K]): Profile[K] {
-    return key in data && data[key] !== undefined && data[key] !== null ? read(data[key]) : base[key]
+    return key in fields && fields[key] !== undefined && fields[key] !== null ? read(fields[key]) : base[key]
   }
 
-  if (data.euWorkRights !== undefined && data.euWorkRights !== null && typeof data.euWorkRights !== 'boolean') {
+  if (fields.euWorkRights !== undefined && fields.euWorkRights !== null && typeof fields.euWorkRights !== 'boolean') {
     fail('euWorkRights must be true or false.')
   }
 

@@ -23,6 +23,7 @@ import {
   saveProfile,
   saveQuestionBank,
   saveVoice,
+  setDemoMode,
   updateApplication,
   updateInterview,
 } from './client'
@@ -133,7 +134,7 @@ describe('interviews', () => {
 })
 
 describe('generateAnswers', () => {
-  it('returns one placeholder answer per question, in order, with no backend configured', async () => {
+  it('returns one clearly-labelled sample answer per question, with no backend configured', async () => {
     const answers = await generateAnswers({
       jd: 'We need a PM.',
       voice: '',
@@ -145,9 +146,12 @@ describe('generateAnswers', () => {
         { text: 'What is your desired salary?', fewShot: [] },
       ],
     })
+    // One answer per question, in order. Each says plainly that nothing was
+    // generated — the signed-out demo shows these to visitors, so they must
+    // not read as this person's own words, and must not read as broken
+    // either.
     expect(answers).toHaveLength(2)
-    expect(answers[0]).toContain('notice period')
-    expect(answers[1]).toContain('desired salary')
+    for (const answer of answers) expect(answer).toContain('no model was called')
   })
 })
 
@@ -196,5 +200,31 @@ describe('memory stores', () => {
     await saveCv('it', 'cv italiana')
     expect(await getCv('it')).toBe('cv italiana')
     expect(await getCv('es')).not.toBe('cv italiana')
+  })
+})
+
+describe('demo mode', () => {
+  afterEach(() => {
+    setDemoMode(false)
+    __resetMockStore()
+  })
+
+  it('starts each visit from a clean sample, so one visitor never sees the last one\'s edits', async () => {
+    const before = (await getApplications()).length
+    await addApplication(draftApplication({ company: 'Left Behind' }))
+    expect((await getApplications()).length).toBe(before + 1)
+
+    setDemoMode(true)
+
+    const after = await getApplications()
+    expect(after.length).toBe(before)
+    expect(after.some((app) => app.company === 'Left Behind')).toBe(false)
+  })
+
+  it('leaves the fixtures alone when the mode does not actually change', async () => {
+    setDemoMode(true)
+    await addApplication(draftApplication({ company: 'Kept' }))
+    setDemoMode(true)
+    expect((await getApplications()).some((app) => app.company === 'Kept')).toBe(true)
   })
 })

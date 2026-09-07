@@ -5,7 +5,6 @@ import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-do
 import { createPortal } from 'react-dom'
 import { SettingsIcon, SparklesIcon } from 'lucide-react'
 import { cn } from 'cn'
-import { hasBackend } from '@/config'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
 import { ApplicationsProvider } from '@/api/ApplicationsProvider'
@@ -32,7 +31,7 @@ const AboutPage = lazy(() => import('@/pages/AboutPage').then((m) => ({ default:
  */
 function Layout({ children }: { children: ReactNode }) {
   const { t } = useTranslation()
-  const { status, isAuthorized, configured } = useAuth()
+  const { status, demo, locked: authLocked } = useAuth()
   const location = useLocation()
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   const [adminSlot, setAdminSlot] = useState<HTMLDivElement | null>(null)
@@ -42,7 +41,7 @@ function Layout({ children }: { children: ReactNode }) {
   const isAbout = location.pathname === '/about'
   // /about is the rendered README — static, no API call — so it stays reachable
   // even while signed out, unlike the rest of the app.
-  const locked = hasBackend && configured && (status !== 'signed-in' || !isAuthorized) && !isAbout
+  const locked = authLocked && !isAbout
   const onSettings = location.pathname === '/settings'
   // /about (what the mascot links to) stays reachable regardless of lock state,
   // so only suppress the hover preview while auth is still resolving.
@@ -117,10 +116,22 @@ function Layout({ children }: { children: ReactNode }) {
           <main className="flex-1">
             {locked ? (
               <div className="flex flex-1 items-center justify-center py-12">
-                <p className="text-sm text-muted-foreground">{t('app.locked')}</p>
+                <p className="text-sm text-muted-foreground">
+                  {status === 'loading' ? t('app.checkingSession') : t('app.locked')}
+                </p>
               </div>
             ) : (
-              children
+              <>
+                {/* Signed-out visitors get a working app on invented data, so
+                    say so plainly — nothing here should be mistaken for a real
+                    application, and nothing typed into it is kept. */}
+                {demo && !isAbout && (
+                  <p className="border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-center text-xs text-amber-700 dark:text-amber-400">
+                    {t('app.demo')}
+                  </p>
+                )}
+                {children}
+              </>
             )}
           </main>
         </SubHeaderContext>

@@ -52,6 +52,34 @@ export function setIdTokenProvider(provider: () => string | null): void {
   getIdToken = provider
 }
 
+// ---------------------------------------------------------------------------
+// Demo mode
+// ---------------------------------------------------------------------------
+
+let demoMode = false
+
+/**
+ * Turns the sample-data demo on or off. On means every read *and* write is
+ * answered from the in-memory fixtures instead of the network, even though a
+ * real backend is configured — so a signed-out visitor gets a working app
+ * without any request for real data ever leaving the browser. That matters
+ * more here than in a public catalogue: these rows carry salary expectations,
+ * phone numbers and contact details, which is why reads are gated at all.
+ *
+ * Entering resets the fixtures, so each visit starts from the same clean
+ * sample rather than inheriting the last visitor's edits.
+ */
+export function setDemoMode(on: boolean): void {
+  if (demoMode === on) return
+  demoMode = on
+  if (on) __resetMockStore()
+}
+
+/** True when this call must be answered from the fixtures rather than the network. */
+function servingMock(): boolean {
+  return !hasBackend || demoMode
+}
+
 /** The caller's identity + allowlist status, as reported by the backend. */
 export interface Me {
   authorized: boolean
@@ -61,11 +89,15 @@ export interface Me {
 }
 
 /**
- * Reports the signed-in caller's authorization status. In mock mode there is
- * no real sign-in, so this reports a fake authorized identity instead.
+ * Reports the signed-in caller's authorization status. With no backend there
+ * is no real sign-in, so this reports a fake authorized identity instead.
+ *
+ * That canned "authorized" is a trap in demo mode: calling this while the
+ * demo is on would answer from the fixtures and admit anyone. `AuthProvider`
+ * leaves the demo *before* asking who the caller is, for exactly that reason.
  */
 export async function fetchMe(): Promise<Me> {
-  if (!hasBackend) return { authorized: true, email: 'dev@local', owner: 'leandro', reason: '' }
+  if (servingMock()) return { authorized: true, email: 'dev@local', owner: 'leandro', reason: '' }
   return post<Me>({ action: 'me' })
 }
 
@@ -75,28 +107,28 @@ export async function fetchMe(): Promise<Me> {
 
 /** Fetches every application. */
 export async function getApplications(): Promise<Application[]> {
-  if (!hasBackend) return clone(mock.applications)
+  if (servingMock()) return clone(mock.applications)
   const data = await get<{ applications: Application[] }>('applications')
   return data.applications
 }
 
 /** Creates an application; the backend assigns its immutable id and `created_at`. */
 export async function addApplication(input: NewApplication): Promise<Application> {
-  if (!hasBackend) return mockAddApplication(input)
+  if (servingMock()) return mockAddApplication(input)
   const data = await post<{ application: Application }>({ action: 'addApplication', application: input })
   return data.application
 }
 
 /** Applies a partial patch to an existing application. */
 export async function updateApplication(id: string, patch: ApplicationPatch): Promise<Application> {
-  if (!hasBackend) return mockPatchApplication(id, patch)
+  if (servingMock()) return mockPatchApplication(id, patch)
   const data = await post<{ application: Application }>({ action: 'updateApplication', id, patch })
   return data.application
 }
 
 /** Deletes an application outright — the sheet row is the source of truth for existence. */
 export async function deleteApplication(id: string): Promise<void> {
-  if (!hasBackend) return mockDeleteApplication(id)
+  if (servingMock()) return mockDeleteApplication(id)
   await post<Record<string, never>>({ action: 'deleteApplication', id })
 }
 
@@ -106,7 +138,7 @@ export async function deleteApplication(id: string): Promise<void> {
 
 /** Fetches interviews, optionally scoped to one application. */
 export async function getInterviews(applicationId?: string): Promise<Interview[]> {
-  if (!hasBackend) {
+  if (servingMock()) {
     const all = clone(mock.interviews)
     return applicationId ? all.filter((i) => i.applicationId === applicationId) : all
   }
@@ -118,21 +150,21 @@ export async function getInterviews(applicationId?: string): Promise<Interview[]
 
 /** Creates an interview under an application. */
 export async function addInterview(input: NewInterview): Promise<Interview> {
-  if (!hasBackend) return mockAddInterview(input)
+  if (servingMock()) return mockAddInterview(input)
   const data = await post<{ interview: Interview }>({ action: 'addInterview', interview: input })
   return data.interview
 }
 
 /** Applies a partial patch to an existing interview. */
 export async function updateInterview(id: string, patch: InterviewPatch): Promise<Interview> {
-  if (!hasBackend) return mockPatchInterview(id, patch)
+  if (servingMock()) return mockPatchInterview(id, patch)
   const data = await post<{ interview: Interview }>({ action: 'updateInterview', id, patch })
   return data.interview
 }
 
 /** Deletes an interview outright. */
 export async function deleteInterview(id: string): Promise<void> {
-  if (!hasBackend) return mockDeleteInterview(id)
+  if (servingMock()) return mockDeleteInterview(id)
   await post<Record<string, never>>({ action: 'deleteInterview', id })
 }
 
@@ -197,7 +229,7 @@ export async function saveCv(lang: CvLanguage, content: string): Promise<void> {
 
 /** Reads a text file from private storage; `''` if it doesn't exist yet (first-ever save). */
 async function readMemoryFile(path: string): Promise<string> {
-  if (!hasBackend) return mock.files[path] ?? ''
+  if (servingMock()) return mock.files[path] ?? ''
   try {
     const data = await post<{ content: string }>({ action: 'readFile', path })
     return base64ToUtf8(data.content)
@@ -209,7 +241,7 @@ async function readMemoryFile(path: string): Promise<string> {
 
 /** Writes a text file to private storage, creating parent folders as needed. */
 async function writeMemoryFile(path: string, content: string): Promise<void> {
-  if (!hasBackend) {
+  if (servingMock()) {
     mock.files[path] = content
     return
   }
@@ -240,7 +272,7 @@ function base64ToUtf8(b64: string): string {
  * options otherwise, rather than silently returning nothing.
  */
 export async function generateAnswers(request: GenerateRequest): Promise<string[]> {
-  if (!hasBackend) return mockGenerateAnswers(request)
+  if (servingMock()) return mockGenerateAnswers(request)
   const data = await post<{ answers: string[] }>({ action: 'generate', ...request })
   return data.answers
 }
@@ -252,33 +284,55 @@ export async function generateAnswers(request: GenerateRequest): Promise<string[
  * assistant the user already has.
  */
 export async function buildPrompt(request: GenerateRequest): Promise<GeneratedPrompt> {
-  if (!hasBackend) return mockBuildPrompt(request)
+  if (servingMock()) return mockBuildPrompt(request)
   const data = await post<{ prompt: GeneratedPrompt }>({ action: 'buildPrompt', ...request })
   return data.prompt
 }
 
 /**
- * Mock mode has no backend to assemble the prompt, so it builds a
- * recognisable stand-in — enough to exercise the copy/paste flow offline,
- * clearly not the real prompt.
+ * With no backend to assemble the prompt, this builds the same shape locally.
+ * It carries the real voice, profile and questions, so the copy-into-your-own-
+ * assistant route is genuinely usable offline and in the demo — the first line
+ * says where it came from rather than leaving that to be guessed.
  */
 function mockBuildPrompt(request: GenerateRequest): GeneratedPrompt {
   const questions = request.questions.map((q, i) => `${i + 1}. ${q.text}`).join('\n')
   return {
-    system: `[mock] system prompt\n\nVoice:\n${request.voice}\n\nProfile: ${JSON.stringify(request.profile)}`,
-    user: `[mock] Job description:\n${request.jd}\n\nQuestions:\n${questions}\n\nRespond with {"answers": [...]} — exactly ${request.questions.length}.`,
+    system: [
+      '(assembled in the browser from the sample data — the backend builds the real one)',
+      '',
+      'Write job-application answers in this voice:',
+      request.voice,
+      '',
+      'Facts you may rely on:',
+      JSON.stringify(request.profile, null, 2),
+    ].join('\n'),
+    user: `Job description:\n${request.jd}\n\nQuestions:\n${questions}\n\nRespond with {"answers": [...]} — exactly ${request.questions.length}.`,
   }
 }
 
 /**
- * Mock mode has no model to call, so it fabricates a placeholder answer per
- * question — clearly labeled `[mock]` so it's never mistaken for a real
- * generated answer — after the same artificial delay a real API round trip
- * would have, so the UI's loading state is exercised too.
+ * No model to call here, so the answer is canned. It says so, rather than
+ * inventing prose that would read as this person's real words — and rather
+ * than the old `[mock] Answer to: …`, which in the signed-out demo simply
+ * read as broken.
+ *
+ * Reusing the attached few-shot answer was tempting and wrong: by the time a
+ * question reaches this function the page has already established that it is
+ * *not* in the question bank (matched ones are answered by lookup and never
+ * sent), so the nearest example is a near-miss by construction — it produced
+ * "Yes — EU citizen, no sponsorship needed." for "what is the strangest thing
+ * you have ever debugged?".
+ *
+ * Keeps the artificial delay a real round trip would have, so the UI's
+ * loading state is still exercised.
  */
 async function mockGenerateAnswers(request: GenerateRequest): Promise<string[]> {
   await new Promise((resolve) => setTimeout(resolve, 300))
-  return request.questions.map((q) => `[mock] Answer to: ${q.text}`)
+  return request.questions.map(
+    () =>
+      '(sample answer — no model was called. with a key configured, the generated answer appears here: written in your voice, drawn from your evidence, and consistent with how you have answered before.)',
+  )
 }
 
 // ---------------------------------------------------------------------------
@@ -350,7 +404,7 @@ const mock = {
   files: initialMockFiles(),
 }
 
-/** Resets the in-memory mock store — used by tests. */
+/** Resets the in-memory mock store — used by tests, and on entering the demo. */
 export function __resetMockStore(): void {
   mock.applications = clone(MOCK_APPLICATIONS)
   mock.interviews = clone(MOCK_INTERVIEWS)

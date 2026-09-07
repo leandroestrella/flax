@@ -1,0 +1,110 @@
+import { describe, expect, it } from 'vitest'
+import { ImportError, parseEvidence, parseProfile, parseQuestionBank, toJson } from './memoryImport'
+
+describe('parseEvidence', () => {
+  it('parses a full item', () => {
+    const [item] = parseEvidence(
+      toJson([
+        {
+          id: 'EVI-1',
+          oneLine: { en: 'one', it: 'uno', es: '' },
+          paragraph: { en: 'para', it: '', es: '' },
+          metrics: ['$500K'],
+          tags: ['azure'],
+        },
+      ]),
+    )
+    expect(item.id).toBe('EVI-1')
+    expect(item.oneLine.it).toBe('uno')
+    expect(item.tags).toEqual(['azure'])
+  })
+
+  it('accepts a bare string as canonical english', () => {
+    const [item] = parseEvidence(toJson([{ id: 'EVI-1', oneLine: 'just english' }]))
+    expect(item.oneLine).toEqual({ en: 'just english', it: '', es: '' })
+  })
+
+  it('defaults omitted lists to empty rather than failing', () => {
+    const [item] = parseEvidence(toJson([{ id: 'EVI-1' }]))
+    expect(item.metrics).toEqual([])
+    expect(item.tags).toEqual([])
+  })
+
+  it('rejects an object where a list belongs', () => {
+    expect(() => parseEvidence(toJson({ id: 'EVI-1' }))).toThrow(ImportError)
+  })
+
+  it('rejects an item with no id, naming the position', () => {
+    expect(() => parseEvidence(toJson([{ id: 'EVI-1' }, {}]))).toThrow(/Item 2/)
+  })
+
+  it('rejects a string where a tag list belongs rather than coercing', () => {
+    expect(() => parseEvidence(toJson([{ id: 'EVI-1', tags: 'azure' }]))).toThrow(/must be a list/)
+  })
+
+  it('reports invalid JSON readably', () => {
+    expect(() => parseEvidence('[{,}]')).toThrow(/not valid JSON/)
+  })
+
+  it('refuses an empty paste', () => {
+    expect(() => parseEvidence('   ')).toThrow(/Nothing to import/)
+  })
+})
+
+describe('parseQuestionBank', () => {
+  it('keeps the label phrasing as a variant so the entry matches its own wording', () => {
+    const [entry] = parseQuestionBank(
+      toJson([{ key: 'notice', question: 'Notice period?', variants: ['Preavviso?'], answer: '1 month' }]),
+    )
+    expect(entry.variants).toEqual(['Notice period?', 'Preavviso?'])
+  })
+
+  it('does not duplicate the label when it is already a variant', () => {
+    const [entry] = parseQuestionBank(
+      toJson([{ question: 'Notice period?', variants: ['Notice period?', 'Preavviso?'] }]),
+    )
+    expect(entry.variants).toEqual(['Notice period?', 'Preavviso?'])
+  })
+
+  it('fills a missing id and updatedAt', () => {
+    const [entry] = parseQuestionBank(toJson([{ question: 'Q?' }]))
+    expect(entry.id).toBe('QB-1')
+    expect(entry.updatedAt).not.toBe('')
+  })
+
+  it('rejects an entry with no question', () => {
+    expect(() => parseQuestionBank(toJson([{ answer: 'orphan' }]))).toThrow(/no question/)
+  })
+})
+
+describe('parseProfile', () => {
+  it('parses salary ranges, keeping nulls', () => {
+    const p = parseProfile(
+      toJson({ salaryRanges: [{ currency: 'EUR', seniority: 'Mid', period: 'Year', min: 45000, max: null }] }),
+    )
+    expect(p.salaryRanges[0]).toEqual({ currency: 'EUR', seniority: 'Mid', period: 'Year', min: 45000, max: null })
+  })
+
+  it('treats a missing euWorkRights as false', () => {
+    expect(parseProfile(toJson({})).euWorkRights).toBe(false)
+  })
+
+  it('rejects a non-boolean euWorkRights rather than coercing', () => {
+    expect(() => parseProfile(toJson({ euWorkRights: 'yes' }))).toThrow(/true or false/)
+  })
+
+  it('rejects a non-numeric salary bound', () => {
+    expect(() => parseProfile(toJson({ salaryRanges: [{ min: '45k' }] }))).toThrow(/must be a number/)
+  })
+
+  it('rejects a list, since the profile is one object', () => {
+    expect(() => parseProfile(toJson([]))).toThrow(/single object/)
+  })
+
+  it('fills every omitted field from the empty profile', () => {
+    const p = parseProfile(toJson({ fullName: 'A' }))
+    expect(p.fullName).toBe('A')
+    expect(p.citizenships).toEqual([])
+    expect(p.links).toEqual([])
+  })
+})

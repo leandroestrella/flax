@@ -16,6 +16,8 @@ import { CsvInput, LinesInput } from '@/components/ListInput'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { JsonPort } from '@/components/settings/JsonPort'
+import { parseQuestionBank } from '@/lib/memoryImport'
 
 interface Props {
   value: QuestionBankEntry[]
@@ -107,6 +109,13 @@ export function QuestionBankEditor({ value, onSave }: Props) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <JsonPort
+        value={items}
+        parse={parseQuestionBank}
+        onImport={setItems}
+        hint={t('settings.json.hint.questionBank')}
+      />
+
       <div className="flex flex-col gap-2 rounded-lg border border-border/60 p-3">
         <Label>{t('settings.questionBank.tryQuestion')}</Label>
         <p className="text-xs text-muted-foreground">{t('settings.questionBank.tryQuestionHint')}</p>

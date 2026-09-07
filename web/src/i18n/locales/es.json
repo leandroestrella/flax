@@ -44,6 +44,11 @@
   "detail": {
     "notFound": "ninguna candidatura con este id — puede que se haya eliminado."
   },
+  "jd": {
+    "title": "oferta",
+    "open": "abrir en una pestaña nueva",
+    "blockedHint": "¿en blanco? muchos portales de empleo no permiten que se les incruste. ábrela en una pestaña nueva."
+  },
   "interview": {
     "title": "entrevistas",
     "empty": "todavía no hay entrevistas registradas.",

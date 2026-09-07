@@ -42,6 +42,9 @@
     "delete": "eliminar",
     "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer."
   },
+  "detail": {
+    "notFound": "ninguna candidatura con este id — puede que se haya eliminado."
+  },
   "interview": {
     "title": "entrevistas",
     "empty": "todavía no hay entrevistas registradas.",
@@ -75,14 +78,21 @@
     "status": "estado",
     "language": "idioma",
     "url": "url de la oferta",
+    "urlSecondary": "url secundaria",
     "location": "ubicación",
     "workMode": "modalidad",
+    "contractType": "tipo de contrato",
     "salary": "salario pedido",
     "currency": "moneda",
     "salaryPeriod": "periodo",
+    "cvVariant": "versión del cv",
     "appliedAt": "enviada el",
     "nextActionDate": "próxima acción",
-    "tags": "etiquetas (separadas por coma)"
+    "outcomeReason": "motivo del resultado",
+    "tags": "etiquetas",
+    "mdPath": "archivo markdown",
+    "pdfPaths": "archivos pdf",
+    "createdAt": "creada el"
   },
   "salaryPeriod": {
     "Year": "al año",

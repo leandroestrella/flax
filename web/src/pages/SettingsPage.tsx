@@ -1,6 +1,14 @@
 /**
- * Editor for the four memory stores (profile.json, evidence.json, voice.md,
- * cv_*.md) that live on cPanel under private/memory/. See docs/memory-stores.md.
+ * Editor for the memory stores (profile.json, evidence.json, questions.json,
+ * voice.md, cv_*.md) that live on cPanel under private/memory/.
+ * See docs/memory-stores.md.
+ *
+ * Each store is fetched when its tab is first opened, not all at once. Apps
+ * Script serialises a user's executions, so firing every store in parallel
+ * queues them rather than overlapping them: the imported question bank is a
+ * few hundred KB, and behind six other requests it pushed the whole page past
+ * the fetch timeout. One tab is one request, and a store that fails takes only
+ * its own tab down.
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -46,26 +54,44 @@ export function SettingsPage() {
   const [questionBank, setQuestionBank] = useState<QuestionBankEntry[]>([])
   const [voice, setVoice] = useState('')
   const [cvs, setCvs] = useState<Record<CvLanguage, string>>({ en: '', it: '', es: '' })
+  // Which tabs have already been fetched, so switching back is instant and a
+  // save is never overwritten by a refetch.
+  const [loaded, setLoaded] = useState<Partial<Record<Tab, boolean>>>({})
 
   useEffect(() => {
+    if (loaded[tab]) {
+      setLoading(false)
+      setError(null)
+      return
+    }
     let cancelled = false
     async function load() {
       setLoading(true)
       setError(null)
       try {
-        const [p, e, q, v, ...cvContents] = await Promise.all([
-          getProfile(),
-          getEvidence(),
-          getQuestionBank(),
-          getVoice(),
-          ...CV_LANGUAGES.map((lang) => getCv(lang)),
-        ])
-        if (cancelled) return
-        setProfile(p)
-        setEvidence(e)
-        setQuestionBank(q)
-        setVoice(v)
-        setCvs(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, cvContents[i]])) as Record<CvLanguage, string>)
+        switch (tab) {
+          case 'profile':
+            setProfile(await getProfile())
+            break
+          case 'evidence':
+            setEvidence(await getEvidence())
+            break
+          case 'questionBank':
+            setQuestionBank(await getQuestionBank())
+            break
+          case 'voice':
+            setVoice(await getVoice())
+            break
+          case 'cv': {
+            // The three CVs are one tab, so they are the one place several
+            // reads still belong together.
+            const contents = await Promise.all(CV_LANGUAGES.map((lang) => getCv(lang)))
+            if (cancelled) return
+            setCvs(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, contents[i]])) as Record<CvLanguage, string>)
+            break
+          }
+        }
+        if (!cancelled) setLoaded((prev) => ({ ...prev, [tab]: true }))
       } catch (err) {
         if (!cancelled) setError(String(err))
       } finally {
@@ -76,7 +102,7 @@ export function SettingsPage() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [tab, loaded])
 
   async function handleSaveProfile(next: Profile) {
     await saveProfile(next)

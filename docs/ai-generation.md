@@ -43,9 +43,14 @@ exactly what this option exists to avoid. If that tradeoff doesn't sit
 right, use manual mode.
 
 Script Properties: `GEMINI_API_KEY`, optionally `GEMINI_MODEL` (defaults to
-`gemini-2.5-flash-lite`). Free-tier model ids move — 2.0 Flash was shut down
-in June 2026 — so if a call 404s, the error says to set `GEMINI_MODEL` to a
-current Flash model.
+`gemini-3.5-flash-lite`, verified working against a real free-tier key on
+2026-09-07). Free-tier model ids move faster than this default does: 2.0
+Flash was shut down in June 2026, and 2.5 Flash Lite now 404s for free-tier
+keys while still being listed as stable in the public model docs. So if a
+call 404s, the error says to set `GEMINI_MODEL` to a current Flash model —
+your account's actual free-tier list is at
+[aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit),
+which beats guessing from the docs.
 
 > Implementation note: `callGemini_` uses the `generateContent` endpoint.
 > Google now recommends the newer Interactions API for new projects, but

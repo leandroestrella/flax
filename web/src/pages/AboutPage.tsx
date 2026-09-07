@@ -114,7 +114,7 @@ export function AboutPage() {
   const { t, i18n } = useTranslation()
   const readme = README_BY_LANGUAGE[i18n.resolvedLanguage as LanguageCode] ?? readmeEn
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-3 py-4 sm:px-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-3 py-4 sm:px-4">
       <Link
         to="/"
         className="inline-flex items-center gap-1 self-start text-sm text-muted-foreground hover:text-foreground"

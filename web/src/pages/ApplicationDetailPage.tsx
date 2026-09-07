@@ -71,7 +71,7 @@ export function ApplicationDetailPage() {
 
   if (!application) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-start gap-4 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 p-4 sm:p-6">
         {back}
         <p className="text-sm text-muted-foreground">
           {loading ? t('list.loading') : t('detail.notFound')}
@@ -98,7 +98,7 @@ export function ApplicationDetailPage() {
           .join(' ')
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6 lg:max-w-6xl">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       {back}
 
       <div className="flex flex-wrap items-start justify-between gap-3">

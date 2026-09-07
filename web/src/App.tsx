@@ -59,7 +59,7 @@ function Layout({ children }: { children: ReactNode }) {
           hidden && '-translate-y-full',
         )}
       >
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex min-w-0 shrink items-center gap-2.5">
             <Link to="/" className="min-w-0">
               <h1 className="truncate text-lg leading-none font-semibold lowercase tracking-tight sm:text-xl">
@@ -103,7 +103,7 @@ function Layout({ children }: { children: ReactNode }) {
         </div>
         {/* Row 2: a page's write-gated admin action (left, e.g. "add application") +
             sign-in/avatar/sign-out (right) — always its own row below the brand row. */}
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 pb-3 sm:px-6">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 pb-3 sm:px-6">
           <div ref={setAdminSlot} className="flex items-center gap-2" />
           <AuthBar />
         </div>
@@ -150,7 +150,7 @@ function Layout({ children }: { children: ReactNode }) {
           hidden && 'translate-y-full',
         )}
       >
-        <div className="mx-auto grid w-full max-w-3xl grid-cols-3 items-center px-4 py-4 sm:px-6">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-3 items-center px-4 py-4 sm:px-6">
           <a
             href="https://www.leandroestrella.com/"
             target="_blank"

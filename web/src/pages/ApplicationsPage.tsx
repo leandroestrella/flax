@@ -92,7 +92,7 @@ export function ApplicationsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-3 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 p-3 sm:p-4">
       {/* The primary write action lives beside sign-in (see useAdminSlotContainer). */}
       {adminSlot &&
         createPortal(
@@ -106,7 +106,7 @@ export function ApplicationsPage() {
       {/* The rest of the toolbar lives in the sticky header slot so it anchors while scrolling. */}
       {subHeader &&
         createPortal(
-          <div className="mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 pb-3 sm:px-6">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 pb-3 sm:px-6">
             <div className="relative min-w-40 flex-1">
               <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input

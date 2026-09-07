@@ -38,10 +38,14 @@ var MAX_OUTPUT_TOKENS = 1536
 
 /**
  * Free-tier-eligible Flash model. Google's free tier is Flash-only and its
- * model ids move (2.0 Flash was shut down in June 2026); `GEMINI_MODEL`
- * overrides this, and a 404 from the API says so explicitly.
+ * model ids move faster than this file does: 2.0 Flash was shut down in June
+ * 2026, and 2.5 Flash Lite — the previous default here — 404s for free-tier
+ * keys even though the docs still list it as stable. Verified working
+ * 2026-09-07. `GEMINI_MODEL` in Script Properties overrides this, and a 404
+ * from the API says so explicitly; the current free-tier list is per-account
+ * at aistudio.google.com/rate-limit.
  */
-var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite'
+var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite'
 
 /**
  * The system prompt: voice rules verbatim, then the structured profile and

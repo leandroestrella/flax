@@ -35,13 +35,17 @@
   },
   "list": {
     "loading": "cargando…",
-    "empty": "ninguna postulación coincide con este filtro"
+    "empty": "ninguna postulación coincide con este filtro",
+    "due": "pendiente"
   },
   "row": {
     "actions": "acciones",
     "edit": "editar",
     "delete": "eliminar",
-    "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer."
+    "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer.",
+    "ghostingSuggested": "¿desaparecida?",
+    "confirmGhost": "sin respuesta desde hace tiempo — ¿marcar la postulación a {{company}} como desaparecida?",
+    "followUpDue": "¿dar seguimiento?"
   },
   "detail": {
     "notFound": "ninguna candidatura con este id — puede que se haya eliminado."
@@ -185,14 +189,16 @@
       "evidence": "evidencia",
       "questionBank": "preguntas",
       "voice": "tono",
-      "cv": "cv"
+      "cv": "cv",
+      "reminders": "recordatorios"
     },
     "intro": {
       "profile": "datos fijos sobre ti, consultados directamente y sin ninguna llamada a la ia — ciudadanía, preaviso, niveles de idioma, rangos salariales. rellenados una vez, cubren palabra por palabra buena parte de lo que piden los formularios de candidatura.",
       "evidence": "tus evidencias: la historia y los números detrás de cada trabajo. se eligen dos o tres por candidatura cruzando sus etiquetas con la oferta, así el mismo logro sale siempre con las mismas cifras.",
       "questionBank": "cada pregunta que ya has respondido, agrupada en una sola entrada canónica — una formulación distinta o en otro idioma cae sobre la misma entrada, así una pregunta recurrente se resuelve con una respuesta ya lista, sin volver a escribirla.",
       "voice": "reglas en formato libre, inyectadas literalmente como system prompt detrás de cada respuesta generada. escríbelas como instrucciones a quien redacta — tono, longitud de las frases, palabras a evitar, afirmaciones que nunca hay que hacer. markdown o líneas sueltas, lo que se lea mejor.",
-      "cv": "el texto completo de cada cv, para que el generador cite el documento real y no un resumen. se espera markdown (así es como se guarda), pero el texto plano se lee igual — pega todo, encabezados, viñetas y fechas incluidos. un idioma para el que no tengas cv se queda vacío."
+      "cv": "el texto completo de cada cv, para que el generador cite el documento real y no un resumen. se espera markdown (así es como se guarda), pero el texto plano se lee igual — pega todo, encabezados, viñetas y fechas incluidos. un idioma para el que no tengas cv se queda vacío.",
+      "reminders": "cuántos días de silencio, por estado, antes de que la lista te avise — primero una sugerencia suave de dar seguimiento, luego una más firme que ofrece marcarla como desaparecida. nunca automático: ambas son solo sugerencias que puedes ignorar."
     },
     "profile": {
       "fullName": "nombre completo",
@@ -286,6 +292,12 @@
       "placeholder": "# Ada Lovelace\nMadrid, España · ada@example.com · github.com/ada\n\n## Experiencia\n\n### Senior Product Manager — Acme (2021–actualidad)\n- Rehíce la plataforma de facturación; pagos fallidos -22%.\n- Dirigí discovery con 40 clientes para replantear la hoja de ruta de 2023.\n\n## Educación\n\nGrado en Informática — Universidad Politécnica de Madrid, 2014",
       "unsaved": "cambios sin guardar",
       "savesAll": "al guardar se escriben todos los idiomas que hayas modificado, no solo el que estás viendo. el punto marca una pestaña con cambios sin guardar."
+    },
+    "reminders": {
+      "ghostingThreshold": "sugerencia de desaparición, en días",
+      "ghostingThresholdHint": "para postulaciones en enviada o screening. superados estos días sin respuesta, la fila ofrece marcarla como desaparecida — siempre pide confirmación antes de cambiar nada.",
+      "followUpThreshold": "recordatorio de seguimiento, en días",
+      "followUpThresholdHint": "para cualquier postulación en la que podrías estar esperando respuesta. superados estos días sin actividad, la fila muestra una etiqueta más suave de '¿dar seguimiento?' — no requiere ninguna acción, solo es una señal."
     },
     "json": {
       "title": "importar / exportar json",

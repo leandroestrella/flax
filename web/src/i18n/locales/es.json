@@ -67,6 +67,21 @@
       "save": "guardar",
       "saving": "guardando…",
       "cancel": "cancelar"
+    },
+    "coverLetter": {
+      "title": "carta de presentación",
+      "loading": "cargando…",
+      "empty": "todavía no hay carta escrita para este idioma.",
+      "placeholder": "el cuerpo de la carta — uno o dos párrafos. el saludo, el asunto, la fecha y la despedida se añaden automáticamente.",
+      "write": "escribir",
+      "edit": "editar",
+      "save": "guardar",
+      "saving": "guardando…",
+      "cancel": "cancelar",
+      "copy": "copiar como texto",
+      "copied": "copiado",
+      "generatePdf": "generar pdf",
+      "generatingPdf": "generando…"
     }
   },
   "jd": {

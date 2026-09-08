@@ -67,6 +67,21 @@
       "save": "salva",
       "saving": "salvataggio…",
       "cancel": "annulla"
+    },
+    "coverLetter": {
+      "title": "lettera di presentazione",
+      "loading": "caricamento…",
+      "empty": "nessuna lettera scritta ancora per questa lingua.",
+      "placeholder": "il corpo della lettera — uno o due paragrafi. saluto, oggetto, data e chiusura vengono aggiunti automaticamente.",
+      "write": "scrivi",
+      "edit": "modifica",
+      "save": "salva",
+      "saving": "salvataggio…",
+      "cancel": "annulla",
+      "copy": "copia come testo",
+      "copied": "copiato",
+      "generatePdf": "genera pdf",
+      "generatingPdf": "generazione…"
     }
   },
   "jd": {

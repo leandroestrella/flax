@@ -56,10 +56,10 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
   // with nothing stored isn't a real choice, and letting cv_variant name one
   // would let the generator later quote a document that doesn't exist.
   const [availableCvLanguages, setAvailableCvLanguages] = useState<CvLanguage[]>([])
-  // The LNDR-118 prompt: opens the moment status is set to Rejected, not on
-  // every render where status happens to already be Rejected — reopening
-  // edit on an already-rejected application shouldn't re-interrupt with a
-  // prompt for a reason it may already have.
+  // The rejection-reason prompt: opens the moment status is set to
+  // Rejected, not on every render where status happens to already be
+  // Rejected — reopening edit on an already-rejected application shouldn't
+  // re-interrupt with a prompt for a reason it may already have.
   const [rejectionPromptOpen, setRejectionPromptOpen] = useState(false)
 
   useEffect(() => {
@@ -246,9 +246,9 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
         </form>
       </DialogContent>
 
-      {/* LNDR-118: opens the moment status turns Rejected, asking for an
-          optional reason — reachable again afterwards via the "add/edit
-          reason" link next to the status field, since the transition guard
+      {/* Opens the moment status turns Rejected, asking for an optional
+          reason — reachable again afterwards via the "add/edit reason" link
+          next to the status field, since the transition guard
           in setStatus only fires this automatically once. */}
       <Dialog open={rejectionPromptOpen} onOpenChange={setRejectionPromptOpen}>
         <DialogContent className="sm:max-w-sm" onClick={(e) => e.stopPropagation()}>

@@ -1,5 +1,5 @@
 /**
- * Derived numbers for the stats page (LNDR-110) — a handful of counts, not a
+ * Derived numbers for the stats page — a handful of counts, not a
  * dashboard. Everything here is a pure function over the applications/
  * interviews the list already fetched; no new backend call.
  *
@@ -7,12 +7,11 @@
  * "left Applied at all" would count Ghosted as a response, since Ghosted is
  * a different status from Applied — but marking something Ghosted means the
  * opposite: no reply ever came. So Ghosted, and an Applied/Screening
- * application that has gone quiet past the same threshold LNDR-79 uses for
- * the ghosting suggestion, both count as "no response" here. Withdrawn is
- * left out of the rate entirely — it can mean either side acted first, and
+ * application that has gone quiet past the same threshold the ghosting
+ * suggestion badge uses, both count as "no response" here. Withdrawn is left
+ * out of the rate entirely — it can mean either side acted first, and
  * there's nothing in the data model to tell which — a stat guessing at that
- * would be exactly the "false and flattering" kind of number the ticket
- * warns against.
+ * would be a false, flattering number, worse than no number at all.
  */
 import { GHOSTING_ELIGIBLE_STATUSES, isGhostingSuggested } from '@/lib/activity'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'

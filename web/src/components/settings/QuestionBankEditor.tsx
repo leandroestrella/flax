@@ -30,8 +30,8 @@ export function QuestionBankEditor({ value, onSave }: Props) {
   const [items, setItems] = useState<QuestionBankEntry[]>(value)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Collapsed by default — this bank runs to hundreds of entries once the
-  // migrated Q&A pairs land (LNDR-95); a hundred fully-open cards would be
+  // Collapsed by default — this bank is headed for hundreds of entries once
+  // the migrated Q&A pairs are imported; a hundred fully-open cards would be
   // unusable. Membership means expanded.
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
 

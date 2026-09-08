@@ -1,9 +1,9 @@
 /**
  * The ghosting suggestion, the follow-up nudge, and the "due" list — all
- * derived, none stored. See docs (LNDR-79 in the tracker, kept out of this
- * repo): a rejected `last_activity_at` column would need updating from
- * every place activity happens and go stale the first time one is missed;
- * everything here is instead computed fresh from data the app already has.
+ * derived, none stored: a rejected `last_activity_at` column would need
+ * updating from every place activity happens and go stale the first time
+ * one is missed; everything here is instead computed fresh from data the
+ * app already has.
  *
  * One deliberate gap from the original design: activity date was meant to
  * be the most recent of applied date, latest interview date, or the last

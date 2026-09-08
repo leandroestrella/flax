@@ -20,8 +20,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { getCv } from '@/api/client'
 import {
   APPLICATION_STATUSES,
+  CONTRACT_TYPES,
   CV_LANGUAGES,
   SALARY_PERIODS,
+  TERMINAL_STATUSES,
+  WORK_MODES,
   type Application,
   type ApplicationPatch,
   type CvLanguage,
@@ -56,17 +59,11 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
   // with nothing stored isn't a real choice, and letting cv_variant name one
   // would let the generator later quote a document that doesn't exist.
   const [availableCvLanguages, setAvailableCvLanguages] = useState<CvLanguage[]>([])
-  // The rejection-reason prompt: opens the moment status is set to
-  // Rejected, not on every render where status happens to already be
-  // Rejected — reopening edit on an already-rejected application shouldn't
-  // re-interrupt with a prompt for a reason it may already have.
-  const [rejectionPromptOpen, setRejectionPromptOpen] = useState(false)
 
   useEffect(() => {
     if (open) {
       setForm(application ? toFormState(application) : EMPTY_FORM)
       setError(null)
-      setRejectionPromptOpen(false)
       void Promise.all(CV_LANGUAGES.map((lang) => getCv(lang).then((content) => (content.trim() ? lang : null)))).then(
         (langs) => setAvailableCvLanguages(langs.filter((l): l is CvLanguage => l !== null)),
       )
@@ -75,12 +72,6 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
-  }
-
-  function setStatus(next: Application['status']) {
-    const enteringRejected = next === 'Rejected' && form.status !== 'Rejected'
-    set('status', next)
-    if (enteringRejected) setRejectionPromptOpen(true)
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -120,19 +111,8 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               <Input id="role" required value={form.role} onChange={(e) => set('role', e.target.value)} />
             </div>
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <FieldLabel htmlFor="status" label={t('field.status')} help={<StatusHelp />} />
-                {form.status === 'Rejected' && (
-                  <button
-                    type="button"
-                    onClick={() => setRejectionPromptOpen(true)}
-                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                  >
-                    {form.outcomeReason ? t('form.editReason') : t('form.addReason')}
-                  </button>
-                )}
-              </div>
-              <Select value={form.status} onValueChange={(v) => setStatus(v as Application['status'])}>
+              <FieldLabel htmlFor="status" label={t('field.status')} help={<StatusHelp />} />
+              <Select value={form.status} onValueChange={(v) => set('status', v as Application['status'])}>
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -149,6 +129,21 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               <FieldLabel htmlFor="language" label={t('field.language')} help={t('help.language')} />
               <Input id="language" value={form.language} onChange={(e) => set('language', e.target.value)} placeholder="en" />
             </div>
+            {/* Only shown once it's actually relevant — a real, always-labeled
+                field like every other one here, not hidden behind a link
+                someone has to notice next to status first. */}
+            {TERMINAL_STATUSES.includes(form.status) && (
+              <div className="col-span-2 flex flex-col gap-1.5">
+                <FieldLabel htmlFor="outcomeReason" label={t('field.outcomeReason')} help={t('help.outcomeReason')} />
+                <Textarea
+                  id="outcomeReason"
+                  value={form.outcomeReason}
+                  onChange={(e) => set('outcomeReason', e.target.value)}
+                  placeholder={t('form.outcomeReasonPlaceholder')}
+                  className="min-h-16"
+                />
+              </div>
+            )}
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="cvVariant" label={t('field.cvVariant')} help={t('help.cvVariant')} />
               <Select
@@ -183,11 +178,33 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="workMode" label={t('field.workMode')} help={t('help.workMode')} />
-              <Input id="workMode" value={form.workMode} onChange={(e) => set('workMode', e.target.value)} />
+              <Select value={form.workMode} onValueChange={(v) => set('workMode', v)}>
+                <SelectTrigger id="workMode" className="w-full">
+                  <SelectValue placeholder={t('field.workMode')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {WORK_MODES.map((m) => (
+                    <SelectItem key={m} value={m}>
+                      {t(`workMode.${m}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="contractType" label={t('field.contractType')} help={t('help.contractType')} />
-              <Input id="contractType" value={form.contractType} onChange={(e) => set('contractType', e.target.value)} />
+              <Select value={form.contractType} onValueChange={(v) => set('contractType', v)}>
+                <SelectTrigger id="contractType" className="w-full">
+                  <SelectValue placeholder={t('field.contractType')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {CONTRACT_TYPES.map((c) => (
+                    <SelectItem key={c} value={c}>
+                      {t(`contractType.${c}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="salaryAsked" label={t('field.salary')} help={t('help.salary')} />
@@ -245,31 +262,6 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
           </DialogFooter>
         </form>
       </DialogContent>
-
-      {/* Opens the moment status turns Rejected, asking for an optional
-          reason — reachable again afterwards via the "add/edit reason" link
-          next to the status field, since the transition guard
-          in setStatus only fires this automatically once. */}
-      <Dialog open={rejectionPromptOpen} onOpenChange={setRejectionPromptOpen}>
-        <DialogContent className="sm:max-w-sm" onClick={(e) => e.stopPropagation()}>
-          <DialogHeader>
-            <DialogTitle>{t('form.rejectionPromptTitle')}</DialogTitle>
-            <DialogDescription>{t('form.rejectionPromptHint')}</DialogDescription>
-          </DialogHeader>
-          <Textarea
-            value={form.outcomeReason}
-            onChange={(e) => set('outcomeReason', e.target.value)}
-            placeholder={t('form.rejectionPromptPlaceholder')}
-            className="min-h-20"
-            autoFocus
-          />
-          <DialogFooter>
-            <Button type="button" onClick={() => setRejectionPromptOpen(false)}>
-              {t('form.rejectionPromptDone')}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Dialog>
   )
 }

@@ -23,6 +23,10 @@ export const TERMINAL_STATUSES: ApplicationStatus[] = ['Rejected', 'Withdrawn', 
 /** The unit `salaryAsked` is denominated in. */
 export const SALARY_PERIODS = ['Year', 'Month', 'Day'] as const
 
+/** Fixed choices rather than free text, so the same arrangement is never spelled two different ways across applications. */
+export const WORK_MODES = ['Remote', 'Hybrid', 'On-site', 'Other'] as const
+export const CONTRACT_TYPES = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Other'] as const
+
 export interface Application {
   id: string
   createdAt: string

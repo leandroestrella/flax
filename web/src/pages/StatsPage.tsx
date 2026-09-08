@@ -98,16 +98,31 @@ export function StatsPage() {
             {stats.byMonth.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('stats.noDates')}</p>
             ) : (
-              <div className="flex h-32 items-end gap-1.5">
-                {stats.byMonth.map(({ month, count }) => (
-                  <div key={month} className="flex flex-1 flex-col items-center gap-1" title={`${month}: ${count}`}>
-                    <div
-                      className="w-full rounded-t bg-blue-500"
-                      style={{ height: `${(count / maxMonthCount) * 100}%`, minHeight: count > 0 ? '2px' : 0 }}
-                    />
-                    <span className="text-[0.6rem] text-muted-foreground">{month.slice(2)}</span>
-                  </div>
-                ))}
+              <div className="flex flex-col gap-1">
+                {/* A fixed-height track for the bars, separate from their
+                    labels below: with items-end (not stretch), the old
+                    per-column flex-col had no defined height of its own, so
+                    a child's height:X% resolved against nothing and every
+                    bar rendered at ~0px regardless of count. Percentage
+                    heights need a track with a real height to resolve
+                    against. */}
+                <div className="flex h-28 items-end gap-1.5">
+                  {stats.byMonth.map(({ month, count }) => (
+                    <div key={month} className="flex h-full flex-1 flex-col justify-end" title={`${month}: ${count}`}>
+                      <div
+                        className="w-full rounded-t bg-blue-500"
+                        style={{ height: `${(count / maxMonthCount) * 100}%`, minHeight: count > 0 ? '2px' : 0 }}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-1.5">
+                  {stats.byMonth.map(({ month }) => (
+                    <span key={month} className="flex-1 text-center text-[0.6rem] text-muted-foreground">
+                      {month.slice(2)}
+                    </span>
+                  ))}
+                </div>
               </div>
             )}
             {stats.excludedFromByMonth > 0 && (

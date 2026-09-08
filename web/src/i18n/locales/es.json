@@ -117,12 +117,20 @@
     "saving": "guardando…",
     "noCvVariant": "ninguno",
     "noCvStored": "todavía no hay cv guardados",
-    "addReason": "añadir motivo",
-    "editReason": "editar motivo",
-    "rejectionPromptTitle": "¿por qué terminó?",
-    "rejectionPromptHint": "opcional — solo para tus propios registros. puedes añadirlo o cambiarlo más tarde desde el enlace \"editar motivo\" junto al estado.",
-    "rejectionPromptPlaceholder": "puesto pausado, eligieron a alguien interno, …",
-    "rejectionPromptDone": "listo"
+    "outcomeReasonPlaceholder": "puesto pausado, eligieron a alguien interno, …"
+  },
+  "workMode": {
+    "Remote": "remoto",
+    "Hybrid": "híbrido",
+    "On-site": "presencial",
+    "Other": "otro"
+  },
+  "contractType": {
+    "Full-time": "tiempo completo",
+    "Part-time": "tiempo parcial",
+    "Contract": "por contrato",
+    "Freelance": "freelance",
+    "Other": "otro"
   },
   "field": {
     "company": "empresa",

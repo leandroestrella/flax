@@ -20,11 +20,13 @@ apps-script/.clasp.prod.json
 .clasprc.json
 
 # spreadsheet-backup secret and its output — the only real copies belong on
-# the cPanel server itself, outside git entirely (see docs/deployment.md);
+# the cPanel server itself, outside git entirely (see cpanel/backup/README.md);
 # these exist purely as a safety net against a local draft/downloaded copy
 # landing here by accident.
 flax-backup-config*.php
+!flax-backup-config.example.php
 backup-*.xlsx
+backup-files-*.zip
 
 # logs
 logs/

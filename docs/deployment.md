@@ -24,7 +24,8 @@ on cpanel.
 `cpanel/` PHP endpoints and the `private/` file-storage folder are placed on
 the server by hand, not deployed by this workflow — the `exclude` list in
 the FTP step exists specifically so the sync never deletes them (see
-[cpanel/README.md](../cpanel/README.md)).
+[cpanel/README.md](../cpanel/README.md)). The same is true of the daily
+backup cron — see [cpanel/backup/README.md](../cpanel/backup/README.md).
 
 ## known traps
 

@@ -161,6 +161,28 @@
     "Month": "per month",
     "Day": "per day"
   },
+  "stats": {
+    "title": "stats",
+    "empty": "no applications yet — nothing to show.",
+    "byStatus": "by status",
+    "responseRate": "response rate",
+    "responded": "response rate",
+    "respondedCount": "responded",
+    "noResponseCount": "no response",
+    "stillOpenCount": "still open",
+    "responseRateHint": "out of applications sent (drafts excluded). \"still open\" means applied or screening and not yet past the usual quiet-window threshold — too early to call. {{count}} withdrawn application(s) are left out of the rate entirely: the data doesn't say who acted first.",
+    "byMonth": "applications over time",
+    "noDates": "none of these applications have an applied date yet.",
+    "excludedFromByMonth": "{{count}} application(s) with no applied date aren't shown here.",
+    "interviews": "interviews",
+    "applicationsWithInterview": "applications with ≥1 interview",
+    "totalInterviews": "interviews logged",
+    "byLanguage": "by language",
+    "byCvVariant": "by cv variant",
+    "unspecified": "not set",
+    "salary": "salary asked",
+    "salaryMedian": "median {{median}}"
+  },
   "generate": {
     "title": "generate",
     "intro": "paste a job description, check the questions against what you've already answered, and only genuinely new ones go to the ai — one request per click, regardless of how many questions.",

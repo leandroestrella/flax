@@ -161,6 +161,28 @@
     "Month": "al mes",
     "Day": "al día"
   },
+  "stats": {
+    "title": "estadísticas",
+    "empty": "todavía no hay candidaturas — nada que mostrar.",
+    "byStatus": "por estado",
+    "responseRate": "tasa de respuesta",
+    "responded": "tasa de respuesta",
+    "respondedCount": "con respuesta",
+    "noResponseCount": "sin respuesta",
+    "stillOpenCount": "aún abiertas",
+    "responseRateHint": "sobre las candidaturas enviadas (los borradores quedan excluidos). \"aún abiertas\" significa postulada o en selección y todavía no ha pasado el umbral habitual de silencio — demasiado pronto para saberlo. {{count}} candidatura(s) retirada(s) quedan completamente fuera del cálculo: los datos no dicen quién actuó primero.",
+    "byMonth": "candidaturas en el tiempo",
+    "noDates": "ninguna de estas candidaturas tiene todavía fecha de envío.",
+    "excludedFromByMonth": "{{count}} candidatura(s) sin fecha de envío no se muestran aquí.",
+    "interviews": "entrevistas",
+    "applicationsWithInterview": "candidaturas con ≥1 entrevista",
+    "totalInterviews": "entrevistas registradas",
+    "byLanguage": "por idioma",
+    "byCvVariant": "por variante de cv",
+    "unspecified": "sin definir",
+    "salary": "salario pedido",
+    "salaryMedian": "mediana {{median}}"
+  },
   "generate": {
     "title": "generar",
     "intro": "pega una oferta de trabajo, comprueba las preguntas contra lo que ya has respondido, y solo las realmente nuevas van a la ia — una petición por clic, sin importar cuántas preguntas haya.",

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
-import { SettingsIcon, SparklesIcon } from 'lucide-react'
+import { BarChart3Icon, SettingsIcon, SparklesIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
@@ -12,6 +12,7 @@ import { ApplicationsPage } from '@/pages/ApplicationsPage'
 import { ApplicationDetailPage } from '@/pages/ApplicationDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { GeneratePage } from '@/pages/GeneratePage'
+import { StatsPage } from '@/pages/StatsPage'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AdminSlotContext, SubHeaderContext } from '@/components/subheader'
@@ -99,6 +100,20 @@ function Layout({ children }: { children: ReactNode }) {
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent>{t('generate.title')}</TooltipContent>
+              </Tooltip>
+            )}
+            {!locked && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to="/stats"
+                    aria-label={t('stats.title')}
+                    className={cn('rounded-md p-2 hover:bg-accent', location.pathname === '/stats' && 'bg-accent')}
+                  >
+                    <BarChart3Icon className="size-5" />
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>{t('stats.title')}</TooltipContent>
               </Tooltip>
             )}
             {!locked && (
@@ -227,6 +242,7 @@ function Content() {
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/generate" element={<GeneratePage />} />
+        <Route path="/stats" element={<StatsPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<ApplicationsPage />} />
       </Routes>

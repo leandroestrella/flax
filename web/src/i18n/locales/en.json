@@ -32,7 +32,8 @@
     "search": "search company, role, tag…",
     "clearSearch": "clear search",
     "allStatuses": "all statuses",
-    "add": "add"
+    "add": "add",
+    "guided": "guided"
   },
   "list": {
     "loading": "loading…",
@@ -275,6 +276,22 @@
         "paste": "{\"answers\": [\"…\"]}"
       }
     }
+  },
+  "guided": {
+    "title": "guided application",
+    "intro": "paste a job posting, then optionally an application form's screening questions — each step fills in what it can, and everything stays editable before you create the record.",
+    "step": "step {{step}} of {{total}}",
+    "jobPosting": "job posting",
+    "extract": "extract",
+    "reviewFields": "check what was found before creating the application — everything here is editable.",
+    "next": "next",
+    "back": "back",
+    "applicationForm": "application form (screening questions)",
+    "placeholder": {
+      "applicationForm": "Paste the application form's questions here, with answers if you already filled them in…"
+    },
+    "createApplication": "create application",
+    "needsCompanyRole": "company and role are required."
   },
   "settings": {
     "title": "settings",

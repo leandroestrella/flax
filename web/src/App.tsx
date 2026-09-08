@@ -11,6 +11,7 @@ import { ApplicationsPage } from '@/pages/ApplicationsPage'
 import { ApplicationDetailPage } from '@/pages/ApplicationDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { GeneratePage } from '@/pages/GeneratePage'
+import { GuidedApplicationPage } from '@/pages/GuidedApplicationPage'
 import { StatsPage } from '@/pages/StatsPage'
 import { ActivityPage } from '@/pages/ActivityPage'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
@@ -267,6 +268,7 @@ function Content() {
   return (
     <Suspense fallback={null}>
       <Routes>
+        <Route path="/applications/guided" element={<GuidedApplicationPage />} />
         <Route path="/applications/:id" element={<ApplicationDetailPage />} />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/generate" element={<GeneratePage />} />

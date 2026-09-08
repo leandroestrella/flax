@@ -32,7 +32,8 @@
     "search": "cerca azienda, ruolo, tag…",
     "clearSearch": "cancella ricerca",
     "allStatuses": "tutti gli stati",
-    "add": "aggiungi"
+    "add": "aggiungi",
+    "guided": "guidata"
   },
   "list": {
     "loading": "caricamento…",
@@ -275,6 +276,22 @@
         "paste": "{\"answers\": [\"…\"]}"
       }
     }
+  },
+  "guided": {
+    "title": "candidatura guidata",
+    "intro": "incolla un annuncio di lavoro, poi eventualmente le domande di selezione del modulo di candidatura — ogni passaggio compila quello che riesce, e tutto resta modificabile prima di creare la scheda.",
+    "step": "passaggio {{step}} di {{total}}",
+    "jobPosting": "annuncio di lavoro",
+    "extract": "estrai",
+    "reviewFields": "controlla quanto trovato prima di creare la candidatura — tutto qui è modificabile.",
+    "next": "avanti",
+    "back": "indietro",
+    "applicationForm": "modulo di candidatura (domande di selezione)",
+    "placeholder": {
+      "applicationForm": "Incolla qui le domande del modulo di candidatura, con le risposte se le hai già compilate…"
+    },
+    "createApplication": "crea candidatura",
+    "needsCompanyRole": "azienda e ruolo sono obbligatori."
   },
   "settings": {
     "title": "impostazioni",

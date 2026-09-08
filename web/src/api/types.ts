@@ -50,6 +50,17 @@ export interface Application {
 export type NewApplication = Omit<Application, 'id' | 'createdAt'>
 export type ApplicationPatch = Partial<Omit<Application, 'id' | 'createdAt'>>
 
+/**
+ * Ghosting-suggestion and follow-up-nudge thresholds, in days, per status —
+ * the one settings store that's app configuration rather than content about
+ * you. See `lib/activity.ts` for which statuses are eligible for each and
+ * the derived-activity-date logic these thresholds feed.
+ */
+export interface AppSettings {
+  ghostingThresholdDays: Partial<Record<ApplicationStatus, number>>
+  followUpThresholdDays: Partial<Record<ApplicationStatus, number>>
+}
+
 export interface Interview {
   id: string
   applicationId: string

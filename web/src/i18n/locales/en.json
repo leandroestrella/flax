@@ -35,13 +35,17 @@
   },
   "list": {
     "loading": "loading…",
-    "empty": "no applications match this filter"
+    "empty": "no applications match this filter",
+    "due": "due"
   },
   "row": {
     "actions": "actions",
     "edit": "edit",
     "delete": "delete",
-    "confirmDelete": "delete the application to {{company}}? this can't be undone."
+    "confirmDelete": "delete the application to {{company}}? this can't be undone.",
+    "ghostingSuggested": "ghosted?",
+    "confirmGhost": "no reply in a while — mark the application to {{company}} as ghosted?",
+    "followUpDue": "follow up?"
   },
   "detail": {
     "notFound": "no application with this id — it may have been deleted."
@@ -185,14 +189,16 @@
       "evidence": "evidence",
       "questionBank": "questions",
       "voice": "voice",
-      "cv": "cv"
+      "cv": "cv",
+      "reminders": "reminders"
     },
     "intro": {
       "profile": "static facts about you, answered by direct lookup with no ai call — citizenship, notice period, language levels, salary bands. filled in once, this covers a large share of what application forms ask, word for word.",
       "evidence": "your proof points: the story and the numbers behind each piece of work. two or three get picked per application by matching their tags against the job description, so the same achievement always comes out with the same figures.",
       "questionBank": "every question you've answered, under one canonical entry per question — a re-phrasing in another wording or another language collapses onto the same entry, so a recurring question gets answered by lookup, not by asking again.",
       "voice": "free-form rules, injected verbatim as the system prompt behind every generated answer. write them as instructions to a writer — tone, sentence length, words to avoid, claims never to make. markdown or plain lines, whatever reads clearly.",
-      "cv": "the full text of each cv, so the generator quotes the real document instead of a summary. markdown is expected (that's how it's stored) but plain text is read the same way — paste the whole thing, headings, bullets and dates included. a language you have no cv in stays empty."
+      "cv": "the full text of each cv, so the generator quotes the real document instead of a summary. markdown is expected (that's how it's stored) but plain text is read the same way — paste the whole thing, headings, bullets and dates included. a language you have no cv in stays empty.",
+      "reminders": "how many days of quiet, per status, before the list nudges you — a soft follow-up suggestion first, then a stronger one offering to mark it ghosted. never automatic: both are prompts you can ignore."
     },
     "profile": {
       "fullName": "full name",
@@ -286,6 +292,12 @@
       "placeholder": "# Ada Lovelace\nMilan, Italy · ada@example.com · github.com/ada\n\n## Experience\n\n### Senior Product Manager — Acme (2021–present)\n- Rebuilt the billing platform; cut failed payments 22%.\n- Ran discovery with 40 customers to reset the 2023 roadmap.\n\n## Education\n\nBSc Computer Science — Politecnico di Milano, 2014",
       "unsaved": "unsaved changes",
       "savesAll": "saving writes every language you’ve changed, not just the one on screen. a dot marks a tab with unsaved edits."
+    },
+    "reminders": {
+      "ghostingThreshold": "ghosting suggestion, in days",
+      "ghostingThresholdHint": "for applications sitting in applied or screening. past this many days with no reply, the row offers to mark it ghosted — you still confirm before anything changes.",
+      "followUpThreshold": "follow-up nudge, in days",
+      "followUpThresholdHint": "for any application you might be waiting on. past this many days with no activity, the row gets a softer 'follow up?' badge — no action needed, just a signal."
     },
     "json": {
       "title": "import / export json",

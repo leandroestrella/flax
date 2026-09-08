@@ -9,7 +9,7 @@
  * natural gesture is "take me to the ad" rather than "open the record".
  */
 import { useTranslation } from 'react-i18next'
-import { ExternalLinkIcon, MoreHorizontalIcon } from 'lucide-react'
+import { BellIcon, ExternalLinkIcon, GhostIcon, MoreHorizontalIcon } from 'lucide-react'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,28 +21,40 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { TruncatedText } from '@/components/TruncatedText'
 import { isSafeHttpUrl } from '@/lib/url'
-import type { Application } from '@/api/types'
-
-function isOverdue(dateStr: string): boolean {
-  if (!dateStr) return false
-  return new Date(dateStr) < new Date(new Date().toDateString())
-}
+import { isFollowUpDue, isGhostingSuggested, isOverdue } from '@/lib/activity'
+import type { Application, AppSettings, Interview } from '@/api/types'
 
 export function ApplicationRow({
   application,
+  interviews,
+  settings,
   onOpen,
   onEdit,
   onDelete,
+  onGhost,
 }: {
   application: Application
+  /** Every interview, unfiltered — the row filters to its own application id. */
+  interviews: Interview[]
+  settings: AppSettings
   /** Clicking the row opens the application's page — reading, not editing. */
   onOpen: () => void
   onEdit: () => void
   onDelete: () => void
+  /** Called only after the ghosting-suggestion badge's own confirm — never automatic. */
+  onGhost: () => void
 }) {
   const { t } = useTranslation()
   const overdue = isOverdue(application.nextActionDate)
+  const ghostingSuggested = isGhostingSuggested(application, interviews, settings)
+  // Suppressed once the harder ghosting suggestion is already showing — no need for two badges saying the same thing at different volumes.
+  const followUpDue = !ghostingSuggested && isFollowUpDue(application, interviews, settings)
   const linked = isSafeHttpUrl(application.urlPrimary)
+
+  function handleGhostClick(e: React.MouseEvent) {
+    e.stopPropagation()
+    if (window.confirm(t('row.confirmGhost', { company: application.company }))) onGhost()
+  }
 
   return (
     <div
@@ -84,6 +96,25 @@ export function ApplicationRow({
           ))}
           {application.nextActionDate && (
             <Badge variant={overdue ? 'destructive' : 'secondary'}>{application.nextActionDate}</Badge>
+          )}
+          {ghostingSuggested && (
+            <button
+              type="button"
+              onClick={handleGhostClick}
+              /* Same 44px-hit-area trick as the ⋯ menu button — a badge this small would otherwise be a poor touch target. */
+              className="relative inline-flex after:absolute after:-inset-2 after:content-['']"
+            >
+              <Badge variant="destructive" className="cursor-pointer [&>svg]:size-3">
+                <GhostIcon />
+                {t('row.ghostingSuggested')}
+              </Badge>
+            </button>
+          )}
+          {followUpDue && (
+            <Badge variant="outline" className="text-amber-600 dark:text-amber-400 [&>svg]:size-3">
+              <BellIcon />
+              {t('row.followUpDue')}
+            </Badge>
           )}
         </div>
       </div>

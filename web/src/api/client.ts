@@ -26,6 +26,7 @@ import {
   EMPTY_PROFILE,
   type Application,
   type ApplicationPatch,
+  type AppSettings,
   type CvLanguage,
   type EvidenceItem,
   type GeneratedPrompt,
@@ -37,6 +38,7 @@ import {
   type Profile,
   type QuestionBankEntry,
 } from './types'
+import { defaultAppSettings } from '@/lib/activity'
 
 /** Shape of every backend JSON response. */
 type ApiEnvelope<T> = ({ ok: true } & T) | { ok: false; error: string }
@@ -215,6 +217,23 @@ export async function getVoice(): Promise<string> {
 /** Overwrites `voice.md`. */
 export async function saveVoice(content: string): Promise<void> {
   await writeMemoryFile(`${MEMORY_DIR}/voice.md`, content)
+}
+
+/** Fetches `settings.json` (ghosting/follow-up thresholds), or the defaults if it hasn't been created yet. */
+export async function getAppSettings(): Promise<AppSettings> {
+  const content = await readMemoryFile(`${MEMORY_DIR}/settings.json`)
+  const defaults = defaultAppSettings()
+  if (!content) return defaults
+  const parsed = JSON.parse(content) as Partial<AppSettings>
+  return {
+    ghostingThresholdDays: { ...defaults.ghostingThresholdDays, ...parsed.ghostingThresholdDays },
+    followUpThresholdDays: { ...defaults.followUpThresholdDays, ...parsed.followUpThresholdDays },
+  }
+}
+
+/** Overwrites `settings.json` in full. */
+export async function saveAppSettings(settings: AppSettings): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/settings.json`, JSON.stringify(settings, null, 2))
 }
 
 /** Fetches `cv_<lang>.md`, a text extraction of that CV. */

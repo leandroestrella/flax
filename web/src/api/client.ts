@@ -13,7 +13,7 @@
  */
 import { config, hasBackend } from '@/config'
 import { generateId } from './ids'
-import { applicationMarkdownPath, buildApplicationMarkdown } from '@/lib/applicationMarkdown'
+import { applicationMarkdownPath, buildApplicationMarkdown, normalizeMdPath } from '@/lib/applicationMarkdown'
 import {
   MOCK_APPLICATIONS,
   MOCK_EVIDENCE,
@@ -187,12 +187,12 @@ export async function deleteInterview(id: string): Promise<void> {
 
 /** Reads an application's markdown file; `''` if it doesn't exist yet. */
 export async function readApplicationMarkdown(path: string): Promise<string> {
-  return readMemoryFile(path)
+  return readMemoryFile(normalizeMdPath(path))
 }
 
 /** Overwrites an application's markdown file in full. */
 export async function writeApplicationMarkdown(path: string, content: string): Promise<void> {
-  await writeMemoryFile(path, content)
+  await writeMemoryFile(normalizeMdPath(path), content)
 }
 
 // ---------------------------------------------------------------------------

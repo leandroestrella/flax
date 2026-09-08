@@ -27,6 +27,7 @@ import {
   setDemoMode,
   updateApplication,
   updateInterview,
+  writeApplicationMarkdown,
 } from './client'
 import { EMPTY_PROFILE, emptyLocalizedText, type NewApplication, type NewInterview } from './types'
 
@@ -81,6 +82,13 @@ describe('applications', () => {
     expect(app.mdPath).toBe(`applications/${app.id}.md`)
     const content = await readApplicationMarkdown(app.mdPath)
     expect(content).toContain('# Acme')
+  })
+
+  it('reads and writes a legacy private/-prefixed mdPath at its real, unprefixed location', async () => {
+    // The 331 applications migrated from the old tracking doc stored `private/applications/<slug>.md`
+    // in their md_path — one level too deep for the file API, which is already rooted at private/.
+    await writeApplicationMarkdown('applications/legacy-slug.md', '# Legacy Co')
+    expect(await readApplicationMarkdown('private/applications/legacy-slug.md')).toBe('# Legacy Co')
   })
 
   it('updateApplication patches fields without touching id/createdAt', async () => {

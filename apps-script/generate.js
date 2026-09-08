@@ -182,6 +182,56 @@ function chooseProvider(configured, hasGeminiKey, hasAnthropicKey) {
 }
 
 /**
+ * @typedef {Object} AiTransport
+ * @property {string} name matches a `chooseProvider` result — how `callModel_` looks it up
+ * @property {function(GoogleAppsScript.Properties.Properties): boolean} isConfigured
+ *   whether this transport's key is present, for `chooseProvider`'s fallback
+ * @property {function(GoogleAppsScript.Properties.Properties, string, string): string} call
+ *   makes the request and returns the model's raw text
+ */
+
+/** @type {AiTransport} */
+var GEMINI_TRANSPORT = {
+  name: 'gemini',
+  isConfigured: function (props) {
+    return !!props.getProperty('GEMINI_API_KEY')
+  },
+  call: function (props, system, user) {
+    var apiKey = props.getProperty('GEMINI_API_KEY')
+    if (!apiKey) throw new Error('GENERATE_PROVIDER is "gemini" but GEMINI_API_KEY is not set in Script Properties.')
+    return callGemini_(apiKey, system, user)
+  },
+}
+
+/** @type {AiTransport} */
+var ANTHROPIC_TRANSPORT = {
+  name: 'anthropic',
+  isConfigured: function (props) {
+    return !!props.getProperty('ANTHROPIC_API_KEY')
+  },
+  call: function (props, system, user) {
+    var apiKey = props.getProperty('ANTHROPIC_API_KEY')
+    if (!apiKey) throw new Error('GENERATE_PROVIDER is "anthropic" but ANTHROPIC_API_KEY is not set in Script Properties.')
+    return callAnthropic_(apiKey, system, user)
+  },
+}
+
+// Order is `chooseProvider`'s fallback preference: free transport first. A
+// future transport is one more entry here, not another callModel_ branch.
+var TRANSPORTS = [GEMINI_TRANSPORT, ANTHROPIC_TRANSPORT]
+
+/**
+ * @param {string} name a `chooseProvider` result
+ * @return {?AiTransport}
+ */
+function findTransport_(name) {
+  for (var i = 0; i < TRANSPORTS.length; i++) {
+    if (TRANSPORTS[i].name === name) return TRANSPORTS[i]
+  }
+  return null
+}
+
+/**
  * Calls Google's Gemini API (free tier — an AI Studio key, no billing
  * account). Uses the `generateContent` endpoint: the Interactions API is
  * Google's newer recommendation, but `generateContent` is still documented
@@ -256,29 +306,28 @@ function callAnthropic_(apiKey, system, user) {
 }
 
 /**
- * Routes to the configured provider. The only impure step in the generate path.
+ * Routes to the configured provider's AiTransport. The only impure step in
+ * the generate path. Adding a fourth provider means adding one AiTransport
+ * to TRANSPORTS — this function does not grow.
  * @param {string} system
  * @param {string} user
  * @return {string} the model's raw text response
  */
 function callModel_(system, user) {
   var props = PropertiesService.getScriptProperties()
-  var geminiKey = props.getProperty('GEMINI_API_KEY')
-  var anthropicKey = props.getProperty('ANTHROPIC_API_KEY')
-  var provider = chooseProvider(props.getProperty('GENERATE_PROVIDER'), !!geminiKey, !!anthropicKey)
-
-  if (provider === 'gemini') {
-    if (!geminiKey) throw new Error('GENERATE_PROVIDER is "gemini" but GEMINI_API_KEY is not set in Script Properties.')
-    return callGemini_(geminiKey, system, user)
-  }
-  if (provider === 'anthropic') {
-    if (!anthropicKey) throw new Error('GENERATE_PROVIDER is "anthropic" but ANTHROPIC_API_KEY is not set in Script Properties.')
-    return callAnthropic_(anthropicKey, system, user)
-  }
-  throw new Error(
-    'No AI provider configured. Either use the app\'s copy-the-prompt flow (needs no key at all), ' +
-      'or set GEMINI_API_KEY in Script Properties — a Google AI Studio key, free and with no billing account.',
+  var provider = chooseProvider(
+    props.getProperty('GENERATE_PROVIDER'),
+    GEMINI_TRANSPORT.isConfigured(props),
+    ANTHROPIC_TRANSPORT.isConfigured(props),
   )
+  var transport = findTransport_(provider)
+  if (!transport) {
+    throw new Error(
+      'No AI provider configured. Either use the app\'s copy-the-prompt flow (needs no key at all), ' +
+        'or set GEMINI_API_KEY in Script Properties — a Google AI Studio key, free and with no billing account.',
+    )
+  }
+  return transport.call(props, system, user)
 }
 
 /**
@@ -318,6 +367,10 @@ if (typeof module !== 'undefined' && module.exports) {
     buildUserPrompt_: buildUserPrompt_,
     buildPrompt_: buildPrompt_,
     chooseProvider: chooseProvider,
+    findTransport_: findTransport_,
+    GEMINI_TRANSPORT: GEMINI_TRANSPORT,
+    ANTHROPIC_TRANSPORT: ANTHROPIC_TRANSPORT,
+    TRANSPORTS: TRANSPORTS,
     formatEvidence_: formatEvidence_,
     formatQuestion_: formatQuestion_,
     parseAnswers_: parseAnswers_,

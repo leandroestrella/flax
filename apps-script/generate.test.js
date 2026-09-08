@@ -10,10 +10,19 @@ const {
   buildUserPrompt_,
   buildPrompt_,
   chooseProvider,
+  findTransport_,
+  GEMINI_TRANSPORT,
+  ANTHROPIC_TRANSPORT,
+  TRANSPORTS,
   formatEvidence_,
   formatQuestion_,
   parseAnswers_,
 } = require('./generate.js')
+
+/** A minimal PropertiesService.Properties fake — just enough for isConfigured/call to read from. */
+function fakeProps(values) {
+  return { getProperty: (key) => (Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null) }
+}
 
 test('buildSystemPrompt_ includes voice verbatim, profile as JSON, and the CV text', () => {
   const prompt = buildSystemPrompt_('- be direct', { noticePeriod: '30 days' }, '# CV\nSenior PM')
@@ -109,6 +118,33 @@ test('chooseProvider reports "none" when nothing is configured', () => {
   assert.equal(chooseProvider('', false, false), 'none')
   assert.equal(chooseProvider(null, false, false), 'none')
   assert.equal(chooseProvider('nonsense', false, false), 'none')
+})
+
+test('TRANSPORTS lists gemini before anthropic (chooseProvider\'s fallback order)', () => {
+  assert.deepEqual(TRANSPORTS.map((t) => t.name), ['gemini', 'anthropic'])
+})
+
+test('findTransport_ looks up by chooseProvider\'s result, and returns null for "none"', () => {
+  assert.equal(findTransport_('gemini'), GEMINI_TRANSPORT)
+  assert.equal(findTransport_('anthropic'), ANTHROPIC_TRANSPORT)
+  assert.equal(findTransport_('none'), null)
+})
+
+test('GEMINI_TRANSPORT.isConfigured reads GEMINI_API_KEY, not any other property', () => {
+  assert.equal(GEMINI_TRANSPORT.isConfigured(fakeProps({ GEMINI_API_KEY: 'k' })), true)
+  assert.equal(GEMINI_TRANSPORT.isConfigured(fakeProps({ ANTHROPIC_API_KEY: 'k' })), false)
+  assert.equal(GEMINI_TRANSPORT.isConfigured(fakeProps({})), false)
+})
+
+test('ANTHROPIC_TRANSPORT.isConfigured reads ANTHROPIC_API_KEY, not any other property', () => {
+  assert.equal(ANTHROPIC_TRANSPORT.isConfigured(fakeProps({ ANTHROPIC_API_KEY: 'k' })), true)
+  assert.equal(ANTHROPIC_TRANSPORT.isConfigured(fakeProps({ GEMINI_API_KEY: 'k' })), false)
+  assert.equal(ANTHROPIC_TRANSPORT.isConfigured(fakeProps({})), false)
+})
+
+test('each transport\'s call throws its existing error when its own key is missing', () => {
+  assert.throws(() => GEMINI_TRANSPORT.call(fakeProps({}), 'sys', 'usr'), /GEMINI_API_KEY is not set/)
+  assert.throws(() => ANTHROPIC_TRANSPORT.call(fakeProps({}), 'sys', 'usr'), /ANTHROPIC_API_KEY is not set/)
 })
 
 test('parseAnswers_ parses a clean JSON object', () => {

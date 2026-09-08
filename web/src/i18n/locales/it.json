@@ -30,6 +30,7 @@
   },
   "filter": {
     "search": "cerca azienda, ruolo, tag…",
+    "clearSearch": "cancella ricerca",
     "allStatuses": "tutti gli stati",
     "add": "aggiungi"
   },
@@ -44,7 +45,10 @@
     "delete": "elimina",
     "confirmDelete": "eliminare la candidatura a {{company}}? l'operazione è irreversibile.",
     "ghostingSuggested": "sparita?",
+    "confirmGhostTitle": "segnare come sparita?",
     "confirmGhost": "nessuna risposta da un po' — segnare la candidatura a {{company}} come sparita?",
+    "confirmGhostAction": "segna come sparita",
+    "cancel": "annulla",
     "followUpDue": "da ricontattare?"
   },
   "detail": {

@@ -30,6 +30,7 @@
   },
   "filter": {
     "search": "buscar empresa, puesto, etiqueta…",
+    "clearSearch": "borrar búsqueda",
     "allStatuses": "todos los estados",
     "add": "añadir"
   },
@@ -44,7 +45,10 @@
     "delete": "eliminar",
     "confirmDelete": "¿eliminar la postulación a {{company}}? esto no se puede deshacer.",
     "ghostingSuggested": "¿desaparecida?",
+    "confirmGhostTitle": "¿marcar como desaparecida?",
     "confirmGhost": "sin respuesta desde hace tiempo — ¿marcar la postulación a {{company}} como desaparecida?",
+    "confirmGhostAction": "marcar como desaparecida",
+    "cancel": "cancelar",
     "followUpDue": "¿dar seguimiento?"
   },
   "detail": {

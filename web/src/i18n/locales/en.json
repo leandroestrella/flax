@@ -58,7 +58,11 @@
       "confirmRegenerate": "rewrite the markdown file from the current fields? anything in it that isn't stored elsewhere in the app — like a hand-written cover letter — will be lost.",
       "copy": "copy",
       "copied": "copied",
-      "download": "download"
+      "download": "download",
+      "edit": "edit",
+      "save": "save",
+      "saving": "saving…",
+      "cancel": "cancel"
     }
   },
   "jd": {

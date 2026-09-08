@@ -114,7 +114,15 @@
     "editTitle": "modifica candidatura",
     "description": "lo stato è l'unica cosa che determina la posizione di questa riga nell'elenco.",
     "save": "salva",
-    "saving": "salvataggio…"
+    "saving": "salvataggio…",
+    "noCvVariant": "nessuno",
+    "noCvStored": "nessun cv salvato ancora",
+    "addReason": "aggiungi motivo",
+    "editReason": "modifica motivo",
+    "rejectionPromptTitle": "perché è finita?",
+    "rejectionPromptHint": "facoltativo — solo per i tuoi appunti. puoi aggiungerlo o cambiarlo più tardi dal link \"modifica motivo\" accanto allo stato.",
+    "rejectionPromptPlaceholder": "posizione sospesa, scelto un candidato interno, …",
+    "rejectionPromptDone": "fatto"
   },
   "field": {
     "company": "azienda",

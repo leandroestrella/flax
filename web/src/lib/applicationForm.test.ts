@@ -27,16 +27,18 @@ const APP: Application = {
 }
 
 describe('toManagedFields', () => {
-  it('carries only the fields the form asks about', () => {
+  it('carries every field the form asks about, including url_secondary/cv_variant/outcome_reason (LNDR-108/118)', () => {
     const patch = toManagedFields(toFormState(APP))
     expect(Object.keys(patch).sort()).toEqual(
       [
         'appliedAt',
         'company',
         'contractType',
+        'cvVariant',
         'language',
         'location',
         'nextActionDate',
+        'outcomeReason',
         'role',
         'salaryAsked',
         'salaryCurrency',
@@ -44,14 +46,15 @@ describe('toManagedFields', () => {
         'status',
         'tags',
         'urlPrimary',
+        'urlSecondary',
         'workMode',
       ].sort(),
     )
   })
 
-  it('never mentions the fields it has no input for, so an edit cannot blank them', () => {
+  it('never mentions the fields it truly has no input for, so an edit cannot blank them', () => {
     const patch = toManagedFields(toFormState(APP)) as Record<string, unknown>
-    for (const key of ['urlSecondary', 'cvVariant', 'outcomeReason', 'mdPath', 'pdfPaths']) {
+    for (const key of ['mdPath', 'pdfPaths']) {
       expect(key in patch).toBe(false)
     }
   })
@@ -62,6 +65,9 @@ describe('toManagedFields', () => {
       status: 'Interviewing',
       company: 'Northwind Robotics',
       contractType: 'Full-time',
+      cvVariant: 'en',
+      urlSecondary: 'https://example.com/careers',
+      outcomeReason: 'still open',
       salaryAsked: 95000,
       salaryPeriod: 'Year',
       tags: ['product', 'b2b'],
@@ -80,9 +86,6 @@ describe('toManagedFields', () => {
 describe('toNewApplication', () => {
   it('fills the app-written fields with the empties a fresh record has', () => {
     expect(toNewApplication(EMPTY_FORM)).toMatchObject({
-      urlSecondary: '',
-      cvVariant: '',
-      outcomeReason: '',
       mdPath: '',
       pdfPaths: [],
     })

@@ -114,7 +114,15 @@
     "editTitle": "editar postulación",
     "description": "el estado es lo único que determina dónde aparece esta fila en la lista.",
     "save": "guardar",
-    "saving": "guardando…"
+    "saving": "guardando…",
+    "noCvVariant": "ninguno",
+    "noCvStored": "todavía no hay cv guardados",
+    "addReason": "añadir motivo",
+    "editReason": "editar motivo",
+    "rejectionPromptTitle": "¿por qué terminó?",
+    "rejectionPromptHint": "opcional — solo para tus propios registros. puedes añadirlo o cambiarlo más tarde desde el enlace \"editar motivo\" junto al estado.",
+    "rejectionPromptPlaceholder": "puesto pausado, eligieron a alguien interno, …",
+    "rejectionPromptDone": "listo"
   },
   "field": {
     "company": "empresa",

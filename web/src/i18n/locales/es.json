@@ -48,7 +48,18 @@
     "followUpDue": "¿dar seguimiento?"
   },
   "detail": {
-    "notFound": "ninguna candidatura con este id — puede que se haya eliminado."
+    "notFound": "ninguna candidatura con este id — puede que se haya eliminado.",
+    "markdown": {
+      "title": "archivo markdown",
+      "loading": "cargando…",
+      "empty": "todavía no hay archivo.",
+      "generate": "generar",
+      "regenerate": "regenerar",
+      "confirmRegenerate": "¿reescribir el archivo markdown a partir de los campos actuales? cualquier contenido que no esté guardado en otro lugar de la app — como una carta de presentación escrita a mano — se perderá.",
+      "copy": "copiar",
+      "copied": "copiado",
+      "download": "descargar"
+    }
   },
   "jd": {
     "title": "oferta",

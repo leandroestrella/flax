@@ -13,6 +13,7 @@
  */
 import { config, hasBackend } from '@/config'
 import { generateId } from './ids'
+import { applicationMarkdownPath, buildApplicationMarkdown } from '@/lib/applicationMarkdown'
 import {
   MOCK_APPLICATIONS,
   MOCK_EVIDENCE,
@@ -114,11 +115,21 @@ export async function getApplications(): Promise<Application[]> {
   return data.applications
 }
 
-/** Creates an application; the backend assigns its immutable id and `created_at`. */
+/**
+ * Creates an application; the backend assigns its immutable id and `created_at`.
+ * Also generates its markdown file and stamps `mdPath` — the only place a
+ * file is written automatically. After creation the file is only ever
+ * rewritten by an explicit "regenerate" (see `ApplicationDetailPage`), never
+ * on a routine edit, since a hand-authored file (the 331 migrated
+ * applications' cover letters and interview notes) has no other copy.
+ */
 export async function addApplication(input: NewApplication): Promise<Application> {
-  if (servingMock()) return mockAddApplication(input)
-  const data = await post<{ application: Application }>({ action: 'addApplication', application: input })
-  return data.application
+  const created = servingMock()
+    ? mockAddApplication(input)
+    : (await post<{ application: Application }>({ action: 'addApplication', application: input })).application
+  const path = applicationMarkdownPath(created.id)
+  await writeApplicationMarkdown(path, buildApplicationMarkdown(created, []))
+  return updateApplication(created.id, { mdPath: path })
 }
 
 /** Applies a partial patch to an existing application. */
@@ -168,6 +179,20 @@ export async function updateInterview(id: string, patch: InterviewPatch): Promis
 export async function deleteInterview(id: string): Promise<void> {
   if (servingMock()) return mockDeleteInterview(id)
   await post<Record<string, never>>({ action: 'deleteInterview', id })
+}
+
+// ---------------------------------------------------------------------------
+// Application markdown (applications/<id>.md) — see lib/applicationMarkdown.ts
+// ---------------------------------------------------------------------------
+
+/** Reads an application's markdown file; `''` if it doesn't exist yet. */
+export async function readApplicationMarkdown(path: string): Promise<string> {
+  return readMemoryFile(path)
+}
+
+/** Overwrites an application's markdown file in full. */
+export async function writeApplicationMarkdown(path: string, content: string): Promise<void> {
+  await writeMemoryFile(path, content)
 }
 
 // ---------------------------------------------------------------------------

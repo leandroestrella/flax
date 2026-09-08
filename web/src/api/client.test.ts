@@ -18,6 +18,7 @@ import {
   getProfile,
   getQuestionBank,
   getVoice,
+  readApplicationMarkdown,
   saveCv,
   saveEvidence,
   saveProfile,
@@ -73,6 +74,13 @@ describe('applications', () => {
     expect(app.createdAt).toBeTruthy()
     const apps = await getApplications()
     expect(apps.some((a) => a.id === app.id)).toBe(true)
+  })
+
+  it('addApplication also generates and stores a markdown file', async () => {
+    const app = await addApplication(draftApplication({ company: 'Acme' }))
+    expect(app.mdPath).toBe(`applications/${app.id}.md`)
+    const content = await readApplicationMarkdown(app.mdPath)
+    expect(content).toContain('# Acme')
   })
 
   it('updateApplication patches fields without touching id/createdAt', async () => {

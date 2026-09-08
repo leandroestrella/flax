@@ -48,7 +48,18 @@
     "followUpDue": "follow up?"
   },
   "detail": {
-    "notFound": "no application with this id — it may have been deleted."
+    "notFound": "no application with this id — it may have been deleted.",
+    "markdown": {
+      "title": "markdown file",
+      "loading": "loading…",
+      "empty": "no file yet.",
+      "generate": "generate",
+      "regenerate": "regenerate",
+      "confirmRegenerate": "rewrite the markdown file from the current fields? anything in it that isn't stored elsewhere in the app — like a hand-written cover letter — will be lost.",
+      "copy": "copy",
+      "copied": "copied",
+      "download": "download"
+    }
   },
   "jd": {
     "title": "job posting",

@@ -16,6 +16,19 @@ export function applicationMarkdownPath(id: string): string {
   return `applications/${id}.md`
 }
 
+/**
+ * A stored `md_path` is already relative to cPanel's private/ root (same
+ * convention as the memory stores' `memory/profile.json`) — but the 331
+ * applications migrated from the old tracking doc (`wip/migrate.mjs`) baked
+ * an extra `private/` segment into every row before that convention was
+ * settled, so their real file lives one level up from where their own
+ * `md_path` points. Strip it defensively rather than fix 331 sheet rows by
+ * hand.
+ */
+export function normalizeMdPath(path: string): string {
+  return path.replace(/^private\//, '')
+}
+
 /** One `[url](url)` line, self-linked like the migrated files. */
 function urlLine(url: string): string {
   return `[${url}](${url})`

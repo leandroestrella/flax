@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applicationMarkdownPath, buildApplicationMarkdown } from './applicationMarkdown'
+import { applicationMarkdownPath, buildApplicationMarkdown, normalizeMdPath } from './applicationMarkdown'
 import type { Application, Interview } from '@/api/types'
 
 const APP: Application = {
@@ -43,6 +43,16 @@ const INTERVIEW: Interview = {
 describe('applicationMarkdownPath', () => {
   it('is keyed by id so it never collides', () => {
     expect(applicationMarkdownPath('APP-1')).toBe('applications/APP-1.md')
+  })
+})
+
+describe('normalizeMdPath', () => {
+  it('strips the legacy private/ prefix the migrated rows carry', () => {
+    expect(normalizeMdPath('private/applications/001-acme.md')).toBe('applications/001-acme.md')
+  })
+
+  it('leaves an already-relative path untouched', () => {
+    expect(normalizeMdPath('applications/APP-1.md')).toBe('applications/APP-1.md')
   })
 })
 

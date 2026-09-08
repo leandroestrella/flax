@@ -272,6 +272,7 @@
       "metricsHint": "i numeri concreti, uno per riga, tenuti qui perché restino identici in ogni candidatura",
       "tagsHint": "confrontati con l'annuncio per decidere quali prove usare",
       "empty": "ancora nessuna prova — aggiungi la prima qui sotto.",
+      "untitled": "senza titolo",
       "add": "aggiungi prova",
       "placeholder": {
         "oneLine": "Ridotta del 38% la spesa cloud in due trimestri senza mancare uno SLA.",
@@ -296,6 +297,8 @@
       "variantsHint": "una per riga, in qualsiasi lingua — è ciò con cui viene confrontata una nuova domanda, quindi aggiungi ogni formulazione con cui l'hai vista porre",
       "empty": "nessuna domanda salvata ancora — provane una qui sopra.",
       "add": "aggiungi voce",
+      "expand": "espandi",
+      "collapse": "comprimi",
       "placeholder": {
         "question": "Qual è il tuo preavviso?",
         "answer": "30 giorni."

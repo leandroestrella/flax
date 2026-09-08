@@ -37,6 +37,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['product', 'b2b'],
+    screeningQA: [],
   },
   {
     id: 'APP-2',
@@ -60,6 +61,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['tpm'],
+    screeningQA: [],
   },
   {
     id: 'APP-3',
@@ -83,6 +85,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['se'],
+    screeningQA: [],
   },
   {
     id: 'APP-4',
@@ -106,6 +109,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['data'],
+    screeningQA: [],
   },
   {
     id: 'APP-5',
@@ -129,6 +133,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['product', 'health', 'leadership'],
+    screeningQA: [],
   },
   {
     id: 'APP-6',
@@ -153,6 +158,10 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['product', 'marketplace'],
+    screeningQA: [
+      { question: '¿Por qué quieres trabajar en Lumen Foundry?', answer: 'growth-stage marketplace, remote-first, EU timezone' },
+      { question: '¿Cuál es tu disponibilidad de inicio?', answer: '4 weeks notice' },
+    ],
   },
   {
     id: 'APP-7',
@@ -176,6 +185,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['po', 'logistics'],
+    screeningQA: [],
   },
   {
     id: 'APP-8',
@@ -199,6 +209,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     mdPath: '',
     pdfPaths: [],
     tags: ['product', 'retail'],
+    screeningQA: [],
   },
 ]
 

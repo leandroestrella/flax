@@ -28,6 +28,7 @@ function app(overrides: Partial<Application> = {}): Application {
     mdPath: '',
     pdfPaths: [],
     tags: [],
+    screeningQA: [],
     ...overrides,
   }
 }

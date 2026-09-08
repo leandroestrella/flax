@@ -34,6 +34,7 @@ allowlist tab these endpoints are gated behind.
 | `md_path` | path to the generated markdown file on cPanel |
 | `pdf_paths` | comma-separated list of generated cover-letter PDF paths |
 | `tags` | comma-separated |
+| `screening_qa` | JSON array of `{question, answer}` pairs — a plain comma-join doesn't work here since either field can itself contain a comma |
 
 Dropped from an earlier draft of this schema: `role_category` (tags cover
 it), `source` (readable from the URLs), `recruiter_name` / `recruiter_contact`
@@ -78,3 +79,14 @@ to (see `logActivity_`'s own try/catch).
 | `action` | `created` / `status_changed` / `deleted` |
 | `label` | a self-contained description (e.g. `Acme — Product Manager`), still meaningful after the entity itself is deleted |
 | `detail` | extra context — for `status_changed`, the transition as `<old> → <new>` |
+
+## adding a column to an existing tab
+
+`setupDataSheets` only creates a tab that's missing entirely — for a tab that
+already exists it does nothing, on purpose (never touches existing data). So
+when a new field is added to the schema (e.g. `screening_qa` above), an
+already-provisioned spreadsheet needs that header added by hand: open the
+tab, add the new column name as a header cell anywhere in the row (order
+doesn't matter — columns resolve by name). Until that cell exists, the field
+reads back empty and writes to it are silently dropped, same as any other
+unrecognized column.

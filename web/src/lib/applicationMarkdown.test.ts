@@ -24,6 +24,7 @@ const APP: Application = {
   mdPath: 'applications/APP-1.md',
   pdfPaths: [],
   tags: ['product', 'b2b'],
+  screeningQA: [],
 }
 
 const INTERVIEW: Interview = {

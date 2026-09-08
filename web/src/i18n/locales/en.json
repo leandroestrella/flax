@@ -112,6 +112,16 @@
     "promote": "move this application to interviewing, and point its next action at this date",
     "confirmDelete": "delete round {{round}}? this can't be undone."
   },
+  "screeningQA": {
+    "title": "screening questions",
+    "empty": "no screening questions logged yet.",
+    "add": "add a question",
+    "question": "question",
+    "answer": "answer",
+    "noAnswer": "no answer recorded",
+    "cancel": "cancel",
+    "confirmDelete": "delete this question? this can't be undone."
+  },
   "form": {
     "createTitle": "new application",
     "editTitle": "edit application",

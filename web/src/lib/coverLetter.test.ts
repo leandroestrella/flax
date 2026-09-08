@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildCoverLetter, coverLetterBodyPath, coverLetterPdfPath, defaultCoverLetterLanguage } from './coverLetter'
+import {
+  buildCoverLetter,
+  coverLetterBodyPath,
+  coverLetterPdfPath,
+  coverLetterVars,
+  defaultCoverLetterLanguage,
+  defaultCoverLetterTemplate,
+  renderTemplate,
+} from './coverLetter'
 import { EMPTY_PROFILE } from '@/api/types'
 import type { Application, Profile } from '@/api/types'
 
@@ -55,49 +63,74 @@ describe('defaultCoverLetterLanguage', () => {
   })
 })
 
+describe('renderTemplate', () => {
+  it('substitutes every known token', () => {
+    const vars = coverLetterVars(app(), profile({ phone: '+1 555 0100', email: 'jordan@example.com' }), 'body text', 'en', NOW)
+    const text = renderTemplate('{{fullName}} — {{role}} at {{company}} — {{date}}\n{{body}}', vars)
+    expect(text).toBe('Jordan Rivera — Senior Product Manager at Northwind Robotics — August 18, 2026\nbody text')
+  })
+
+  it('renders an unknown token as empty rather than throwing', () => {
+    const vars = coverLetterVars(app(), profile(), 'x', 'en', NOW)
+    expect(renderTemplate('a{{nonsense}}b', vars)).toBe('ab')
+  })
+})
+
+describe('coverLetterVars', () => {
+  it('joins only the contact fields that are actually set, without dangling separators', () => {
+    const vars = coverLetterVars(app(), profile({ location: 'Turin, Italy', phone: '', email: 'jordan@example.com' }), 'x', 'en', NOW)
+    expect(vars.contactLine).toBe('Turin, Italy · jordan@example.com')
+  })
+
+  it('extracts a display-cleaned linkedin url from profile links', () => {
+    const withLinks = profile({ links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/jordanrivera/' }] })
+    const vars = coverLetterVars(app(), withLinks, 'x', 'en', NOW)
+    expect(vars.linkedin).toBe('linkedin.com/in/jordanrivera')
+  })
+
+  it('formats the date per language locale', () => {
+    expect(coverLetterVars(app(), profile(), 'x', 'en', NOW).date).toBe('August 18, 2026')
+    expect(coverLetterVars(app(), profile(), 'x', 'it', NOW).date).toBe('18 agosto 2026')
+    expect(coverLetterVars(app(), profile(), 'x', 'es', NOW).date).toBe('18 de agosto de 2026')
+  })
+})
+
 describe('buildCoverLetter', () => {
-  it('assembles the english letter with the role/company subject line and the body verbatim', () => {
-    const text = buildCoverLetter(app(), profile(), 'I would bring three years of platform experience.', 'en', NOW)
-    expect(text).toContain('Dear Hiring Team,')
-    expect(text).toContain('Re: application for Senior Product Manager at Northwind Robotics')
+  it('uses the built-in default template when none is stored', () => {
+    const text = buildCoverLetter(app(), profile(), 'I would bring three years of platform experience.', 'en', '', NOW)
+    expect(text).toContain('Dear Northwind Robotics Team,')
+    expect(text).toContain('Senior Product Manager, Northwind Robotics')
     expect(text).toContain('I would bring three years of platform experience.')
     expect(text).toContain('Best regards,')
     expect(text).toContain('Jordan Rivera')
     expect(text).toContain('August 18, 2026')
   })
 
-  it('assembles the italian letter with its own salutation, subject line, sign-off and date format', () => {
-    const text = buildCoverLetter(app(), profile(), 'Porterei tre anni di esperienza.', 'it', NOW)
-    expect(text).toContain('Gentile Team di Selezione,')
-    expect(text).toContain('Oggetto: candidatura per il ruolo di Senior Product Manager presso Northwind Robotics')
-    expect(text).toContain('Cordiali saluti,')
-    expect(text).toContain('18 agosto 2026')
-  })
-
-  it('assembles the spanish letter with its own salutation, subject line, sign-off and date format', () => {
-    const text = buildCoverLetter(app(), profile(), 'Aportaría tres años de experiencia.', 'es', NOW)
-    expect(text).toContain('Estimado equipo de selección,')
-    expect(text).toContain('Ref: candidatura al puesto de Senior Product Manager en Northwind Robotics')
-    expect(text).toContain('Saludos cordiales,')
-    expect(text).toContain('18 de agosto de 2026')
-  })
-
-  it('includes the GDPR consent line only in the italian letter', () => {
-    const it = buildCoverLetter(app(), profile(), 'body', 'it', NOW)
-    const en = buildCoverLetter(app(), profile(), 'body', 'en', NOW)
-    const es = buildCoverLetter(app(), profile(), 'body', 'es', NOW)
+  it('includes the GDPR consent line in the italian default but not english/spanish', () => {
+    const it = buildCoverLetter(app(), profile(), 'body', 'it', '', NOW)
+    const en = buildCoverLetter(app(), profile(), 'body', 'en', '', NOW)
+    const es = buildCoverLetter(app(), profile(), 'body', 'es', '', NOW)
     expect(it).toContain('Regolamento UE 2016/679')
     expect(en).not.toContain('Regolamento UE 2016/679')
     expect(es).not.toContain('Regolamento UE 2016/679')
   })
 
-  it('prefixes the dateline with the profile location when set', () => {
-    const text = buildCoverLetter(app(), profile({ location: 'Turin, Italy' }), 'body', 'en', NOW)
-    expect(text.startsWith('Turin, Italy, August 18, 2026')).toBe(true)
+  it('uses a stored (customized) template instead of the default when one is given', () => {
+    const text = buildCoverLetter(app(), profile(), 'body text', 'en', 'Custom: {{fullName}} / {{body}}', NOW)
+    expect(text).toBe('Custom: Jordan Rivera / body text\n')
   })
 
-  it('omits the location prefix entirely when the profile has none set', () => {
-    const text = buildCoverLetter(app(), profile({ location: '' }), 'body', 'en', NOW)
-    expect(text.startsWith('August 18, 2026')).toBe(true)
+  it('falls back to the default template when the stored one is blank', () => {
+    const withDefault = buildCoverLetter(app(), profile(), 'body', 'en', '', NOW)
+    const withWhitespaceOnly = buildCoverLetter(app(), profile(), 'body', 'en', '   ', NOW)
+    expect(withWhitespaceOnly).toBe(withDefault)
+  })
+})
+
+describe('defaultCoverLetterTemplate', () => {
+  it('has one default per supported language', () => {
+    expect(defaultCoverLetterTemplate('en')).toContain('{{body}}')
+    expect(defaultCoverLetterTemplate('it')).toContain('{{body}}')
+    expect(defaultCoverLetterTemplate('es')).toContain('{{body}}')
   })
 })

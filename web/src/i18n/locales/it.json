@@ -72,7 +72,7 @@
       "title": "lettera di presentazione",
       "loading": "caricamento…",
       "empty": "nessuna lettera scritta ancora per questa lingua.",
-      "placeholder": "il corpo della lettera — uno o due paragrafi. saluto, oggetto, data e chiusura vengono aggiunti automaticamente.",
+      "placeholder": "il corpo della lettera — uno o due paragrafi. saluto, oggetto, data e chiusura vengono aggiunti automaticamente dal modello (impostazioni → lettere di presentazione).",
       "write": "scrivi",
       "edit": "modifica",
       "save": "salva",
@@ -81,7 +81,10 @@
       "copy": "copia come testo",
       "copied": "copiato",
       "generatePdf": "genera pdf",
-      "generatingPdf": "generazione…"
+      "generatingPdf": "generazione…",
+      "generateAi": "genera con l'ai",
+      "aiHint": "genera solo i paragrafi del corpo dall'annuncio qui sotto, dal tuo profilo e dalle prove — saluto, chiusura e contatti vengono dal modello, non da qui.",
+      "aiJdPlaceholder": "incolla qui l'annuncio di lavoro per una bozza mirata (facoltativo, ma consigliato)"
     }
   },
   "jd": {
@@ -262,6 +265,7 @@
       "questionBank": "domande",
       "voice": "tono",
       "cv": "cv",
+      "coverLetterTemplate": "lettere",
       "reminders": "promemoria"
     },
     "intro": {
@@ -270,6 +274,7 @@
       "questionBank": "ogni domanda a cui hai già risposto, raccolta in un'unica voce canonica — una formulazione diversa o un'altra lingua ricade sulla stessa voce, così una domanda ricorrente si risolve con una risposta già pronta, non riscrivendola da capo.",
       "voice": "regole in forma libera, iniettate testualmente come system prompt dietro ogni risposta generata. scrivile come istruzioni a chi scrive — tono, lunghezza delle frasi, parole da evitare, affermazioni da non fare mai. markdown o righe semplici, quel che si legge meglio.",
       "cv": "il testo completo di ogni cv, così il generatore cita il documento vero e non un riassunto. il formato atteso è markdown (è così che viene salvato), ma il testo semplice viene letto allo stesso modo — incolla tutto, titoli, elenchi e date compresi. una lingua per cui non hai un cv resta vuota.",
+      "coverLetterTemplate": "il testo che circonda il corpo di una lettera di presentazione — intestazione con nome e contatti, data, saluto, chiusura e (italiano) una riga gdpr — come testo semplice con segnaposto. uno per lingua; ognuno parte da un modello predefinito e si può modificare liberamente.",
       "reminders": "quanti giorni di silenzio, per stato, prima che la lista te lo segnali — prima un suggerimento leggero di ricontattare, poi uno più deciso che propone di segnarla come sparita. mai automatico: sono entrambi solo suggerimenti, ignorabili."
     },
     "profile": {
@@ -367,6 +372,10 @@
       "placeholder": "# Ada Lovelace\nMilano, Italia · ada@example.com · github.com/ada\n\n## Esperienza\n\n### Senior Product Manager — Acme (2021–oggi)\n- Rifatta la piattaforma di fatturazione; pagamenti falliti -22%.\n- Condotta discovery con 40 clienti per ridefinire la roadmap 2023.\n\n## Istruzione\n\nLaurea in Informatica — Politecnico di Milano, 2014",
       "unsaved": "modifiche non salvate",
       "savesAll": "il salvataggio scrive tutte le lingue che hai modificato, non solo quella a schermo. il puntino segnala una scheda con modifiche non salvate."
+    },
+    "coverLetterTemplate": {
+      "tokensHint": "segnaposto disponibili (racchiudi ciascuno tra doppie parentesi graffe): fullName, contactLine, location, phone, email, linkedin, date, role, company, body — contactLine unisce location/phone/email/linkedin con \" · \", saltando quelli vuoti.",
+      "resetToDefault": "ripristina il predefinito"
     },
     "reminders": {
       "ghostingThreshold": "suggerimento di sparizione, in giorni",

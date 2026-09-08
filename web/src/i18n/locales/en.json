@@ -72,7 +72,7 @@
       "title": "cover letter",
       "loading": "loading…",
       "empty": "no cover letter written yet for this language.",
-      "placeholder": "the body of the letter — a paragraph or two. the salutation, subject line, date and sign-off are added automatically.",
+      "placeholder": "the body of the letter — a paragraph or two. the salutation, subject line, date and sign-off are added automatically from the template (settings → cover letters).",
       "write": "write",
       "edit": "edit",
       "save": "save",
@@ -81,7 +81,10 @@
       "copy": "copy as text",
       "copied": "copied",
       "generatePdf": "generate pdf",
-      "generatingPdf": "generating…"
+      "generatingPdf": "generating…",
+      "generateAi": "generate with ai",
+      "aiHint": "drafts just the body paragraphs from the job description below, your profile and evidence — the salutation, sign-off and contact details come from the template, not this.",
+      "aiJdPlaceholder": "paste the job description here for a tailored draft (optional, but recommended)"
     }
   },
   "jd": {
@@ -262,6 +265,7 @@
       "questionBank": "questions",
       "voice": "voice",
       "cv": "cv",
+      "coverLetterTemplate": "cover letters",
       "reminders": "reminders"
     },
     "intro": {
@@ -270,6 +274,7 @@
       "questionBank": "every question you've answered, under one canonical entry per question — a re-phrasing in another wording or another language collapses onto the same entry, so a recurring question gets answered by lookup, not by asking again.",
       "voice": "free-form rules, injected verbatim as the system prompt behind every generated answer. write them as instructions to a writer — tone, sentence length, words to avoid, claims never to make. markdown or plain lines, whatever reads clearly.",
       "cv": "the full text of each cv, so the generator quotes the real document instead of a summary. markdown is expected (that's how it's stored) but plain text is read the same way — paste the whole thing, headings, bullets and dates included. a language you have no cv in stays empty.",
+      "coverLetterTemplate": "the boilerplate wrapped around a cover letter's body — name and contact header, dateline, salutation, sign-off, and (italian) a gdpr line — as plain text with placeholder tokens. one per language; each starts from a sensible default and can be edited freely.",
       "reminders": "how many days of quiet, per status, before the list nudges you — a soft follow-up suggestion first, then a stronger one offering to mark it ghosted. never automatic: both are prompts you can ignore."
     },
     "profile": {
@@ -367,6 +372,10 @@
       "placeholder": "# Ada Lovelace\nMilan, Italy · ada@example.com · github.com/ada\n\n## Experience\n\n### Senior Product Manager — Acme (2021–present)\n- Rebuilt the billing platform; cut failed payments 22%.\n- Ran discovery with 40 customers to reset the 2023 roadmap.\n\n## Education\n\nBSc Computer Science — Politecnico di Milano, 2014",
       "unsaved": "unsaved changes",
       "savesAll": "saving writes every language you’ve changed, not just the one on screen. a dot marks a tab with unsaved edits."
+    },
+    "coverLetterTemplate": {
+      "tokensHint": "available tokens (wrap each in double curly braces): fullName, contactLine, location, phone, email, linkedin, date, role, company, body — contactLine joins location/phone/email/linkedin with \" · \", skipping any that are blank.",
+      "resetToDefault": "reset to default"
     },
     "reminders": {
       "ghostingThreshold": "ghosting suggestion, in days",

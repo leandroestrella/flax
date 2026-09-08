@@ -219,6 +219,16 @@ export async function writeCoverLetterPdf(path: string, bytes: Uint8Array): Prom
   await post<Record<string, never>>({ action: 'writeFile', path, content: bytesToBase64(bytes) })
 }
 
+/** Fetches a language's cover-letter template; `''` if it's never been customized (callers fall back to `defaultCoverLetterTemplate`). */
+export async function getCoverLetterTemplate(lang: CvLanguage): Promise<string> {
+  return readMemoryFile(`${MEMORY_DIR}/cover_letter_template_${lang}.md`)
+}
+
+/** Overwrites a language's cover-letter template in full. */
+export async function saveCoverLetterTemplate(lang: CvLanguage, content: string): Promise<void> {
+  await writeMemoryFile(`${MEMORY_DIR}/cover_letter_template_${lang}.md`, content)
+}
+
 // ---------------------------------------------------------------------------
 // Memory stores (profile.json, evidence.json, voice.md, cv_*.md)
 // ---------------------------------------------------------------------------

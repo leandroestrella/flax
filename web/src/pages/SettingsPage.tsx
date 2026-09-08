@@ -14,12 +14,14 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   getAppSettings,
+  getCoverLetterTemplate,
   getCv,
   getEvidence,
   getProfile,
   getQuestionBank,
   getVoice,
   saveAppSettings,
+  saveCoverLetterTemplate,
   saveCv,
   saveEvidence,
   saveProfile,
@@ -43,10 +45,11 @@ import { EvidenceEditor } from '@/components/settings/EvidenceEditor'
 import { QuestionBankEditor } from '@/components/settings/QuestionBankEditor'
 import { VoiceEditor } from '@/components/settings/VoiceEditor'
 import { CvEditor } from '@/components/settings/CvEditor'
+import { CoverLetterTemplateEditor } from '@/components/settings/CoverLetterTemplateEditor'
 import { ReminderSettingsEditor } from '@/components/settings/ReminderSettingsEditor'
 import { cn } from 'cn'
 
-const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv', 'reminders'] as const
+const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv', 'coverLetterTemplate', 'reminders'] as const
 type Tab = (typeof TABS)[number]
 
 export function SettingsPage() {
@@ -61,6 +64,7 @@ export function SettingsPage() {
   const [questionBank, setQuestionBank] = useState<QuestionBankEntry[]>([])
   const [voice, setVoice] = useState('')
   const [cvs, setCvs] = useState<Record<CvLanguage, string>>({ en: '', it: '', es: '' })
+  const [coverLetterTemplates, setCoverLetterTemplates] = useState<Record<CvLanguage, string>>({ en: '', it: '', es: '' })
   const [reminders, setReminders] = useState<AppSettings>(defaultAppSettings())
   // Which tabs have already been fetched, so switching back is instant and a
   // save is never overwritten by a refetch.
@@ -96,6 +100,12 @@ export function SettingsPage() {
             const contents = await Promise.all(CV_LANGUAGES.map((lang) => getCv(lang)))
             if (cancelled) return
             setCvs(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, contents[i]])) as Record<CvLanguage, string>)
+            break
+          }
+          case 'coverLetterTemplate': {
+            const contents = await Promise.all(CV_LANGUAGES.map((lang) => getCoverLetterTemplate(lang)))
+            if (cancelled) return
+            setCoverLetterTemplates(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, contents[i]])) as Record<CvLanguage, string>)
             break
           }
           case 'reminders':
@@ -140,6 +150,11 @@ export function SettingsPage() {
     setCvs((prev) => ({ ...prev, [lang]: next }))
   }
 
+  async function handleSaveCoverLetterTemplate(lang: CvLanguage, next: string) {
+    await saveCoverLetterTemplate(lang, next)
+    setCoverLetterTemplates((prev) => ({ ...prev, [lang]: next }))
+  }
+
   async function handleSaveReminders(next: AppSettings) {
     await saveAppSettings(next)
     setReminders(next)
@@ -182,6 +197,9 @@ export function SettingsPage() {
           {tab === 'questionBank' && <QuestionBankEditor value={questionBank} onSave={handleSaveQuestionBank} />}
           {tab === 'voice' && <VoiceEditor value={voice} onSave={handleSaveVoice} />}
           {tab === 'cv' && <CvEditor value={cvs} onSave={handleSaveCv} />}
+          {tab === 'coverLetterTemplate' && (
+            <CoverLetterTemplateEditor value={coverLetterTemplates} onSave={handleSaveCoverLetterTemplate} />
+          )}
           {tab === 'reminders' && <ReminderSettingsEditor value={reminders} onSave={handleSaveReminders} />}
         </>
       )}

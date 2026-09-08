@@ -72,7 +72,7 @@
       "title": "carta de presentación",
       "loading": "cargando…",
       "empty": "todavía no hay carta escrita para este idioma.",
-      "placeholder": "el cuerpo de la carta — uno o dos párrafos. el saludo, el asunto, la fecha y la despedida se añaden automáticamente.",
+      "placeholder": "el cuerpo de la carta — uno o dos párrafos. el saludo, el asunto, la fecha y la despedida se añaden automáticamente desde la plantilla (ajustes → cartas de presentación).",
       "write": "escribir",
       "edit": "editar",
       "save": "guardar",
@@ -81,7 +81,10 @@
       "copy": "copiar como texto",
       "copied": "copiado",
       "generatePdf": "generar pdf",
-      "generatingPdf": "generando…"
+      "generatingPdf": "generando…",
+      "generateAi": "generar con ia",
+      "aiHint": "genera solo los párrafos del cuerpo a partir de la oferta de abajo, tu perfil y evidencias — el saludo, la despedida y los contactos vienen de la plantilla, no de aquí.",
+      "aiJdPlaceholder": "pega aquí la oferta de trabajo para un borrador más ajustado (opcional, pero recomendado)"
     }
   },
   "jd": {
@@ -262,6 +265,7 @@
       "questionBank": "preguntas",
       "voice": "tono",
       "cv": "cv",
+      "coverLetterTemplate": "cartas",
       "reminders": "recordatorios"
     },
     "intro": {
@@ -270,6 +274,7 @@
       "questionBank": "cada pregunta que ya has respondido, agrupada en una sola entrada canónica — una formulación distinta o en otro idioma cae sobre la misma entrada, así una pregunta recurrente se resuelve con una respuesta ya lista, sin volver a escribirla.",
       "voice": "reglas en formato libre, inyectadas literalmente como system prompt detrás de cada respuesta generada. escríbelas como instrucciones a quien redacta — tono, longitud de las frases, palabras a evitar, afirmaciones que nunca hay que hacer. markdown o líneas sueltas, lo que se lea mejor.",
       "cv": "el texto completo de cada cv, para que el generador cite el documento real y no un resumen. se espera markdown (así es como se guarda), pero el texto plano se lee igual — pega todo, encabezados, viñetas y fechas incluidos. un idioma para el que no tengas cv se queda vacío.",
+      "coverLetterTemplate": "el texto que rodea el cuerpo de una carta de presentación — encabezado con nombre y contacto, fecha, saludo, despedida y (italiano) una línea de gdpr — como texto plano con marcadores. una por idioma; cada una parte de una plantilla predeterminada y se puede editar libremente.",
       "reminders": "cuántos días de silencio, por estado, antes de que la lista te avise — primero una sugerencia suave de dar seguimiento, luego una más firme que ofrece marcarla como desaparecida. nunca automático: ambas son solo sugerencias que puedes ignorar."
     },
     "profile": {
@@ -367,6 +372,10 @@
       "placeholder": "# Ada Lovelace\nMadrid, España · ada@example.com · github.com/ada\n\n## Experiencia\n\n### Senior Product Manager — Acme (2021–actualidad)\n- Rehíce la plataforma de facturación; pagos fallidos -22%.\n- Dirigí discovery con 40 clientes para replantear la hoja de ruta de 2023.\n\n## Educación\n\nGrado en Informática — Universidad Politécnica de Madrid, 2014",
       "unsaved": "cambios sin guardar",
       "savesAll": "al guardar se escriben todos los idiomas que hayas modificado, no solo el que estás viendo. el punto marca una pestaña con cambios sin guardar."
+    },
+    "coverLetterTemplate": {
+      "tokensHint": "marcadores disponibles (envuelve cada uno en dobles llaves): fullName, contactLine, location, phone, email, linkedin, date, role, company, body — contactLine une location/phone/email/linkedin con \" · \", omitiendo los que estén vacíos.",
+      "resetToDefault": "restablecer la predeterminada"
     },
     "reminders": {
       "ghostingThreshold": "sugerencia de desaparición, en días",

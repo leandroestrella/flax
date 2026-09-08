@@ -56,7 +56,7 @@ interface ApplicationsContextValue {
 const ApplicationsContext = createContext<ApplicationsContextValue | null>(null)
 
 export function ApplicationsProvider({ children }: { children: ReactNode }) {
-  const { locked } = useAuth()
+  const { locked, demo } = useAuth()
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -88,6 +88,13 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   // `locked` is the shell's own gate: reads carry an ID token, so asking for
   // the list before sign-in resolves would only ever get a 401. In the demo
   // it is false and the same call is answered from the fixtures instead.
+  //
+  // `demo` is also a dependency, not just `locked`: going straight from the
+  // demo into a real sign-in leaves `locked` at false the whole way through
+  // (both demo and signed-in-authorized read as unlocked), so a `locked`-only
+  // effect never reruns and the sample-data fixtures stay on screen until a
+  // manual refresh. `demo` flips true→false on that same transition and
+  // forces the reload.
   useEffect(() => {
     if (locked) return
     void reload()
@@ -95,7 +102,7 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
     // interview, one request instead of one per row for the whole list.
     void getInterviews().then(setInterviews)
     void reloadSettings()
-  }, [locked, reload, reloadSettings])
+  }, [locked, demo, reload, reloadSettings])
 
   const getApplication = useCallback(
     (id: string) => applications.find((app) => app.id === id),

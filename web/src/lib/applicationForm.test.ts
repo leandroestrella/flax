@@ -24,6 +24,7 @@ const APP: Application = {
   mdPath: 'private/applications/APP-1.md',
   pdfPaths: ['private/pdf/APP-1.pdf'],
   tags: ['product', 'b2b'],
+  screeningQA: [],
 }
 
 describe('toManagedFields', () => {
@@ -54,7 +55,7 @@ describe('toManagedFields', () => {
 
   it('never mentions the fields it truly has no input for, so an edit cannot blank them', () => {
     const patch = toManagedFields(toFormState(APP)) as Record<string, unknown>
-    for (const key of ['mdPath', 'pdfPaths']) {
+    for (const key of ['mdPath', 'pdfPaths', 'screeningQA']) {
       expect(key in patch).toBe(false)
     }
   })
@@ -88,6 +89,7 @@ describe('toNewApplication', () => {
     expect(toNewApplication(EMPTY_FORM)).toMatchObject({
       mdPath: '',
       pdfPaths: [],
+      screeningQA: [],
     })
   })
 })

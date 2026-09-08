@@ -19,6 +19,7 @@ import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { CoverLetterSection } from '@/components/CoverLetterSection'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
+import { ScreeningQASection } from '@/components/ScreeningQASection'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -339,6 +340,8 @@ export function ApplicationDetailPage() {
           <p className="text-sm text-muted-foreground">{t('detail.markdown.empty')}</p>
         )}
       </div>
+
+      <ScreeningQASection application={application} onPatchApplication={update} />
 
       <CoverLetterSection application={application} onPatchApplication={update} />
 

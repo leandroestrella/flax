@@ -12,6 +12,8 @@ const {
   cellToTimestampString,
   splitMulti,
   joinMulti,
+  parseJsonArray,
+  stringifyJsonArray,
   indexHeaders,
   isValidStatus,
   mapRowToApplication,
@@ -42,6 +44,21 @@ test('splitMulti / joinMulti round-trip a comma-separated cell', () => {
   assert.equal(joinMulti([]), '')
 })
 
+test('parseJsonArray / stringifyJsonArray round-trip, including values with commas', () => {
+  const pairs = [
+    { question: 'Notice period? (weeks, not days)', answer: '4' },
+    { question: 'Salary expectation', answer: '90k, negotiable' },
+  ]
+  assert.deepEqual(parseJsonArray(stringifyJsonArray(pairs)), pairs)
+})
+
+test('parseJsonArray falls back to [] for blank or malformed cells', () => {
+  assert.deepEqual(parseJsonArray(''), [])
+  assert.deepEqual(parseJsonArray(null), [])
+  assert.deepEqual(parseJsonArray('not json'), [])
+  assert.deepEqual(parseJsonArray('{"not": "an array"}'), [])
+})
+
 test('indexHeaders resolves columns by name regardless of order', () => {
   const idx = indexHeaders(['company', 'id', 'role'])
   assert.equal(idx.id, 1)
@@ -65,6 +82,7 @@ test('mapRowToApplication / applicationToCells round-trip', () => {
     salaryAsked: 90000,
     tags: ['product', 'b2b'],
     pdfPaths: ['cover.pdf'],
+    screeningQA: [{ question: 'Why us?', answer: 'growth stage, remote-first' }],
   })
   app.id = 'APP-1'
   app.createdAt = '2026-01-01T00:00:00.000Z'
@@ -122,6 +140,7 @@ test('normalizeApplicationInput defaults missing fields', () => {
   const app = normalizeApplicationInput({ company: 'Acme', role: 'PM' })
   assert.equal(app.status, 'Draft')
   assert.deepEqual(app.tags, [])
+  assert.deepEqual(app.screeningQA, [])
   assert.equal(app.salaryAsked, null)
 })
 

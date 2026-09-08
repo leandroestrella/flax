@@ -112,6 +112,16 @@
     "promote": "mueve la postulación a interviewing y apunta su próxima acción a esta fecha",
     "confirmDelete": "¿eliminar la ronda {{round}}? esto no se puede deshacer."
   },
+  "screeningQA": {
+    "title": "preguntas de selección",
+    "empty": "todavía no hay preguntas de selección registradas.",
+    "add": "añadir una pregunta",
+    "question": "pregunta",
+    "answer": "respuesta",
+    "noAnswer": "sin respuesta registrada",
+    "cancel": "cancelar",
+    "confirmDelete": "¿eliminar esta pregunta? esto no se puede deshacer."
+  },
   "form": {
     "createTitle": "nueva postulación",
     "editTitle": "editar postulación",

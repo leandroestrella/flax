@@ -53,6 +53,7 @@ const draftApplication = (over: Partial<NewApplication> = {}): NewApplication =>
   mdPath: '',
   pdfPaths: [],
   tags: [],
+  screeningQA: [],
   ...over,
 })
 

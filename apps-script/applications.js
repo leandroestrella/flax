@@ -33,6 +33,7 @@ var APPLICATIONS_COLUMNS = {
   mdPath: 'md_path',
   pdfPaths: 'pdf_paths',
   tags: 'tags',
+  screeningQA: 'screening_qa',
 }
 
 /** Canonical `Interviews` header names. */
@@ -179,6 +180,30 @@ function joinMulti(values) {
 }
 
 /**
+ * Parses a cell holding a JSON array (e.g. screening Q&A pairs, which unlike
+ * tags/pdf paths can contain their own commas). Falls back to `[]` for a
+ * blank cell or anything that doesn't parse as an array — a hand-edited or
+ * corrupted cell should never break loading the rest of the row.
+ * @param {*} v
+ * @return {Array<*>}
+ */
+function parseJsonArray(v) {
+  var s = cellToString(v)
+  if (!s) return []
+  try {
+    var parsed = JSON.parse(s)
+    return Array.isArray(parsed) ? parsed : []
+  } catch (e) {
+    return []
+  }
+}
+
+/** Serializes an array back into the sheet's JSON cell format. */
+function stringifyJsonArray(values) {
+  return JSON.stringify(values || [])
+}
+
+/**
  * @param {Array<*>} headerRow
  * @return {Object<string, number>} header name → column index
  */
@@ -248,6 +273,7 @@ function mapRowToApplication(row, headerIndex) {
     mdPath: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.mdPath)),
     pdfPaths: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.pdfPaths)),
     tags: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.tags)),
+    screeningQA: parseJsonArray(cell(row, headerIndex, APPLICATIONS_COLUMNS.screeningQA)),
   }
 }
 
@@ -281,6 +307,7 @@ function applicationToCells(app) {
   out[APPLICATIONS_COLUMNS.mdPath] = app.mdPath || ''
   out[APPLICATIONS_COLUMNS.pdfPaths] = joinMulti(app.pdfPaths)
   out[APPLICATIONS_COLUMNS.tags] = joinMulti(app.tags)
+  out[APPLICATIONS_COLUMNS.screeningQA] = stringifyJsonArray(app.screeningQA)
   return out
 }
 
@@ -311,6 +338,7 @@ function normalizeApplicationInput(input) {
     mdPath: input.mdPath || '',
     pdfPaths: input.pdfPaths || [],
     tags: input.tags || [],
+    screeningQA: input.screeningQA || [],
   }
 }
 
@@ -485,6 +513,8 @@ if (typeof module !== 'undefined' && module.exports) {
     parseNumber: parseNumber,
     splitMulti: splitMulti,
     joinMulti: joinMulti,
+    parseJsonArray: parseJsonArray,
+    stringifyJsonArray: stringifyJsonArray,
     indexHeaders: indexHeaders,
     cell: cell,
     isValidStatus: isValidStatus,

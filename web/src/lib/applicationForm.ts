@@ -36,8 +36,14 @@ export interface FormState {
   tags: string
 }
 
-/** Exactly the fields the form owns — anything outside this is left untouched on save. */
-export type ManagedFields = Omit<NewApplication, 'mdPath' | 'pdfPaths'>
+/**
+ * Exactly the fields the form owns — anything outside this is left untouched
+ * on save. `screeningQA` lives on its own section on the detail page
+ * (`ScreeningQASection`), patched directly, same reasoning as `mdPath`/
+ * `pdfPaths`: a list the app builds up over time, not something typed once
+ * in the create/edit dialog.
+ */
+export type ManagedFields = Omit<NewApplication, 'mdPath' | 'pdfPaths' | 'screeningQA'>
 
 export const EMPTY_FORM: FormState = {
   status: 'Draft',
@@ -113,5 +119,6 @@ export function toNewApplication(form: FormState): NewApplication {
     ...toManagedFields(form),
     mdPath: '',
     pdfPaths: [],
+    screeningQA: [],
   }
 }

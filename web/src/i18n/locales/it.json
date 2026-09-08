@@ -112,6 +112,16 @@
     "promote": "sposta la candidatura in interviewing e imposta la prossima azione a questa data",
     "confirmDelete": "eliminare il round {{round}}? l'operazione è irreversibile."
   },
+  "screeningQA": {
+    "title": "domande di selezione",
+    "empty": "nessuna domanda di selezione registrata.",
+    "add": "aggiungi una domanda",
+    "question": "domanda",
+    "answer": "risposta",
+    "noAnswer": "nessuna risposta registrata",
+    "cancel": "annulla",
+    "confirmDelete": "eliminare questa domanda? l'operazione è irreversibile."
+  },
   "form": {
     "createTitle": "nuova candidatura",
     "editTitle": "modifica candidatura",

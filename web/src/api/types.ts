@@ -27,6 +27,12 @@ export const SALARY_PERIODS = ['Year', 'Month', 'Day'] as const
 export const WORK_MODES = ['Remote', 'Hybrid', 'On-site', 'Other'] as const
 export const CONTRACT_TYPES = ['Full-time', 'Part-time', 'Contract', 'Freelance', 'Other'] as const
 
+/** One screening question and, if known, the answer given for it — see `ScreeningQASection`. */
+export interface ScreeningQuestion {
+  question: string
+  answer: string
+}
+
 export interface Application {
   id: string
   createdAt: string
@@ -49,6 +55,7 @@ export interface Application {
   mdPath: string
   pdfPaths: string[]
   tags: string[]
+  screeningQA: ScreeningQuestion[]
 }
 
 export type NewApplication = Omit<Application, 'id' | 'createdAt'>

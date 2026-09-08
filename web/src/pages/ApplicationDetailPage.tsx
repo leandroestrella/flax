@@ -7,10 +7,13 @@
  * back/forward and a shareable link per application, and leaves room for the
  * interview timeline to live on the page.
  */
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftIcon, ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
+import { ArrowLeftIcon, CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
+import Markdown, { type Components } from 'react-markdown'
+import remarkGfm from 'remark-gfm'
+import { readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
@@ -18,8 +21,25 @@ import { InterviewSection } from '@/components/InterviewSection'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { applicationMarkdownPath, buildApplicationMarkdown } from '@/lib/applicationMarkdown'
+import { downloadTextFile } from '@/lib/download'
 import { isSafeHttpUrl } from '@/lib/url'
 import type { Application } from '@/api/types'
+
+/** Minimal styling for the rendered file — this is a short record, not a README. */
+const markdownComponents: Components = {
+  h1: ({ children }) => <h1 className="mb-2 text-lg font-semibold">{children}</h1>,
+  h3: ({ children }) => <h3 className="mt-3 mb-1 text-sm font-medium text-muted-foreground">{children}</h3>,
+  p: ({ children }) => <p className="my-2 text-sm leading-relaxed">{children}</p>,
+  ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-5 text-sm">{children}</ul>,
+  ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-5 text-sm">{children}</ol>,
+  li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="break-all text-primary hover:underline">
+      {children}
+    </a>
+  ),
+}
 
 /** One label/value line, with the field's explanation on its label; renders nothing when the value is empty. */
 function Row({ label, help, children }: { label: string; help: ReactNode; children: ReactNode }) {
@@ -54,10 +74,28 @@ export function ApplicationDetailPage() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { getApplication, loading, create, update, remove } = useApplications()
+  const { getApplication, loading, create, update, remove, interviews } = useApplications()
   const [editing, setEditing] = useState(false)
 
   const application = getApplication(id)
+
+  const [mdContent, setMdContent] = useState<string | null>(null)
+  const [mdLoading, setMdLoading] = useState(false)
+  const [mdCopied, setMdCopied] = useState(false)
+  const [mdBusy, setMdBusy] = useState(false)
+  const mdPath = application?.mdPath
+
+  useEffect(() => {
+    if (!mdPath) {
+      setMdContent(null)
+      return
+    }
+    setMdLoading(true)
+    setMdContent(null)
+    readApplicationMarkdown(mdPath)
+      .then((content) => setMdContent(content || null))
+      .finally(() => setMdLoading(false))
+  }, [mdPath])
 
   const back = (
     <Link
@@ -84,6 +122,37 @@ export function ApplicationDetailPage() {
     if (!window.confirm(t('row.confirmDelete', { company: app.company }))) return
     await remove(app.id)
     void navigate('/')
+  }
+
+  async function handleRegenerateMarkdown(app: Application) {
+    if (mdContent && !window.confirm(t('detail.markdown.confirmRegenerate'))) return
+    setMdBusy(true)
+    try {
+      const path = app.mdPath || applicationMarkdownPath(app.id)
+      const ownInterviews = interviews.filter((i) => i.applicationId === app.id)
+      const content = buildApplicationMarkdown(app, ownInterviews)
+      await writeApplicationMarkdown(path, content)
+      if (!app.mdPath) await update(app.id, { mdPath: path })
+      setMdContent(content)
+    } finally {
+      setMdBusy(false)
+    }
+  }
+
+  async function handleCopyMarkdown() {
+    if (!mdContent) return
+    try {
+      await navigator.clipboard.writeText(mdContent)
+      setMdCopied(true)
+      setTimeout(() => setMdCopied(false), 1500)
+    } catch {
+      // Clipboard access can be denied; the content is still visible to select by hand.
+    }
+  }
+
+  function handleDownloadMarkdown(app: Application) {
+    if (!mdContent) return
+    downloadTextFile(`${app.id}.md`, mdContent)
   }
 
   const salary =
@@ -175,6 +244,44 @@ export function ApplicationDetailPage() {
         {/* The rounds and the people behind them, on the page rather than behind
             a menu item — open an application that is in play and they are there. */}
         <InterviewSection application={application} onPatchApplication={update} />
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-lg border border-border/60 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-medium">{t('detail.markdown.title')}</h2>
+          <div className="flex flex-wrap gap-2">
+            {mdContent && (
+              <>
+                <Button type="button" variant="ghost" size="sm" onClick={() => void handleCopyMarkdown()}>
+                  {mdCopied ? <CheckIcon /> : <CopyIcon />}
+                  {mdCopied ? t('detail.markdown.copied') : t('detail.markdown.copy')}
+                </Button>
+                <Button type="button" variant="ghost" size="sm" onClick={() => handleDownloadMarkdown(application)}>
+                  <DownloadIcon />
+                  {t('detail.markdown.download')}
+                </Button>
+              </>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={mdBusy}
+              onClick={() => void handleRegenerateMarkdown(application)}
+            >
+              {mdContent ? t('detail.markdown.regenerate') : t('detail.markdown.generate')}
+            </Button>
+          </div>
+        </div>
+        {mdLoading ? (
+          <p className="text-sm text-muted-foreground">{t('detail.markdown.loading')}</p>
+        ) : mdContent ? (
+          <Markdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+            {mdContent}
+          </Markdown>
+        ) : (
+          <p className="text-sm text-muted-foreground">{t('detail.markdown.empty')}</p>
+        )}
       </div>
 
       <ApplicationFormDialog

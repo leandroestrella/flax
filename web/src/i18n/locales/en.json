@@ -88,11 +88,6 @@
       "aiJdPlaceholder": "paste the job description here for a tailored draft (optional, but recommended)"
     }
   },
-  "jd": {
-    "title": "job posting",
-    "open": "open in a new tab",
-    "blockedHint": "blank? many job boards refuse to be embedded. open it in a new tab instead."
-  },
   "interview": {
     "title": "interviews",
     "empty": "no interviews logged yet.",

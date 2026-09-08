@@ -88,11 +88,6 @@
       "aiJdPlaceholder": "incolla qui l'annuncio di lavoro per una bozza mirata (facoltativo, ma consigliato)"
     }
   },
-  "jd": {
-    "title": "annuncio",
-    "open": "apri in una nuova scheda",
-    "blockedHint": "riquadro vuoto? molti portali di lavoro non si lasciano incorporare. aprilo in una nuova scheda."
-  },
   "interview": {
     "title": "colloqui",
     "empty": "nessun colloquio registrato.",

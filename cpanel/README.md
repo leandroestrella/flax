@@ -1,3 +1,6 @@
+> The daily backup cron lives in its own subfolder — see
+> [`backup/README.md`](backup/README.md).
+
 # cPanel file storage
 
 Stores application markdown, generated cover-letter PDFs, and the memory

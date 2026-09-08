@@ -8,11 +8,11 @@
  * whatever is already stored there. Hence two functions over one shape.
  *
  * `outcomeReason` is a managed field like any other, but its input doesn't
- * live inline in the grid below — LNDR-118 puts it behind a small prompt
- * that opens the moment `status` is set to Rejected (see
- * `ApplicationFormDialog`), since that's the one moment it's actually worth
- * asking. Reopening edit on an already-rejected application still shows
- * whatever was saved there, via `toFormState`, same as every other field.
+ * live inline in the grid below — it's behind a small prompt that opens the
+ * moment `status` is set to Rejected (see `ApplicationFormDialog`), since
+ * that's the one moment it's actually worth asking. Reopening edit on an
+ * already-rejected application still shows whatever was saved there, via
+ * `toFormState`, same as every other field.
  */
 import type { Application, NewApplication } from '@/api/types'
 

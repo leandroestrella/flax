@@ -27,7 +27,7 @@ const APP: Application = {
 }
 
 describe('toManagedFields', () => {
-  it('carries every field the form asks about, including url_secondary/cv_variant/outcome_reason (LNDR-108/118)', () => {
+  it('carries every field the form asks about, including url_secondary/cv_variant/outcome_reason', () => {
     const patch = toManagedFields(toFormState(APP))
     expect(Object.keys(patch).sort()).toEqual(
       [

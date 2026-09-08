@@ -43,9 +43,7 @@ function Layout({ children }: { children: ReactNode }) {
 
   // Exposed as a CSS var so a page can anchor its own sticky elements (e.g. a
   // status card title) just below the header, however tall the header's
-  // content makes it on a given breakpoint — the header hiding on scroll
-  // doesn't change this: it only translates, so its layout box (and every
-  // sticky calculation keyed off it) stays put.
+  // content makes it on a given breakpoint.
   useEffect(() => {
     const el = headerRef.current
     if (!el) return
@@ -64,7 +62,15 @@ function Layout({ children }: { children: ReactNode }) {
   const avatarHoverDisabled = status === 'loading'
 
   return (
-    <div className="flex min-h-svh flex-col" style={{ '--header-h': `${headerHeight}px` } as React.CSSProperties}>
+    <div
+      className="flex min-h-svh flex-col"
+      // The header hiding on scroll only translates it — its layout box (and
+      // a naive height-only var) stays put, which left a blank gap above any
+      // element anchored to `--header-h` once the header slid out of view.
+      // Collapsing the var to 0 in step with `hidden` keeps a sticky element
+      // tracking the header's actual visible edge instead of its resting one.
+      style={{ '--header-h': `${hidden ? 0 : headerHeight}px` } as React.CSSProperties}
+    >
       {/* Safe-area insets so the header clears a notch in portrait and a
           rounded corner in landscape. Below 480px of height — a phone in
           landscape — the chrome stops being sticky and scrolls away with the

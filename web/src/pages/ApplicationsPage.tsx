@@ -231,7 +231,7 @@ export function ApplicationsPage() {
                 type="button"
                 onClick={() => toggleGroup(status)}
                 style={{ top: 'var(--header-h)' }}
-                className="sticky z-20 flex w-full items-center gap-2 rounded-t-lg border-b border-border/60 bg-muted px-3 py-2 text-left text-sm font-medium"
+                className="sticky z-20 flex w-full items-center gap-2 rounded-t-lg border-b border-border/60 bg-muted px-3 py-2 text-left text-sm font-medium transition-[top] duration-200"
               >
                 <ChevronDownIcon className={cn('size-4 transition-transform', isCollapsed && '-rotate-90')} />
                 <StatusBadge status={status} />

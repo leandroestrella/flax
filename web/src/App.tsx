@@ -3,7 +3,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
-import { BarChart3Icon, SettingsIcon, SparklesIcon } from 'lucide-react'
 import { cn } from 'cn'
 import { AuthBar } from '@/auth/AuthBar'
 import { AuthProvider, useAuth } from '@/auth/AuthProvider'
@@ -102,7 +101,9 @@ function Layout({ children }: { children: ReactNode }) {
                     aria-label={t('generate.title')}
                     className={cn('rounded-md p-2 hover:bg-accent', location.pathname === '/generate' && 'bg-accent')}
                   >
-                    <SparklesIcon className="size-5" />
+                    <span aria-hidden="true" className="text-lg leading-none">
+                      ✨
+                    </span>
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent>{t('generate.title')}</TooltipContent>
@@ -116,7 +117,9 @@ function Layout({ children }: { children: ReactNode }) {
                     aria-label={t('stats.title')}
                     className={cn('rounded-md p-2 hover:bg-accent', location.pathname === '/stats' && 'bg-accent')}
                   >
-                    <BarChart3Icon className="size-5" />
+                    <span aria-hidden="true" className="text-lg leading-none">
+                      📊
+                    </span>
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent>{t('stats.title')}</TooltipContent>
@@ -130,7 +133,9 @@ function Layout({ children }: { children: ReactNode }) {
                     aria-label={t('settings.title')}
                     className={cn('rounded-md p-2 hover:bg-accent', onSettings && 'bg-accent')}
                   >
-                    <SettingsIcon className="size-5" />
+                    <span aria-hidden="true" className="text-lg leading-none">
+                      ⚙️
+                    </span>
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent>{t('settings.title')}</TooltipContent>

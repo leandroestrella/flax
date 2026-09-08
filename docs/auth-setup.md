@@ -38,6 +38,17 @@ The `/exec` URL is `https://script.google.com/macros/s/<deployment id>/exec`
 — that's your `VITE_API_URL`. `npm run deploy` prints the deployment id;
 `npx clasp deployments` lists them again later.
 
+**Pin that id before deploying again.** A bare `clasp deploy` — which is all
+`npm run deploy` runs on this first call — creates a new deployment each
+time it's invoked with no id to target; run it a second time and you get a
+second, separate `/exec` url while the first one silently stops receiving
+updates. Add the printed id to `.clasp.json` as `"deploymentId"` right after
+this first deploy, and every `npm run deploy` after that targets it
+explicitly instead:
+```json
+{"scriptId": "...", "rootDir": ".", "parentId": ["..."], "deploymentId": "<the id npm run deploy just printed>"}
+```
+
 ## 2. authorize the script (browser only)
 
 **This step cannot be done from the CLI**, and skipping it makes everything

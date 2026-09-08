@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import { AlarmClockIcon, ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
@@ -27,8 +27,9 @@ import {
 } from '@/components/ui/select'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
-import { APPLICATION_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
+import { APPLICATION_STATUSES, TERMINAL_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'
+import { isActionDue } from '@/lib/activity'
 import { cn } from 'cn'
 
 export function ApplicationsPage() {
@@ -41,6 +42,8 @@ export function ApplicationsPage() {
     create,
     update,
     remove,
+    interviews,
+    settings,
     query,
     setQuery,
     statusFilter,
@@ -76,6 +79,17 @@ export function ApplicationsPage() {
     )
   }, [filtered])
 
+  // Not collapsible and not tied to the status filter — its whole purpose is
+  // "what needs doing right now," so it stays visible however the list below
+  // is filtered. Terminal statuses are excluded: nothing is done there.
+  const due = useMemo(
+    () =>
+      applications
+        .filter((app) => !TERMINAL_STATUSES.includes(app.status) && isActionDue(app.nextActionDate))
+        .sort((a, b) => a.nextActionDate.localeCompare(b.nextActionDate)),
+    [applications],
+  )
+
   function openCreate() {
     setEditing(undefined)
     setDialogOpen(true)
@@ -89,6 +103,10 @@ export function ApplicationsPage() {
   async function handleDelete(app: Application) {
     if (!window.confirm(t('row.confirmDelete', { company: app.company }))) return
     await remove(app.id)
+  }
+
+  async function handleGhost(app: Application) {
+    await update(app.id, { status: 'Ghosted' })
   }
 
   return (
@@ -146,6 +164,30 @@ export function ApplicationsPage() {
         <p className="p-4 text-sm text-muted-foreground">{t('list.empty')}</p>
       )}
 
+      {!loading && !error && due.length > 0 && (
+        <div className="overflow-hidden rounded-lg border border-amber-500/40">
+          <div className="flex items-center gap-2 bg-amber-500/10 px-3 py-2 text-sm font-medium text-amber-700 dark:text-amber-400">
+            <AlarmClockIcon className="size-4" />
+            {t('list.due')}
+            <span className="text-amber-700/70 dark:text-amber-400/70">{due.length}</span>
+          </div>
+          <div>
+            {due.map((app) => (
+              <ApplicationRow
+                key={app.id}
+                application={app}
+                interviews={interviews}
+                settings={settings}
+                onOpen={() => void navigate(`/applications/${app.id}`)}
+                onEdit={() => openEdit(app)}
+                onDelete={() => void handleDelete(app)}
+                onGhost={() => void handleGhost(app)}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-col gap-3">
         {groups.map(({ status, apps }) => {
           const isCollapsed = collapsed.has(status)
@@ -166,9 +208,12 @@ export function ApplicationsPage() {
                     <ApplicationRow
                       key={app.id}
                       application={app}
+                      interviews={interviews}
+                      settings={settings}
                       onOpen={() => void navigate(`/applications/${app.id}`)}
                       onEdit={() => openEdit(app)}
                       onDelete={() => void handleDelete(app)}
+                      onGhost={() => void handleGhost(app)}
                     />
                   ))}
                 </div>

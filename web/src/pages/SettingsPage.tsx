@@ -13,11 +13,13 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
+  getAppSettings,
   getCv,
   getEvidence,
   getProfile,
   getQuestionBank,
   getVoice,
+  saveAppSettings,
   saveCv,
   saveEvidence,
   saveProfile,
@@ -27,24 +29,29 @@ import {
 import {
   CV_LANGUAGES,
   EMPTY_PROFILE,
+  type AppSettings,
   type CvLanguage,
   type EvidenceItem,
   type Profile,
   type QuestionBankEntry,
 } from '@/api/types'
+import { defaultAppSettings } from '@/lib/activity'
+import { useApplications } from '@/api/ApplicationsProvider'
 import { Button } from '@/components/ui/button'
 import { ProfileEditor } from '@/components/settings/ProfileEditor'
 import { EvidenceEditor } from '@/components/settings/EvidenceEditor'
 import { QuestionBankEditor } from '@/components/settings/QuestionBankEditor'
 import { VoiceEditor } from '@/components/settings/VoiceEditor'
 import { CvEditor } from '@/components/settings/CvEditor'
+import { ReminderSettingsEditor } from '@/components/settings/ReminderSettingsEditor'
 import { cn } from 'cn'
 
-const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv'] as const
+const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv', 'reminders'] as const
 type Tab = (typeof TABS)[number]
 
 export function SettingsPage() {
   const { t } = useTranslation()
+  const { reloadSettings } = useApplications()
   const [tab, setTab] = useState<Tab>('profile')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -54,6 +61,7 @@ export function SettingsPage() {
   const [questionBank, setQuestionBank] = useState<QuestionBankEntry[]>([])
   const [voice, setVoice] = useState('')
   const [cvs, setCvs] = useState<Record<CvLanguage, string>>({ en: '', it: '', es: '' })
+  const [reminders, setReminders] = useState<AppSettings>(defaultAppSettings())
   // Which tabs have already been fetched, so switching back is instant and a
   // save is never overwritten by a refetch.
   const [loaded, setLoaded] = useState<Partial<Record<Tab, boolean>>>({})
@@ -90,6 +98,9 @@ export function SettingsPage() {
             setCvs(Object.fromEntries(CV_LANGUAGES.map((lang, i) => [lang, contents[i]])) as Record<CvLanguage, string>)
             break
           }
+          case 'reminders':
+            setReminders(await getAppSettings())
+            break
         }
         if (!cancelled) setLoaded((prev) => ({ ...prev, [tab]: true }))
       } catch (err) {
@@ -129,6 +140,14 @@ export function SettingsPage() {
     setCvs((prev) => ({ ...prev, [lang]: next }))
   }
 
+  async function handleSaveReminders(next: AppSettings) {
+    await saveAppSettings(next)
+    setReminders(next)
+    // The list page holds its own copy (loaded once, for the ghosting/follow-up
+    // badges) — without this it would keep showing the old thresholds until reload.
+    await reloadSettings()
+  }
+
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
       <h2 className="text-base font-semibold">{t('settings.title')}</h2>
@@ -163,6 +182,7 @@ export function SettingsPage() {
           {tab === 'questionBank' && <QuestionBankEditor value={questionBank} onSave={handleSaveQuestionBank} />}
           {tab === 'voice' && <VoiceEditor value={voice} onSave={handleSaveVoice} />}
           {tab === 'cv' && <CvEditor value={cvs} onSave={handleSaveCv} />}
+          {tab === 'reminders' && <ReminderSettingsEditor value={reminders} onSave={handleSaveReminders} />}
         </>
       )}
     </div>

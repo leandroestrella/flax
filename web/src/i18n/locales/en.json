@@ -272,6 +272,7 @@
       "metricsHint": "the hard numbers, one per line, kept here so they read the same in every application",
       "tagsHint": "matched against the job description to decide which proof points get used",
       "empty": "no proof points yet — add the first one below.",
+      "untitled": "untitled",
       "add": "add proof point",
       "placeholder": {
         "oneLine": "Cut cloud spend 38% in two quarters without missing an SLA.",
@@ -296,6 +297,8 @@
       "variantsHint": "one per line, any language — this is what gets matched against, so add every wording you've seen this question asked",
       "empty": "no questions saved yet — try one above.",
       "add": "add entry",
+      "expand": "expand",
+      "collapse": "collapse",
       "placeholder": {
         "question": "What is your notice period?",
         "answer": "30 days."

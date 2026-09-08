@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PlusIcon, TrashIcon } from 'lucide-react'
+import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { generateId } from '@/api/ids'
 import type { QuestionBankEntry } from '@/api/types'
 import { matchQuestion, slugifyKey, type QuestionMatch } from '@/lib/questionBank'
@@ -18,6 +18,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { JsonPort } from '@/components/settings/JsonPort'
 import { parseQuestionBank } from '@/lib/memoryImport'
+import { cn } from 'cn'
 
 interface Props {
   value: QuestionBankEntry[]
@@ -29,6 +30,19 @@ export function QuestionBankEditor({ value, onSave }: Props) {
   const [items, setItems] = useState<QuestionBankEntry[]>(value)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Collapsed by default — this bank runs to hundreds of entries once the
+  // migrated Q&A pairs land (LNDR-95); a hundred fully-open cards would be
+  // unusable. Membership means expanded.
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+
+  function toggleExpanded(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   // The "try a question" panel: paste a new question, see whether the bank
   // already has it before touching the list of entries below.
@@ -71,10 +85,11 @@ export function QuestionBankEditor({ value, onSave }: Props) {
   function addAsNewEntry() {
     const used = new Set(items.map((i) => i.id))
     const trimmed = query.trim()
+    const id = generateId('QST', used)
     setItems((prev) => [
       ...prev,
       {
-        id: generateId('QST', used),
+        id,
         key: slugifyKey(trimmed),
         question: trimmed,
         variants: trimmed ? [trimmed] : [],
@@ -83,6 +98,8 @@ export function QuestionBankEditor({ value, onSave }: Props) {
         updatedAt: new Date().toISOString(),
       },
     ])
+    // Nothing to hide yet on a freshly added entry — open it so the answer can be typed right away.
+    setExpanded((prev) => new Set(prev).add(id))
     resetQuery()
   }
 
@@ -159,50 +176,66 @@ export function QuestionBankEditor({ value, onSave }: Props) {
         )}
       </div>
 
-      {items.map((item, i) => (
-        <div key={item.id} className="flex flex-col gap-3 rounded-lg border border-border/60 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <Input
-              value={item.key}
-              onChange={(e) => update(i, { key: e.target.value })}
-              className="h-7 max-w-48 font-mono text-xs"
-            />
-            <Button type="button" variant="ghost" size="icon-sm" onClick={() => removeItem(i)}>
-              <TrashIcon />
-            </Button>
-          </div>
+      {items.map((item, i) => {
+        const isExpanded = expanded.has(item.id)
+        return (
+          <div key={item.id} className="flex flex-col gap-3 rounded-lg border border-border/60 p-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => toggleExpanded(item.id)}
+                aria-label={isExpanded ? t('settings.questionBank.collapse') : t('settings.questionBank.expand')}
+                className="shrink-0 rounded p-1 hover:bg-accent"
+              >
+                <ChevronDownIcon className={cn('size-4 transition-transform', !isExpanded && '-rotate-90')} />
+              </button>
+              <Input
+                value={item.key}
+                onChange={(e) => update(i, { key: e.target.value })}
+                className="h-7 max-w-48 shrink-0 font-mono text-xs"
+              />
+              <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{item.question}</span>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => removeItem(i)}>
+                <TrashIcon />
+              </Button>
+            </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t('settings.questionBank.question')}</Label>
-            <Input value={item.question} onChange={(e) => update(i, { question: e.target.value })} />
-          </div>
+            {isExpanded && (
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t('settings.questionBank.question')}</Label>
+                  <Input value={item.question} onChange={(e) => update(i, { question: e.target.value })} />
+                </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t('settings.questionBank.answer')}</Label>
-            <Textarea
-              value={item.answer}
-              onChange={(e) => update(i, { answer: e.target.value })}
-              placeholder={t('settings.questionBank.placeholder.answer')}
-              className="min-h-20"
-            />
-          </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t('settings.questionBank.answer')}</Label>
+                  <Textarea
+                    value={item.answer}
+                    onChange={(e) => update(i, { answer: e.target.value })}
+                    placeholder={t('settings.questionBank.placeholder.answer')}
+                    className="min-h-20"
+                  />
+                </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t('settings.questionBank.variants')}</Label>
-            <p className="text-xs text-muted-foreground">{t('settings.questionBank.variantsHint')}</p>
-            <LinesInput
-              value={item.variants}
-              onChange={(next) => update(i, { variants: next })}
-              className="min-h-16"
-            />
-          </div>
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t('settings.questionBank.variants')}</Label>
+                  <p className="text-xs text-muted-foreground">{t('settings.questionBank.variantsHint')}</p>
+                  <LinesInput
+                    value={item.variants}
+                    onChange={(next) => update(i, { variants: next })}
+                    className="min-h-16"
+                  />
+                </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>{t('field.tags')}</Label>
-            <CsvInput value={item.tags} onChange={(next) => update(i, { tags: next })} />
+                <div className="flex flex-col gap-1.5">
+                  <Label>{t('field.tags')}</Label>
+                  <CsvInput value={item.tags} onChange={(next) => update(i, { tags: next })} />
+                </div>
+              </>
+            )}
           </div>
-        </div>
-      ))}
+        )
+      })}
 
       {items.length === 0 && <p className="text-sm text-muted-foreground">{t('settings.questionBank.empty')}</p>}
 
@@ -212,10 +245,12 @@ export function QuestionBankEditor({ value, onSave }: Props) {
         size="sm"
         onClick={() => {
           const used = new Set(items.map((i) => i.id))
+          const id = generateId('QST', used)
           setItems((prev) => [
             ...prev,
-            { id: generateId('QST', used), key: 'question', question: '', variants: [], answer: '', tags: [], updatedAt: new Date().toISOString() },
+            { id, key: 'question', question: '', variants: [], answer: '', tags: [], updatedAt: new Date().toISOString() },
           ])
+          setExpanded((prev) => new Set(prev).add(id))
         }}
         className="self-start"
       >

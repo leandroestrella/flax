@@ -272,6 +272,7 @@
       "metricsHint": "los números concretos, uno por línea, guardados aquí para que salgan iguales en todas las candidaturas",
       "tagsHint": "se cruzan con la oferta para decidir qué evidencias se usan",
       "empty": "aún no hay evidencias — añade la primera abajo.",
+      "untitled": "sin título",
       "add": "añadir evidencia",
       "placeholder": {
         "oneLine": "Reduje un 38% el gasto en cloud en dos trimestres sin incumplir un solo SLA.",
@@ -296,6 +297,8 @@
       "variantsHint": "una por línea, en cualquier idioma — es con lo que se compara una pregunta nueva, así que añade cada formulación con la que la hayas visto",
       "empty": "todavía no hay preguntas guardadas — prueba una arriba.",
       "add": "añadir entrada",
+      "expand": "expandir",
+      "collapse": "colapsar",
       "placeholder": {
         "question": "¿Cuál es tu preaviso?",
         "answer": "30 días."

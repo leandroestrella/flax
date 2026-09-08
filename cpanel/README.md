@@ -143,7 +143,10 @@ security model this endpoint depends on.
 Suggested layout under `private/`, kept flat enough to be obvious:
 
 - `applications/<id>.md` — one markdown file per application
-- `cover-letters/<id>-<variant>.pdf` — generated cover letter PDFs
+- `cover-letters/<id>-<variant>.md` — the editable body of a cover letter
+  (`<variant>` is a language: `en`/`it`/`es`); `cover-letters/<id>-<variant>.pdf`
+  — the same letter, assembled with its language's boilerplate and rendered
+  to PDF (see `lib/coverLetter.ts`)
 - `memory/profile.json`, `memory/evidence.json`, `memory/voice.md` — the
   memory stores from [`plan.md`](../plan.md)
 - `cv/<variant>.pdf` — CV variants

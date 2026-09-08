@@ -67,6 +67,21 @@
       "save": "save",
       "saving": "saving…",
       "cancel": "cancel"
+    },
+    "coverLetter": {
+      "title": "cover letter",
+      "loading": "loading…",
+      "empty": "no cover letter written yet for this language.",
+      "placeholder": "the body of the letter — a paragraph or two. the salutation, subject line, date and sign-off are added automatically.",
+      "write": "write",
+      "edit": "edit",
+      "save": "save",
+      "saving": "saving…",
+      "cancel": "cancel",
+      "copy": "copy as text",
+      "copied": "copied",
+      "generatePdf": "generate pdf",
+      "generatingPdf": "generating…"
     }
   },
   "jd": {

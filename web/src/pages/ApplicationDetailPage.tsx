@@ -16,6 +16,7 @@ import remarkGfm from 'remark-gfm'
 import { readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
+import { CoverLetterSection } from '@/components/CoverLetterSection'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -338,6 +339,8 @@ export function ApplicationDetailPage() {
           <p className="text-sm text-muted-foreground">{t('detail.markdown.empty')}</p>
         )}
       </div>
+
+      <CoverLetterSection application={application} onPatchApplication={update} />
 
       <ApplicationFormDialog
         open={editing}

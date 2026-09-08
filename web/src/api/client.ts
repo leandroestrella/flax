@@ -196,6 +196,30 @@ export async function writeApplicationMarkdown(path: string, content: string): P
 }
 
 // ---------------------------------------------------------------------------
+// Cover letters (cover-letters/<id>-<lang>.md, cover-letters/<id>-<lang>.pdf)
+// — see lib/coverLetter.ts
+// ---------------------------------------------------------------------------
+
+/** Reads a cover letter's editable body; `''` if it doesn't exist yet. */
+export async function readCoverLetterBody(path: string): Promise<string> {
+  return readMemoryFile(path)
+}
+
+/** Overwrites a cover letter's editable body in full. */
+export async function writeCoverLetterBody(path: string, content: string): Promise<void> {
+  await writeMemoryFile(path, content)
+}
+
+/** Overwrites a cover letter's generated PDF in full. */
+export async function writeCoverLetterPdf(path: string, bytes: Uint8Array): Promise<void> {
+  if (servingMock()) {
+    mock.files[path] = `<pdf, ${bytes.length} bytes>`
+    return
+  }
+  await post<Record<string, never>>({ action: 'writeFile', path, content: bytesToBase64(bytes) })
+}
+
+// ---------------------------------------------------------------------------
 // Memory stores (profile.json, evidence.json, voice.md, cv_*.md)
 // ---------------------------------------------------------------------------
 
@@ -292,11 +316,15 @@ async function writeMemoryFile(path: string, content: string): Promise<void> {
   await post<Record<string, never>>({ action: 'writeFile', path, content: utf8ToBase64(content) })
 }
 
-function utf8ToBase64(text: string): string {
-  const bytes = new TextEncoder().encode(text)
+/** Base64-encodes arbitrary bytes — shared by text writes (utf8ToBase64) and binary writes (writeCoverLetterPdf). */
+function bytesToBase64(bytes: Uint8Array): string {
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
   return btoa(binary)
+}
+
+function utf8ToBase64(text: string): string {
+  return bytesToBase64(new TextEncoder().encode(text))
 }
 
 function base64ToUtf8(b64: string): string {

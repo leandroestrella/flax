@@ -12,6 +12,7 @@ import { ApplicationDetailPage } from '@/pages/ApplicationDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { GeneratePage } from '@/pages/GeneratePage'
 import { StatsPage } from '@/pages/StatsPage'
+import { ActivityPage } from '@/pages/ActivityPage'
 import { LanguageSwitcher } from '@/i18n/LanguageSwitcher'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { AdminSlotContext, SubHeaderContext } from '@/components/subheader'
@@ -123,6 +124,22 @@ function Layout({ children }: { children: ReactNode }) {
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent>{t('stats.title')}</TooltipContent>
+              </Tooltip>
+            )}
+            {!locked && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Link
+                    to="/activity"
+                    aria-label={t('activity.title')}
+                    className={cn('rounded-md p-2 hover:bg-accent', location.pathname === '/activity' && 'bg-accent')}
+                  >
+                    <span aria-hidden="true" className="text-lg leading-none">
+                      🕘
+                    </span>
+                  </Link>
+                </TooltipTrigger>
+                <TooltipContent>{t('activity.title')}</TooltipContent>
               </Tooltip>
             )}
             {!locked && (
@@ -254,6 +271,7 @@ function Content() {
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="/generate" element={<GeneratePage />} />
         <Route path="/stats" element={<StatsPage />} />
+        <Route path="/activity" element={<ActivityPage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="*" element={<ApplicationsPage />} />
       </Routes>

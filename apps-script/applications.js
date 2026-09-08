@@ -51,6 +51,34 @@ var INTERVIEWS_COLUMNS = {
 }
 
 /**
+ * Canonical `Activity` header names — an append-only log of the events
+ * actually worth showing in a changelog. Deliberately not a full field-level
+ * audit trail: only creation, a status transition, and deletion are logged
+ * for applications; only creation and deletion for interviews. Logging every
+ * keystroke-driven field edit would flood the feed with noise nobody reads —
+ * see `logActivity_` in Code.js for where these get written.
+ */
+var ACTIVITY_COLUMNS = {
+  id: 'id',
+  timestamp: 'timestamp',
+  entityType: 'entity_type',
+  entityId: 'entity_id',
+  // Only set for an interview entry — its parent application's id, so the
+  // client can show which application it belongs to by looking that id up
+  // in its own already-loaded list, without this sheet needing to duplicate
+  // company/role itself.
+  parentId: 'parent_id',
+  action: 'action',
+  label: 'label',
+  detail: 'detail',
+}
+
+/** @type {string[]} */
+var ACTIVITY_ENTITY_TYPES = ['application', 'interview']
+/** @type {string[]} */
+var ACTIVITY_ACTIONS = ['created', 'status_changed', 'deleted']
+
+/**
  * The status flow: Draft → Applied → Screening → Interviewing → Final /
  * Offer, with Rejected / Withdrawn / Ghosted as terminal states.
  * @type {string[]}
@@ -353,6 +381,70 @@ function normalizeInterviewInput(input) {
 }
 
 // ---------------------------------------------------------------------------
+// Activity (changelog)
+// ---------------------------------------------------------------------------
+
+/**
+ * @param {Array<*>} row
+ * @param {Object<string, number>} headerIndex
+ * @return {Object|null}
+ */
+function mapRowToActivity(row, headerIndex) {
+  var id = cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.id))
+  if (!id) return null
+  return {
+    id: id,
+    timestamp: cellToTimestampString(cell(row, headerIndex, ACTIVITY_COLUMNS.timestamp)),
+    entityType: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.entityType)),
+    entityId: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.entityId)),
+    parentId: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.parentId)),
+    action: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.action)),
+    label: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.label)),
+    detail: cellToString(cell(row, headerIndex, ACTIVITY_COLUMNS.detail)),
+  }
+}
+
+/**
+ * @param {Object} entry
+ * @return {Object<string, *>}
+ */
+function activityToCells(entry) {
+  var out = {}
+  out[ACTIVITY_COLUMNS.id] = entry.id
+  out[ACTIVITY_COLUMNS.timestamp] = entry.timestamp || ''
+  out[ACTIVITY_COLUMNS.entityType] = entry.entityType || ''
+  out[ACTIVITY_COLUMNS.entityId] = entry.entityId || ''
+  out[ACTIVITY_COLUMNS.parentId] = entry.parentId || ''
+  out[ACTIVITY_COLUMNS.action] = entry.action || ''
+  out[ACTIVITY_COLUMNS.label] = entry.label || ''
+  out[ACTIVITY_COLUMNS.detail] = entry.detail || ''
+  return out
+}
+
+/**
+ * The self-contained label an application's activity entries carry — kept
+ * meaningful even after the application itself is later deleted, since the
+ * log outlives the row it describes.
+ * @param {{company: string, role: string}} app
+ * @return {string}
+ */
+function applicationActivityLabel(app) {
+  return [app.company, app.role].filter(Boolean).join(' — ')
+}
+
+/**
+ * The self-contained label an interview's activity entries carry. Company/
+ * role aren't duplicated here — the client resolves those from `parentId`
+ * against its own already-loaded applications list.
+ * @param {{round: string, contactName: string}} interview
+ * @return {string}
+ */
+function interviewActivityLabel(interview) {
+  var round = interview.round ? 'round ' + interview.round : 'interview'
+  return interview.contactName ? round + ' with ' + interview.contactName : round
+}
+
+// ---------------------------------------------------------------------------
 // IDs
 // ---------------------------------------------------------------------------
 
@@ -382,6 +474,9 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     APPLICATIONS_COLUMNS: APPLICATIONS_COLUMNS,
     INTERVIEWS_COLUMNS: INTERVIEWS_COLUMNS,
+    ACTIVITY_COLUMNS: ACTIVITY_COLUMNS,
+    ACTIVITY_ENTITY_TYPES: ACTIVITY_ENTITY_TYPES,
+    ACTIVITY_ACTIONS: ACTIVITY_ACTIONS,
     STATUSES: STATUSES,
     cellToString: cellToString,
     isDateCell: isDateCell,
@@ -399,6 +494,10 @@ if (typeof module !== 'undefined' && module.exports) {
     mapRowToInterview: mapRowToInterview,
     interviewToCells: interviewToCells,
     normalizeInterviewInput: normalizeInterviewInput,
+    mapRowToActivity: mapRowToActivity,
+    activityToCells: activityToCells,
+    applicationActivityLabel: applicationActivityLabel,
+    interviewActivityLabel: interviewActivityLabel,
     generateId: generateId,
   }
 }

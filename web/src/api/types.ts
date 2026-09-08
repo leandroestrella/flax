@@ -83,6 +83,32 @@ export type NewInterview = Omit<Interview, 'id'>
 export type InterviewPatch = Partial<Omit<Interview, 'id' | 'applicationId'>>
 
 // ---------------------------------------------------------------------------
+// Activity (changelog) — see apps-script/Code.js's logActivity_
+// ---------------------------------------------------------------------------
+
+export type ActivityEntityType = 'application' | 'interview'
+export type ActivityAction = 'created' | 'status_changed' | 'deleted'
+
+/**
+ * A changelog entry — creation, a status transition, or deletion, for an
+ * application or an interview. Not a full field-level audit trail: plain
+ * edits aren't logged. `label` is self-contained (still meaningful after the
+ * entity itself is deleted); `parentId` is only set on an interview entry
+ * (its application's id), letting the UI resolve company/role from its own
+ * already-loaded applications list rather than the log duplicating them.
+ */
+export interface ActivityEntry {
+  id: string
+  timestamp: string
+  entityType: ActivityEntityType
+  entityId: string
+  parentId: string
+  action: ActivityAction
+  label: string
+  detail: string
+}
+
+// ---------------------------------------------------------------------------
 // Memory stores — profile.json, evidence.json, voice.md, cv_*.md on cPanel,
 // all under private/memory/. See docs/memory-stores.md.
 // ---------------------------------------------------------------------------

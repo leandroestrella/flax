@@ -217,6 +217,17 @@
     "salary": "salario pedido",
     "salaryMedian": "mediana {{median}}"
   },
+  "activity": {
+    "title": "actividad",
+    "intro": "un registro de cambios, no un historial completo — candidaturas y entrevistas añadidas, el cambio de estado de una candidatura, o la eliminación de una u otra. las ediciones simples no se registran.",
+    "empty": "todavía no hay nada registrado.",
+    "untitled": "(sin título)",
+    "action": {
+      "created": "creada",
+      "status_changed": "estado cambiado",
+      "deleted": "eliminada"
+    }
+  },
   "generate": {
     "title": "generar",
     "intro": "pega una oferta de trabajo, comprueba las preguntas contra lo que ya has respondido, y solo las realmente nuevas van a la ia — una petición por clic, sin importar cuántas preguntas haya.",

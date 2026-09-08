@@ -6,6 +6,7 @@ const assert = require('node:assert/strict')
 const {
   APPLICATIONS_COLUMNS,
   INTERVIEWS_COLUMNS,
+  ACTIVITY_COLUMNS,
   STATUSES,
   cellToDateString,
   cellToTimestampString,
@@ -19,11 +20,16 @@ const {
   mapRowToInterview,
   interviewToCells,
   normalizeInterviewInput,
+  mapRowToActivity,
+  activityToCells,
+  applicationActivityLabel,
+  interviewActivityLabel,
   generateId,
 } = require('./applications.js')
 
 const APPLICATIONS_HEADER = Object.values(APPLICATIONS_COLUMNS)
 const INTERVIEWS_HEADER = Object.values(INTERVIEWS_COLUMNS)
+const ACTIVITY_HEADER = Object.values(ACTIVITY_COLUMNS)
 
 function rowFromCells(header, cells) {
   return header.map((name) => (name in cells ? cells[name] : ''))
@@ -133,6 +139,38 @@ test('mapRowToInterview / interviewToCells round-trip', () => {
   const roundTripped = mapRowToInterview(row, indexHeaders(INTERVIEWS_HEADER))
 
   assert.deepEqual(roundTripped, interview)
+})
+
+test('mapRowToActivity / activityToCells round-trip', () => {
+  const entry = {
+    id: 'ACT-1',
+    timestamp: '2026-01-01T09:00:00.000Z',
+    entityType: 'application',
+    entityId: 'APP-1',
+    parentId: '',
+    action: 'created',
+    label: 'Acme — PM',
+    detail: '',
+  }
+  const cells = activityToCells(entry)
+  const row = rowFromCells(ACTIVITY_HEADER, cells)
+  assert.deepEqual(mapRowToActivity(row, indexHeaders(ACTIVITY_HEADER)), entry)
+})
+
+test('mapRowToActivity returns null for a blank row (no id)', () => {
+  assert.equal(mapRowToActivity(rowFromCells(ACTIVITY_HEADER, {}), indexHeaders(ACTIVITY_HEADER)), null)
+})
+
+test('applicationActivityLabel joins company and role, skipping either if blank', () => {
+  assert.equal(applicationActivityLabel({ company: 'Acme', role: 'PM' }), 'Acme — PM')
+  assert.equal(applicationActivityLabel({ company: 'Acme', role: '' }), 'Acme')
+  assert.equal(applicationActivityLabel({ company: '', role: 'PM' }), 'PM')
+})
+
+test('interviewActivityLabel names the round and, when known, who it was with', () => {
+  assert.equal(interviewActivityLabel({ round: '2', contactName: 'Jamie Rivers' }), 'round 2 with Jamie Rivers')
+  assert.equal(interviewActivityLabel({ round: '2', contactName: '' }), 'round 2')
+  assert.equal(interviewActivityLabel({ round: '', contactName: '' }), 'interview')
 })
 
 test('generateId is deterministic given a fixed clock and avoids collisions', () => {

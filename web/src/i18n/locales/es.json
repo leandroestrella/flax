@@ -58,7 +58,11 @@
       "confirmRegenerate": "¿reescribir el archivo markdown a partir de los campos actuales? cualquier contenido que no esté guardado en otro lugar de la app — como una carta de presentación escrita a mano — se perderá.",
       "copy": "copiar",
       "copied": "copiado",
-      "download": "descargar"
+      "download": "descargar",
+      "edit": "editar",
+      "save": "guardar",
+      "saving": "guardando…",
+      "cancel": "cancelar"
     }
   },
   "jd": {

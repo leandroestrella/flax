@@ -14,8 +14,17 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { addApplication, deleteApplication, getApplications, updateApplication } from './client'
-import { APPLICATION_STATUSES, type Application, type ApplicationPatch, type ApplicationStatus, type NewApplication } from './types'
+import { addApplication, deleteApplication, getApplications, getAppSettings, getInterviews, updateApplication } from './client'
+import {
+  APPLICATION_STATUSES,
+  type Application,
+  type ApplicationPatch,
+  type ApplicationStatus,
+  type AppSettings,
+  type Interview,
+  type NewApplication,
+} from './types'
+import { defaultAppSettings } from '@/lib/activity'
 import { useAuth } from '@/auth/AuthProvider'
 
 interface ApplicationsContextValue {
@@ -27,6 +36,13 @@ interface ApplicationsContextValue {
   create: (input: NewApplication) => Promise<Application>
   update: (id: string, patch: ApplicationPatch) => Promise<Application>
   remove: (id: string) => Promise<void>
+
+  // Loaded once alongside the list — the ghosting suggestion, the follow-up
+  // nudge and the "due" section all read these without their own fetch.
+  interviews: Interview[]
+  settings: AppSettings
+  /** Re-reads settings.json — call after saving thresholds in Settings, since that page holds its own copy. */
+  reloadSettings: () => Promise<void>
 
   // The list view's state, kept across navigation to a detail page and back.
   query: string
@@ -44,6 +60,8 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   const [applications, setApplications] = useState<Application[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [interviews, setInterviews] = useState<Interview[]>([])
+  const [settings, setSettings] = useState<AppSettings>(defaultAppSettings())
 
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus | 'all'>('all')
@@ -63,13 +81,21 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const reloadSettings = useCallback(async () => {
+    setSettings(await getAppSettings())
+  }, [])
+
   // `locked` is the shell's own gate: reads carry an ID token, so asking for
   // the list before sign-in resolves would only ever get a 401. In the demo
   // it is false and the same call is answered from the fixtures instead.
   useEffect(() => {
     if (locked) return
     void reload()
-  }, [locked, reload])
+    // Bulk, not per-application: getInterviews() with no id returns every
+    // interview, one request instead of one per row for the whole list.
+    void getInterviews().then(setInterviews)
+    void reloadSettings()
+  }, [locked, reload, reloadSettings])
 
   const getApplication = useCallback(
     (id: string) => applications.find((app) => app.id === id),
@@ -112,6 +138,9 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
       create,
       update,
       remove,
+      interviews,
+      settings,
+      reloadSettings,
       query,
       setQuery,
       statusFilter,
@@ -119,7 +148,23 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
       collapsed,
       toggleGroup,
     }),
-    [applications, loading, error, reload, getApplication, create, update, remove, query, statusFilter, collapsed, toggleGroup],
+    [
+      applications,
+      loading,
+      error,
+      reload,
+      getApplication,
+      create,
+      update,
+      remove,
+      interviews,
+      settings,
+      reloadSettings,
+      query,
+      statusFilter,
+      collapsed,
+      toggleGroup,
+    ],
   )
 
   return <ApplicationsContext value={value}>{children}</ApplicationsContext>

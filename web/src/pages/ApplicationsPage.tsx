@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlarmClockIcon, ChevronDownIcon, PlusIcon, SearchIcon } from 'lucide-react'
+import { AlarmClockIcon, BellIcon, ChevronDownIcon, GhostIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
@@ -29,7 +29,7 @@ import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
 import { APPLICATION_STATUSES, TERMINAL_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'
-import { isActionDue } from '@/lib/activity'
+import { isActionDue, isFollowUpDue, isGhostingSuggested } from '@/lib/activity'
 import { cn } from 'cn'
 
 export function ApplicationsPage() {
@@ -70,14 +70,32 @@ export function ApplicationsPage() {
     })
   }, [applications, query, statusFilter])
 
+  // A flagged app (ghosting suggestion or follow-up nudge) sorts above the
+  // unflagged rest of its status card — the applications most worth a look
+  // shouldn't be buried in the middle of a long list. Array.sort is stable,
+  // so within each half the original order (by insertion, effectively
+  // oldest first) is preserved.
+  const isFlagged = useMemo(
+    () => (app: Application) =>
+      isGhostingSuggested(app, interviews, settings) || isFollowUpDue(app, interviews, settings),
+    [interviews, settings],
+  )
+
   const groups = useMemo(() => {
     const byStatus = new Map<ApplicationStatus, Application[]>()
     for (const status of APPLICATION_STATUSES) byStatus.set(status, [])
     for (const app of filtered) byStatus.get(app.status)?.push(app)
-    return STATUS_DISPLAY_ORDER.map((status) => ({ status, apps: byStatus.get(status) ?? [] })).filter(
-      (group) => group.apps.length > 0,
-    )
-  }, [filtered])
+    return STATUS_DISPLAY_ORDER.map((status) => {
+      const apps = [...(byStatus.get(status) ?? [])].sort(
+        (a, b) => Number(isFlagged(b)) - Number(isFlagged(a)),
+      )
+      const ghostedCount = apps.filter((app) => isGhostingSuggested(app, interviews, settings)).length
+      const followUpCount = apps.filter(
+        (app) => !isGhostingSuggested(app, interviews, settings) && isFollowUpDue(app, interviews, settings),
+      ).length
+      return { status, apps, ghostedCount, followUpCount }
+    }).filter((group) => group.apps.length > 0)
+  }, [filtered, isFlagged, interviews, settings])
 
   // Not collapsible and not tied to the status filter — its whole purpose is
   // "what needs doing right now," so it stays visible however the list below
@@ -131,8 +149,18 @@ export function ApplicationsPage() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('filter.search')}
-                className="pl-8"
+                className={cn('pl-8', query && 'pr-8')}
               />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label={t('filter.clearSearch')}
+                  className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+                >
+                  <XIcon className="size-3.5" />
+                </button>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
@@ -189,18 +217,43 @@ export function ApplicationsPage() {
       )}
 
       <div className="flex flex-col gap-3">
-        {groups.map(({ status, apps }) => {
+        {groups.map(({ status, apps, ghostedCount, followUpCount }) => {
           const isCollapsed = collapsed.has(status)
           return (
-            <div key={status} className="overflow-hidden rounded-lg border border-border/60">
+            // No overflow-hidden here: it would make this div its own
+            // scrolling ancestor for `position: sticky` purposes, and since
+            // it never actually scrolls internally (height is auto), the
+            // title would just scroll away with the page instead of
+            // sticking to the viewport. The button's own rounded-t-lg
+            // stands in for the clipping this would otherwise have done.
+            <div key={status} className="rounded-lg border border-border/60">
               <button
                 type="button"
                 onClick={() => toggleGroup(status)}
-                className="flex w-full items-center gap-2 bg-muted/40 px-3 py-2 text-left text-sm font-medium"
+                style={{ top: 'var(--header-h)' }}
+                className="sticky z-20 flex w-full items-center gap-2 rounded-t-lg border-b border-border/60 bg-muted px-3 py-2 text-left text-sm font-medium"
               >
                 <ChevronDownIcon className={cn('size-4 transition-transform', isCollapsed && '-rotate-90')} />
                 <StatusBadge status={status} />
                 <span className="text-muted-foreground">{apps.length}</span>
+                {ghostedCount > 0 && (
+                  <span
+                    className="inline-flex items-center gap-0.5 text-xs text-destructive"
+                    title={t('row.ghostingSuggested')}
+                  >
+                    <GhostIcon className="size-3" />
+                    {ghostedCount}
+                  </span>
+                )}
+                {followUpCount > 0 && (
+                  <span
+                    className="inline-flex items-center gap-0.5 text-xs text-amber-600 dark:text-amber-400"
+                    title={t('row.followUpDue')}
+                  >
+                    <BellIcon className="size-3" />
+                    {followUpCount}
+                  </span>
+                )}
               </button>
               {!isCollapsed && (
                 <div>

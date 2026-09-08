@@ -30,6 +30,7 @@
   },
   "filter": {
     "search": "search company, role, tag…",
+    "clearSearch": "clear search",
     "allStatuses": "all statuses",
     "add": "add"
   },
@@ -44,7 +45,10 @@
     "delete": "delete",
     "confirmDelete": "delete the application to {{company}}? this can't be undone.",
     "ghostingSuggested": "ghosted?",
+    "confirmGhostTitle": "mark as ghosted?",
     "confirmGhost": "no reply in a while — mark the application to {{company}} as ghosted?",
+    "confirmGhostAction": "mark as ghosted",
+    "cancel": "cancel",
     "followUpDue": "follow up?"
   },
   "detail": {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Link, Routes, Route, useLocation } from 'react-router-dom'
@@ -37,6 +37,21 @@ function Layout({ children }: { children: ReactNode }) {
   const [adminSlot, setAdminSlot] = useState<HTMLDivElement | null>(null)
   const [avatarHovered, setAvatarHovered] = useState(false)
   const hidden = useHideOnScroll()
+  const headerRef = useRef<HTMLElement>(null)
+  const [headerHeight, setHeaderHeight] = useState(0)
+
+  // Exposed as a CSS var so a page can anchor its own sticky elements (e.g. a
+  // status card title) just below the header, however tall the header's
+  // content makes it on a given breakpoint — the header hiding on scroll
+  // doesn't change this: it only translates, so its layout box (and every
+  // sticky calculation keyed off it) stays put.
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const observer = new ResizeObserver(([entry]) => setHeaderHeight(entry.contentRect.height))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const isAbout = location.pathname === '/about'
   // /about is the rendered README — static, no API call — so it stays reachable
@@ -48,12 +63,13 @@ function Layout({ children }: { children: ReactNode }) {
   const avatarHoverDisabled = status === 'loading'
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex min-h-svh flex-col" style={{ '--header-h': `${headerHeight}px` } as React.CSSProperties}>
       {/* Safe-area insets so the header clears a notch in portrait and a
           rounded corner in landscape. Below 480px of height — a phone in
           landscape — the chrome stops being sticky and scrolls away with the
           content instead of standing on a viewport that has none to spare. */}
       <header
+        ref={headerRef}
         className={cn(
           'sticky top-0 z-30 border-b bg-background/90 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] backdrop-blur transition-transform duration-200 [@media(max-height:480px)]:static',
           hidden && '-translate-y-full',

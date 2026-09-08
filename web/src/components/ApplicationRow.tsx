@@ -8,6 +8,7 @@
  * The role points at the job posting, which is the one field where the
  * natural gesture is "take me to the ad" rather than "open the record".
  */
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BellIcon, ExternalLinkIcon, GhostIcon, MoreHorizontalIcon } from 'lucide-react'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -19,6 +20,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { TruncatedText } from '@/components/TruncatedText'
 import { isSafeHttpUrl } from '@/lib/url'
 import { isFollowUpDue, isGhostingSuggested, isOverdue } from '@/lib/activity'
@@ -50,10 +60,16 @@ export function ApplicationRow({
   // Suppressed once the harder ghosting suggestion is already showing — no need for two badges saying the same thing at different volumes.
   const followUpDue = !ghostingSuggested && isFollowUpDue(application, interviews, settings)
   const linked = isSafeHttpUrl(application.urlPrimary)
+  const [confirmGhostOpen, setConfirmGhostOpen] = useState(false)
 
   function handleGhostClick(e: React.MouseEvent) {
     e.stopPropagation()
-    if (window.confirm(t('row.confirmGhost', { company: application.company }))) onGhost()
+    setConfirmGhostOpen(true)
+  }
+
+  function confirmGhost() {
+    setConfirmGhostOpen(false)
+    onGhost()
   }
 
   return (
@@ -145,6 +161,28 @@ export function ApplicationRow({
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
+      {/* A real dialog rather than window.confirm — styled consistently with
+          the rest of the app, and stoppable mid-click without the row's own
+          onOpen firing underneath it (React re-delegates portal events
+          through the component tree, so an unguarded click here would still
+          reach the row). */}
+      <Dialog open={confirmGhostOpen} onOpenChange={setConfirmGhostOpen}>
+        <DialogContent onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>{t('row.confirmGhostTitle')}</DialogTitle>
+            <DialogDescription>{t('row.confirmGhost', { company: application.company })}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose asChild>
+              <Button variant="outline">{t('row.cancel')}</Button>
+            </DialogClose>
+            <Button variant="destructive" onClick={confirmGhost}>
+              {t('row.confirmGhostAction')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

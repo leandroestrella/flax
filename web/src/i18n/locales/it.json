@@ -48,7 +48,18 @@
     "followUpDue": "da ricontattare?"
   },
   "detail": {
-    "notFound": "nessuna candidatura con questo id — potrebbe essere stata eliminata."
+    "notFound": "nessuna candidatura con questo id — potrebbe essere stata eliminata.",
+    "markdown": {
+      "title": "file markdown",
+      "loading": "caricamento…",
+      "empty": "nessun file ancora.",
+      "generate": "genera",
+      "regenerate": "rigenera",
+      "confirmRegenerate": "riscrivere il file markdown dai campi attuali? qualsiasi contenuto non salvato altrove nell'app — come una lettera di presentazione scritta a mano — verrà perso.",
+      "copy": "copia",
+      "copied": "copiato",
+      "download": "scarica"
+    }
   },
   "jd": {
     "title": "annuncio",

@@ -217,6 +217,17 @@
     "salary": "salary asked",
     "salaryMedian": "median {{median}}"
   },
+  "activity": {
+    "title": "activity",
+    "intro": "a changelog, not a full history — applications and interviews being added, an application's status changing, and either being deleted. plain edits aren't logged.",
+    "empty": "nothing logged yet.",
+    "untitled": "(untitled)",
+    "action": {
+      "created": "created",
+      "status_changed": "status changed",
+      "deleted": "deleted"
+    }
+  },
   "generate": {
     "title": "generate",
     "intro": "paste a job description, check the questions against what you've already answered, and only genuinely new ones go to the ai — one request per click, regardless of how many questions.",

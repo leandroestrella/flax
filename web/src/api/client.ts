@@ -25,6 +25,7 @@ import {
 } from './mock'
 import {
   EMPTY_PROFILE,
+  type ActivityEntry,
   type Application,
   type ApplicationPatch,
   type AppSettings,
@@ -179,6 +180,17 @@ export async function updateInterview(id: string, patch: InterviewPatch): Promis
 export async function deleteInterview(id: string): Promise<void> {
   if (servingMock()) return mockDeleteInterview(id)
   await post<Record<string, never>>({ action: 'deleteInterview', id })
+}
+
+// ---------------------------------------------------------------------------
+// Activity (changelog) — see apps-script/Code.js's logActivity_
+// ---------------------------------------------------------------------------
+
+/** Fetches the changelog, newest first — creation/status-change/deletion events for applications and interviews. */
+export async function getActivity(): Promise<ActivityEntry[]> {
+  if (servingMock()) return clone(mock.activity)
+  const data = await get<{ activity: ActivityEntry[] }>('activity')
+  return data.activity
 }
 
 // ---------------------------------------------------------------------------
@@ -490,6 +502,7 @@ function initialMockFiles(): Record<string, string> {
 const mock = {
   applications: clone(MOCK_APPLICATIONS),
   interviews: clone(MOCK_INTERVIEWS),
+  activity: [] as ActivityEntry[],
   files: initialMockFiles(),
 }
 
@@ -497,33 +510,72 @@ const mock = {
 export function __resetMockStore(): void {
   mock.applications = clone(MOCK_APPLICATIONS)
   mock.interviews = clone(MOCK_INTERVIEWS)
+  mock.activity = []
   mock.files = initialMockFiles()
+}
+
+function applicationActivityLabel(app: Pick<Application, 'company' | 'role'>): string {
+  return [app.company, app.role].filter(Boolean).join(' — ')
+}
+
+function interviewActivityLabel(interview: Pick<Interview, 'round' | 'contactName'>): string {
+  const round = interview.round ? `round ${interview.round}` : 'interview'
+  return interview.contactName ? `${round} with ${interview.contactName}` : round
+}
+
+/** Mirrors logActivity_ in apps-script/Code.js — mock mode logs the same events production does. */
+function mockLogActivity(
+  entityType: ActivityEntry['entityType'],
+  entityId: string,
+  parentId: string,
+  action: ActivityEntry['action'],
+  label: string,
+  detail: string,
+): void {
+  const used = new Set(mock.activity.map((a) => a.id))
+  mock.activity.unshift({
+    id: generateId('ACT', used),
+    timestamp: new Date().toISOString(),
+    entityType,
+    entityId,
+    parentId,
+    action,
+    label,
+    detail,
+  })
 }
 
 function mockAddApplication(input: NewApplication): Application {
   const used = new Set(mock.applications.map((a) => a.id))
   const app: Application = { ...input, id: generateId('APP', used), createdAt: new Date().toISOString() }
   mock.applications.push(app)
+  mockLogActivity('application', app.id, '', 'created', applicationActivityLabel(app), '')
   return clone(app)
 }
 
 function mockPatchApplication(id: string, patch: ApplicationPatch): Application {
   const app = mock.applications.find((a) => a.id === id)
   if (!app) throw new ApiError(`Application not found: ${id}`)
+  const previousStatus = app.status
   Object.assign(app, patch)
+  if (patch.status !== undefined && patch.status !== previousStatus) {
+    mockLogActivity('application', app.id, '', 'status_changed', applicationActivityLabel(app), `${previousStatus} → ${app.status}`)
+  }
   return clone(app)
 }
 
 function mockDeleteApplication(id: string): void {
   const index = mock.applications.findIndex((a) => a.id === id)
   if (index === -1) throw new ApiError(`Application not found: ${id}`)
-  mock.applications.splice(index, 1)
+  const [app] = mock.applications.splice(index, 1)
+  mockLogActivity('application', id, '', 'deleted', applicationActivityLabel(app), '')
 }
 
 function mockAddInterview(input: NewInterview): Interview {
   const used = new Set(mock.interviews.map((i) => i.id))
   const interview: Interview = { ...input, id: generateId('INT', used) }
   mock.interviews.push(interview)
+  mockLogActivity('interview', interview.id, interview.applicationId, 'created', interviewActivityLabel(interview), '')
   return clone(interview)
 }
 
@@ -537,7 +589,8 @@ function mockPatchInterview(id: string, patch: InterviewPatch): Interview {
 function mockDeleteInterview(id: string): void {
   const index = mock.interviews.findIndex((i) => i.id === id)
   if (index === -1) throw new ApiError(`Interview not found: ${id}`)
-  mock.interviews.splice(index, 1)
+  const [interview] = mock.interviews.splice(index, 1)
+  mockLogActivity('interview', id, interview.applicationId, 'deleted', interviewActivityLabel(interview), '')
 }
 
 function clone<T>(value: T): T {

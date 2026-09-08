@@ -1,12 +1,12 @@
 # sheet setup
 
-Two tabs, columns resolved by header name (never position) so reordering or
+Three tabs, columns resolved by header name (never position) so reordering or
 inserting columns can never corrupt the mapping — see
 [apps-script/applications.js](../apps-script/applications.js).
 
-Run `setupDataSheets` once from the Apps Script editor to create both tabs
-with their header row (safe to re-run; it never touches existing data). See
-also [auth-setup.md](auth-setup.md) for `setupUsersTab` and the `Users`
+Run `setupDataSheets` once from the Apps Script editor to create all three
+tabs with their header row (safe to re-run; it never touches existing data).
+See also [auth-setup.md](auth-setup.md) for `setupUsersTab` and the `Users`
 allowlist tab these endpoints are gated behind.
 
 ## `Applications`
@@ -59,3 +59,22 @@ orphaned and gets swept — an integrity check lands with settings, later.
 | `contact_phone` | |
 | `notes` | |
 | `outcome` | free text |
+
+## `Activity`
+
+An append-only changelog, written by `logActivity_` in Code.js alongside the
+application/interview write paths — not a full field-level audit trail:
+only creation, an application's status transitions, and either one's
+deletion are logged. A logging failure never fails the write it's attached
+to (see `logActivity_`'s own try/catch).
+
+| column | notes |
+| --- | --- |
+| `id` | a UUID, assigned when the entry is logged |
+| `timestamp` | ISO timestamp |
+| `entity_type` | `application` or `interview` |
+| `entity_id` | the application's or interview's id |
+| `parent_id` | only set on an interview entry — its parent application's id, so the client can resolve company/role from its own already-loaded list rather than this sheet duplicating them |
+| `action` | `created` / `status_changed` / `deleted` |
+| `label` | a self-contained description (e.g. `Acme — Product Manager`), still meaningful after the entity itself is deleted |
+| `detail` | extra context — for `status_changed`, the transition as `<old> → <new>` |

@@ -217,6 +217,17 @@
     "salary": "retribuzione richiesta",
     "salaryMedian": "mediana {{median}}"
   },
+  "activity": {
+    "title": "attività",
+    "intro": "un registro delle modifiche, non una cronologia completa — candidature e colloqui aggiunti, il cambio di stato di una candidatura, l'eliminazione dell'una o dell'altro. le modifiche semplici non vengono registrate.",
+    "empty": "ancora nulla registrato.",
+    "untitled": "(senza titolo)",
+    "action": {
+      "created": "creata",
+      "status_changed": "stato cambiato",
+      "deleted": "eliminata"
+    }
+  },
   "generate": {
     "title": "genera",
     "intro": "incolla un annuncio di lavoro, controlla le domande rispetto a ciò a cui hai già risposto, e solo quelle davvero nuove vanno all'ai — una richiesta per clic, indipendentemente da quante domande ci sono.",

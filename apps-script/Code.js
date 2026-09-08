@@ -3,10 +3,15 @@
  *
  * The ONLY thing that touches the spreadsheet. Runs as the sheet owner and
  * exposes a small JSON API:
- *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=])
+ *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=], activity)
  *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
  *              addInterview, updateInterview, deleteInterview, readFile,
  *              writeFile, deleteFile, listFiles, generate, buildPrompt)
+ *
+ * ACTIVITY: application/interview creation, an application's status
+ * transitions, and either one's deletion are logged to the `Activity` tab as
+ * they happen (see `logActivity_`) — a changelog, not a full field-level
+ * audit trail. A logging failure never fails the write it's attached to.
  *
  * All pure logic (auth decisions in auth.js; row↔object mapping and
  * validation in applications.js) is unit-tested in Node. This file is just
@@ -30,6 +35,8 @@
 var USERS_SHEET = 'Users'
 var APPLICATIONS_SHEET = 'Applications'
 var INTERVIEWS_SHEET = 'Interviews'
+var ACTIVITY_SHEET = 'Activity'
+var ACTIVITY_MAX_ROWS = 200
 var VERSION = '0.2.0'
 
 /**
@@ -49,6 +56,8 @@ function doGet(e) {
         return json({ ok: true, applications: getApplications_() })
       case 'interviews':
         return json({ ok: true, interviews: getInterviews_(params.applicationId) })
+      case 'activity':
+        return json({ ok: true, activity: getActivity_() })
       default:
         return json({ ok: false, error: 'unknown action: ' + action })
     }
@@ -162,6 +171,7 @@ function addApplication_(input) {
       return name in cells ? cells[name] : ''
     }),
   )
+  logActivity_('application', app.id, '', 'created', applicationActivityLabel(app), '')
   return app
 }
 
@@ -195,6 +205,9 @@ function updateApplication_(id, patch) {
     return name in cells ? cells[name] : values[rowNumber - 1][i]
   })
   sheet.getRange(rowNumber, 1, 1, header.length).setValues([rowValues])
+  if (patch && patch.status !== undefined && patch.status !== current.status) {
+    logActivity_('application', merged.id, '', 'status_changed', applicationActivityLabel(merged), current.status + ' → ' + merged.status)
+  }
   return merged
 }
 
@@ -209,7 +222,9 @@ function deleteApplication_(id) {
   var headerIndex = indexHeaders(values[0])
   var rowNumber = findRowById_(values, headerIndex, id, APPLICATIONS_COLUMNS.id)
   if (rowNumber === -1) throw new Error('Application not found: ' + id)
+  var app = mapRowToApplication(values[rowNumber - 1], headerIndex)
   sheet.deleteRow(rowNumber)
+  logActivity_('application', id, '', 'deleted', applicationActivityLabel(app), '')
 }
 
 // ---------------------------------------------------------------------------
@@ -264,6 +279,7 @@ function addInterview_(input) {
       return name in cells ? cells[name] : ''
     }),
   )
+  logActivity_('interview', interview.id, interview.applicationId, 'created', interviewActivityLabel(interview), '')
   return interview
 }
 
@@ -302,7 +318,71 @@ function deleteInterview_(id) {
   var headerIndex = indexHeaders(values[0])
   var rowNumber = findRowById_(values, headerIndex, id, INTERVIEWS_COLUMNS.id)
   if (rowNumber === -1) throw new Error('Interview not found: ' + id)
+  var interview = mapRowToInterview(values[rowNumber - 1], headerIndex)
   sheet.deleteRow(rowNumber)
+  logActivity_('interview', id, interview.applicationId, 'deleted', interviewActivityLabel(interview), '')
+}
+
+// ---------------------------------------------------------------------------
+// Activity (changelog)
+// ---------------------------------------------------------------------------
+
+/**
+ * Newest-first, capped at ACTIVITY_MAX_ROWS — a changelog is read as a
+ * recent feed, not paged through in full.
+ * @return {Array<Object>}
+ */
+function getActivity_() {
+  var values = readValues_(ACTIVITY_SHEET)
+  if (values.length < 2) return []
+  var headerIndex = indexHeaders(values[0])
+  var out = []
+  for (var r = 1; r < values.length; r++) {
+    var entry = mapRowToActivity(values[r], headerIndex)
+    if (entry) out.push(entry)
+  }
+  out.sort(function (a, b) {
+    return a.timestamp < b.timestamp ? 1 : a.timestamp > b.timestamp ? -1 : 0
+  })
+  return out.slice(0, ACTIVITY_MAX_ROWS)
+}
+
+/**
+ * Appends one entry to the Activity tab. Never throws: a missing tab or a
+ * transient Sheets error here must not fail the application/interview write
+ * it's attached to — this is a secondary record of what happened, not the
+ * record of it.
+ * @param {string} entityType 'application' | 'interview'
+ * @param {string} entityId
+ * @param {string} parentId interview's parent application id; '' for an application entry
+ * @param {string} action 'created' | 'status_changed' | 'deleted'
+ * @param {string} label
+ * @param {string} detail
+ */
+function logActivity_(entityType, entityId, parentId, action, label, detail) {
+  try {
+    var sheet = getSheet_(ACTIVITY_SHEET)
+    var lastColumn = sheet.getLastColumn() || Object.keys(ACTIVITY_COLUMNS).length
+    var header = sheet.getRange(1, 1, 1, lastColumn).getValues()[0]
+    var cells = activityToCells({
+      id: Utilities.getUuid(),
+      timestamp: new Date().toISOString(),
+      entityType: entityType,
+      entityId: entityId,
+      parentId: parentId,
+      action: action,
+      label: label,
+      detail: detail,
+    })
+    sheet.appendRow(
+      header.map(function (h) {
+        var name = cellToString(h)
+        return name in cells ? cells[name] : ''
+      }),
+    )
+  } catch (err) {
+    Logger.log('logActivity_ failed: ' + errorMessage_(err))
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -512,6 +592,7 @@ function setupDataSheets() {
   ;[
     { name: APPLICATIONS_SHEET, header: Object.values(APPLICATIONS_COLUMNS) },
     { name: INTERVIEWS_SHEET, header: Object.values(INTERVIEWS_COLUMNS) },
+    { name: ACTIVITY_SHEET, header: Object.values(ACTIVITY_COLUMNS) },
   ].forEach(function (spec) {
     var sheet = ss.getSheetByName(spec.name)
     if (!sheet) {

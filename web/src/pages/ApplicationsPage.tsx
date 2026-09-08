@@ -9,9 +9,9 @@
  */
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { AlarmClockIcon, BellIcon, ChevronDownIcon, GhostIcon, PlusIcon, SearchIcon, XIcon } from 'lucide-react'
+import { AlarmClockIcon, BellIcon, ChevronDownIcon, GhostIcon, PlusIcon, SearchIcon, SparklesIcon, XIcon } from 'lucide-react'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
@@ -132,10 +132,18 @@ export function ApplicationsPage() {
       {/* The primary write action lives beside sign-in (see useAdminSlotContainer). */}
       {adminSlot &&
         createPortal(
-          <Button onClick={openCreate} size="sm">
-            <PlusIcon />
-            {t('filter.add')}
-          </Button>,
+          <div className="flex gap-2">
+            <Button onClick={openCreate} size="sm">
+              <PlusIcon />
+              {t('filter.add')}
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/applications/guided">
+                <SparklesIcon />
+                {t('filter.guided')}
+              </Link>
+            </Button>
+          </div>,
           adminSlot,
         )}
 

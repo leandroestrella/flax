@@ -15,8 +15,13 @@
 /** Raised when a pasted reply can't be read as answers. */
 export class PastedAnswersError extends Error {}
 
-/** Pulls the first `{...}` or `[...]` block out of surrounding prose/fences. */
-function extractJson(text: string): string | null {
+/**
+ * Pulls the first `{...}` or `[...]` block out of surrounding prose/fences.
+ * Exported for other manual/automatic paste-back parsers (see
+ * `lib/guidedFlow.ts`) that need the same fence/prose tolerance but expect a
+ * different JSON shape than `{"answers": [...]}`.
+ */
+export function extractJson(text: string): string | null {
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/i)
   const candidate = fenced ? fenced[1] : text
   const start = candidate.search(/[[{]/)

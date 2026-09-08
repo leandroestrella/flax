@@ -32,7 +32,8 @@
     "search": "buscar empresa, puesto, etiqueta…",
     "clearSearch": "borrar búsqueda",
     "allStatuses": "todos los estados",
-    "add": "añadir"
+    "add": "añadir",
+    "guided": "guiada"
   },
   "list": {
     "loading": "cargando…",
@@ -275,6 +276,22 @@
         "paste": "{\"answers\": [\"…\"]}"
       }
     }
+  },
+  "guided": {
+    "title": "postulación guiada",
+    "intro": "pega una oferta de trabajo y, si quieres, las preguntas de selección del formulario de postulación — cada paso completa lo que puede, y todo sigue siendo editable antes de crear el registro.",
+    "step": "paso {{step}} de {{total}}",
+    "jobPosting": "oferta de trabajo",
+    "extract": "extraer",
+    "reviewFields": "revisa lo encontrado antes de crear la postulación — todo aquí es editable.",
+    "next": "siguiente",
+    "back": "atrás",
+    "applicationForm": "formulario de postulación (preguntas de selección)",
+    "placeholder": {
+      "applicationForm": "Pega aquí las preguntas del formulario de postulación, con las respuestas si ya las completaste…"
+    },
+    "createApplication": "crear postulación",
+    "needsCompanyRole": "empresa y puesto son obligatorios."
   },
   "settings": {
     "title": "ajustes",

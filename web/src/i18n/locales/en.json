@@ -114,7 +114,15 @@
     "editTitle": "edit application",
     "description": "status is the only thing driving where this row lands in the list.",
     "save": "save",
-    "saving": "saving…"
+    "saving": "saving…",
+    "noCvVariant": "none",
+    "noCvStored": "no cvs stored yet",
+    "addReason": "add reason",
+    "editReason": "edit reason",
+    "rejectionPromptTitle": "why did it end?",
+    "rejectionPromptHint": "optional — for your own records. you can add or change this later from the \"edit reason\" link next to status.",
+    "rejectionPromptPlaceholder": "role was put on hold, went with an internal candidate, …",
+    "rejectionPromptDone": "done"
   },
   "field": {
     "company": "company",

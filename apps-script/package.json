@@ -9,7 +9,7 @@
     "login": "clasp login",
     "pull": "clasp pull",
     "push": "clasp push -f",
-    "deploy": "clasp deploy",
+    "deploy": "node deploy.js",
     "open": "clasp open",
     "test": "node --test",
     "use:dev": "cp .clasp.dev.json .clasp.json && echo 'clasp target → DEV sheet'",

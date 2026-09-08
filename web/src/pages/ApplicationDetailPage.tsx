@@ -10,7 +10,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftIcon, CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PencilIcon, TrashIcon } from 'lucide-react'
+import { ArrowLeftIcon, CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PencilIcon, TrashIcon, XIcon } from 'lucide-react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
@@ -21,6 +21,7 @@ import { InterviewSection } from '@/components/InterviewSection'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Textarea } from '@/components/ui/textarea'
 import { applicationMarkdownPath, buildApplicationMarkdown } from '@/lib/applicationMarkdown'
 import { downloadTextFile } from '@/lib/download'
 import { isSafeHttpUrl } from '@/lib/url'
@@ -83,9 +84,12 @@ export function ApplicationDetailPage() {
   const [mdLoading, setMdLoading] = useState(false)
   const [mdCopied, setMdCopied] = useState(false)
   const [mdBusy, setMdBusy] = useState(false)
+  const [mdEditing, setMdEditing] = useState(false)
+  const [mdDraft, setMdDraft] = useState('')
   const mdPath = application?.mdPath
 
   useEffect(() => {
+    setMdEditing(false)
     if (!mdPath) {
       setMdContent(null)
       return
@@ -153,6 +157,28 @@ export function ApplicationDetailPage() {
   function handleDownloadMarkdown(app: Application) {
     if (!mdContent) return
     downloadTextFile(`${app.id}.md`, mdContent)
+  }
+
+  function handleStartEditMarkdown() {
+    setMdDraft(mdContent ?? '')
+    setMdEditing(true)
+  }
+
+  async function handleSaveMarkdown(app: Application) {
+    setMdBusy(true)
+    try {
+      const path = app.mdPath || applicationMarkdownPath(app.id)
+      await writeApplicationMarkdown(path, mdDraft)
+      if (!app.mdPath) await update(app.id, { mdPath: path })
+      setMdContent(mdDraft)
+      setMdEditing(false)
+    } finally {
+      setMdBusy(false)
+    }
+  }
+
+  function handleCancelEditMarkdown() {
+    setMdEditing(false)
   }
 
   const salary =
@@ -250,30 +276,59 @@ export function ApplicationDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-medium">{t('detail.markdown.title')}</h2>
           <div className="flex flex-wrap gap-2">
-            {mdContent && (
+            {mdEditing ? (
               <>
-                <Button type="button" variant="ghost" size="sm" onClick={() => void handleCopyMarkdown()}>
-                  {mdCopied ? <CheckIcon /> : <CopyIcon />}
-                  {mdCopied ? t('detail.markdown.copied') : t('detail.markdown.copy')}
+                <Button type="button" variant="ghost" size="sm" onClick={handleCancelEditMarkdown}>
+                  <XIcon />
+                  {t('detail.markdown.cancel')}
                 </Button>
-                <Button type="button" variant="ghost" size="sm" onClick={() => handleDownloadMarkdown(application)}>
-                  <DownloadIcon />
-                  {t('detail.markdown.download')}
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={mdBusy || !mdDraft.trim()}
+                  onClick={() => void handleSaveMarkdown(application)}
+                >
+                  {mdBusy ? t('detail.markdown.saving') : t('detail.markdown.save')}
+                </Button>
+              </>
+            ) : (
+              <>
+                {mdContent && (
+                  <>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => void handleCopyMarkdown()}>
+                      {mdCopied ? <CheckIcon /> : <CopyIcon />}
+                      {mdCopied ? t('detail.markdown.copied') : t('detail.markdown.copy')}
+                    </Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => handleDownloadMarkdown(application)}>
+                      <DownloadIcon />
+                      {t('detail.markdown.download')}
+                    </Button>
+                  </>
+                )}
+                <Button type="button" variant="ghost" size="sm" disabled={mdLoading} onClick={handleStartEditMarkdown}>
+                  <PencilIcon />
+                  {t('detail.markdown.edit')}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={mdBusy}
+                  onClick={() => void handleRegenerateMarkdown(application)}
+                >
+                  {mdContent ? t('detail.markdown.regenerate') : t('detail.markdown.generate')}
                 </Button>
               </>
             )}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={mdBusy}
-              onClick={() => void handleRegenerateMarkdown(application)}
-            >
-              {mdContent ? t('detail.markdown.regenerate') : t('detail.markdown.generate')}
-            </Button>
           </div>
         </div>
-        {mdLoading ? (
+        {mdEditing ? (
+          <Textarea
+            value={mdDraft}
+            onChange={(e) => setMdDraft(e.target.value)}
+            className="min-h-64 font-mono text-sm"
+          />
+        ) : mdLoading ? (
           <p className="text-sm text-muted-foreground">{t('detail.markdown.loading')}</p>
         ) : mdContent ? (
           <Markdown remarkPlugins={[remarkGfm]} components={markdownComponents}>

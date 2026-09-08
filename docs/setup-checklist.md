@@ -130,8 +130,26 @@ you — open **Settings** (gear icon, top right) once signed in and fill in:
       (copy-paste from the source document is fine; formatting doesn't
       matter, the model just needs the real content).
 
-## coming up
+## ai generation (optional)
 
-- **anthropic api key** (for AI generation, later): create one at
-  [console.anthropic.com](https://console.anthropic.com/), then add it as an
-  Apps Script Script Property (never in the repo or the client bundle).
+Nothing here is required — the app's manual mode (copy a prompt into
+whatever assistant you already have, paste the reply back) needs no key at
+all. If you want automatic drafting instead, pick **one**:
+
+- [ ] **gemini** (free, no billing account): a key from
+  [aistudio.google.com](https://aistudio.google.com), set as `GEMINI_API_KEY`
+  in Apps Script → Project Settings → Script properties.
+- [ ] **anthropic** (paid, billed per token): a key from
+  [console.anthropic.com](https://console.anthropic.com), set as
+  `ANTHROPIC_API_KEY` the same way — separate from a claude.ai subscription,
+  which grants no API access.
+
+See [ai-generation.md](ai-generation.md) for the tradeoffs between the three
+routes and what each Script Property does.
+
+## spreadsheet backup (optional)
+
+A daily cron on the cPanel host, exporting the spreadsheet and the private
+file store — see [cpanel/backup/README.md](../cpanel/backup/README.md) for
+the service account setup and the cron entry. Skippable if you're fine
+relying on Google's own spreadsheet version history instead.

@@ -233,7 +233,12 @@ export function ApplicationDetailPage() {
           {/* Empty fields are left out rather than shown as blanks — the record is
               being read here, not filled in. */}
           <dl className="flex flex-col rounded-lg border border-border/60 px-3">
+            {/* The three dates that place this application in time lead the
+                list, in the order they happen — created, applied, decided —
+                ahead of the rest of the record. */}
+            <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt.slice(0, 10)}</Row>
             <Row label={t('field.appliedAt')} help={t('help.appliedAt')}>{application.appliedAt}</Row>
+            <Row label={t('field.outcomeAt')} help={t('help.outcomeAt')}>{application.outcomeAt}</Row>
             <Row label={t('field.nextActionDate')} help={t('help.nextActionDate')}>{application.nextActionDate}</Row>
             <Row label={t('field.location')} help={t('help.location')}>{application.location}</Row>
             <Row label={t('field.workMode')} help={t('help.workMode')}>{application.workMode}</Row>
@@ -248,7 +253,6 @@ export function ApplicationDetailPage() {
               {application.urlSecondary ? <ExternalLink url={application.urlSecondary} /> : ''}
             </Row>
             <Row label={t('field.outcomeReason')} help={t('help.outcomeReason')}>{application.outcomeReason}</Row>
-            <Row label={t('field.outcomeAt')} help={t('help.outcomeAt')}>{application.outcomeAt}</Row>
             <Row label={t('field.tags')} help={t('help.tags')}>
               {application.tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
@@ -266,7 +270,6 @@ export function ApplicationDetailPage() {
             <Row label={t('field.pdfPaths')} help={t('help.pdfPaths')}>
               {application.pdfPaths.length > 0 ? application.pdfPaths.join(', ') : ''}
             </Row>
-            <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt.slice(0, 10)}</Row>
           </dl>
         </div>
 

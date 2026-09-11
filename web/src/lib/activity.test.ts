@@ -7,6 +7,7 @@ import {
   isFollowUpDue,
   isGhostingSuggested,
   isOverdue,
+  todayDateString,
 } from './activity'
 import type { Application, AppSettings, Interview } from '@/api/types'
 
@@ -30,6 +31,7 @@ function app(overrides: Partial<Application> = {}): Application {
     salaryPeriod: '',
     nextActionDate: '',
     outcomeReason: '',
+    outcomeAt: '',
     mdPath: '',
     pdfPaths: [],
     tags: [],
@@ -159,5 +161,12 @@ describe('isOverdue / isActionDue', () => {
   it('both are false with no date set', () => {
     expect(isOverdue('', now)).toBe(false)
     expect(isActionDue('', now)).toBe(false)
+  })
+})
+
+describe('todayDateString', () => {
+  it('formats a given clock as local YYYY-MM-DD, zero-padded', () => {
+    expect(todayDateString(new Date(2026, 5, 2))).toBe('2026-06-02')
+    expect(todayDateString(new Date(2026, 0, 9))).toBe('2026-01-09')
   })
 })

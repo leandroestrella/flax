@@ -50,6 +50,7 @@ const draftApplication = (over: Partial<NewApplication> = {}): NewApplication =>
   salaryPeriod: '',
   nextActionDate: '',
   outcomeReason: '',
+  outcomeAt: '',
   mdPath: '',
   pdfPaths: [],
   tags: [],

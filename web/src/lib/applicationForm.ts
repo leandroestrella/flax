@@ -7,11 +7,14 @@
  * sends them as empty — but an edit must not, or every save would blank
  * whatever is already stored there. Hence two functions over one shape.
  *
- * `outcomeReason` is a managed field like any other, but its input doesn't
- * live inline in the grid below — it's behind a small prompt that opens the
- * moment `status` is set to Rejected (see `ApplicationFormDialog`), since
- * that's the one moment it's actually worth asking. Reopening edit on an
- * already-rejected application still shows whatever was saved there, via
+ * `outcomeReason` and `outcomeAt` are managed fields like any other, but
+ * their inputs don't live inline in the grid below — they're behind a small
+ * prompt that opens the moment `status` is set to a terminal value (see
+ * `ApplicationFormDialog`), since that's the one moment they're actually
+ * worth asking about. `outcomeAt` also gets a default the app fills in
+ * itself (today's date, stamped server-side the moment status turns
+ * terminal) — the prompt just lets it be corrected. Reopening edit on an
+ * already-decided application still shows whatever was saved there, via
  * `toFormState`, same as every other field.
  */
 import type { Application, NewApplication } from '@/api/types'
@@ -33,6 +36,7 @@ export interface FormState {
   appliedAt: string
   nextActionDate: string
   outcomeReason: string
+  outcomeAt: string
   tags: string
 }
 
@@ -62,6 +66,7 @@ export const EMPTY_FORM: FormState = {
   appliedAt: '',
   nextActionDate: '',
   outcomeReason: '',
+  outcomeAt: '',
   tags: '',
 }
 
@@ -83,6 +88,7 @@ export function toFormState(app: Application): FormState {
     appliedAt: app.appliedAt,
     nextActionDate: app.nextActionDate,
     outcomeReason: app.outcomeReason,
+    outcomeAt: app.outcomeAt,
     tags: app.tags.join(', '),
   }
 }
@@ -106,6 +112,7 @@ export function toManagedFields(form: FormState): ManagedFields {
     appliedAt: form.appliedAt,
     nextActionDate: form.nextActionDate,
     outcomeReason: form.outcomeReason.trim(),
+    outcomeAt: form.outcomeAt,
     tags: form.tags
       .split(',')
       .map((tag) => tag.trim())

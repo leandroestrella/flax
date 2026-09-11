@@ -52,6 +52,7 @@ export interface Application {
   salaryPeriod: string
   nextActionDate: string
   outcomeReason: string
+  outcomeAt: string
   mdPath: string
   pdfPaths: string[]
   tags: string[]

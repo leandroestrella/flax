@@ -21,6 +21,7 @@ const APP: Application = {
   salaryPeriod: 'Year',
   nextActionDate: '2026-09-10',
   outcomeReason: 'still open',
+  outcomeAt: '',
   mdPath: 'applications/APP-1.md',
   pdfPaths: [],
   tags: ['product', 'b2b'],

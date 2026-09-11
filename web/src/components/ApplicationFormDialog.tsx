@@ -37,6 +37,7 @@ import {
   toNewApplication,
   type FormState,
 } from '@/lib/applicationForm'
+import { todayDateString } from '@/lib/activity'
 
 interface Props {
   open: boolean
@@ -112,7 +113,20 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="status" label={t('field.status')} help={<StatusHelp />} />
-              <Select value={form.status} onValueChange={(v) => set('status', v as Application['status'])}>
+              <Select
+                value={form.status}
+                onValueChange={(v) => {
+                  const status = v as Application['status']
+                  // A same-session preview of the auto-stamp the backend applies
+                  // on save (see updateApplication_) — only when nothing's set
+                  // yet, so it never clobbers a value already being edited.
+                  setForm((prev) => ({
+                    ...prev,
+                    status,
+                    outcomeAt: TERMINAL_STATUSES.includes(status) && !prev.outcomeAt ? todayDateString() : prev.outcomeAt,
+                  }))
+                }}
+              >
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -133,16 +147,22 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
                 field like every other one here, not hidden behind a link
                 someone has to notice next to status first. */}
             {TERMINAL_STATUSES.includes(form.status) && (
-              <div className="col-span-2 flex flex-col gap-1.5">
-                <FieldLabel htmlFor="outcomeReason" label={t('field.outcomeReason')} help={t('help.outcomeReason')} />
-                <Textarea
-                  id="outcomeReason"
-                  value={form.outcomeReason}
-                  onChange={(e) => set('outcomeReason', e.target.value)}
-                  placeholder={t('form.outcomeReasonPlaceholder')}
-                  className="min-h-16"
-                />
-              </div>
+              <>
+                <div className="col-span-2 flex flex-col gap-1.5">
+                  <FieldLabel htmlFor="outcomeReason" label={t('field.outcomeReason')} help={t('help.outcomeReason')} />
+                  <Textarea
+                    id="outcomeReason"
+                    value={form.outcomeReason}
+                    onChange={(e) => set('outcomeReason', e.target.value)}
+                    placeholder={t('form.outcomeReasonPlaceholder')}
+                    className="min-h-16"
+                  />
+                </div>
+                <div className="col-span-2 flex flex-col gap-1.5">
+                  <FieldLabel htmlFor="outcomeAt" label={t('field.outcomeAt')} help={t('help.outcomeAt')} />
+                  <Input id="outcomeAt" type="date" value={form.outcomeAt} onChange={(e) => set('outcomeAt', e.target.value)} />
+                </div>
+              </>
             )}
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="cvVariant" label={t('field.cvVariant')} help={t('help.cvVariant')} />

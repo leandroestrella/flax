@@ -25,6 +25,7 @@ import {
 } from './mock'
 import {
   EMPTY_PROFILE,
+  TERMINAL_STATUSES,
   type ActivityEntry,
   type Application,
   type ApplicationPatch,
@@ -40,7 +41,7 @@ import {
   type Profile,
   type QuestionBankEntry,
 } from './types'
-import { defaultAppSettings } from '@/lib/activity'
+import { defaultAppSettings, todayDateString } from '@/lib/activity'
 
 /** Shape of every backend JSON response. */
 type ApiEnvelope<T> = ({ ok: true } & T) | { ok: false; error: string }
@@ -548,17 +549,27 @@ function mockLogActivity(
 function mockAddApplication(input: NewApplication): Application {
   const used = new Set(mock.applications.map((a) => a.id))
   const app: Application = { ...input, id: generateId('APP', used), createdAt: new Date().toISOString() }
+  if (TERMINAL_STATUSES.includes(app.status) && !app.outcomeAt) app.outcomeAt = todayDateString()
   mock.applications.push(app)
   mockLogActivity('application', app.id, '', 'created', applicationActivityLabel(app), '')
   return clone(app)
 }
 
+/**
+ * Same auto-stamp `updateApplication_` does server-side (apps-script/Code.js):
+ * a patch that moves status into a terminal one gets today's date for free
+ * unless the app already has one or the patch sets it itself.
+ */
 function mockPatchApplication(id: string, patch: ApplicationPatch): Application {
   const app = mock.applications.find((a) => a.id === id)
   if (!app) throw new ApiError(`Application not found: ${id}`)
   const previousStatus = app.status
+  const statusChanged = patch.status !== undefined && patch.status !== previousStatus
+  if (statusChanged && TERMINAL_STATUSES.includes(patch.status!) && !app.outcomeAt && !patch.outcomeAt) {
+    patch = { ...patch, outcomeAt: todayDateString() }
+  }
   Object.assign(app, patch)
-  if (patch.status !== undefined && patch.status !== previousStatus) {
+  if (statusChanged) {
     mockLogActivity('application', app.id, '', 'status_changed', applicationActivityLabel(app), `${previousStatus} → ${app.status}`)
   }
   return clone(app)

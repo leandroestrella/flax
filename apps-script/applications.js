@@ -30,6 +30,7 @@ var APPLICATIONS_COLUMNS = {
   salaryPeriod: 'salary_period',
   nextActionDate: 'next_action_date',
   outcomeReason: 'outcome_reason',
+  outcomeAt: 'outcome_at',
   mdPath: 'md_path',
   pdfPaths: 'pdf_paths',
   tags: 'tags',
@@ -95,6 +96,9 @@ var STATUSES = [
   'Ghosted',
 ]
 
+/** Terminal states: nothing leaves them — mirrors web/src/api/types.ts. */
+var TERMINAL_STATUSES = ['Rejected', 'Withdrawn', 'Ghosted']
+
 // ---------------------------------------------------------------------------
 // Cell parsing / serialization
 // ---------------------------------------------------------------------------
@@ -134,9 +138,30 @@ function isDateCell(v) {
  */
 function cellToDateString(v) {
   if (!isDateCell(v)) return cellToString(v)
-  var month = v.getMonth() + 1
-  var day = v.getDate()
-  return v.getFullYear() + '-' + (month < 10 ? '0' : '') + month + '-' + (day < 10 ? '0' : '') + day
+  return formatDateYMD(v)
+}
+
+/**
+ * Formats a Date as local `YYYY-MM-DD` (see `cellToDateString` for why local,
+ * not UTC).
+ * @param {Date} date
+ * @return {string}
+ */
+function formatDateYMD(date) {
+  var month = date.getMonth() + 1
+  var day = date.getDate()
+  return date.getFullYear() + '-' + (month < 10 ? '0' : '') + month + '-' + (day < 10 ? '0' : '') + day
+}
+
+/**
+ * Today's date as `YYYY-MM-DD`, for auto-stamping a field the moment it
+ * becomes relevant (see `withOutcomeAtDefault`). Takes an optional `now` so
+ * callers can test against a fixed clock, same pattern as `generateId`.
+ * @param {Date} [now]
+ * @return {string}
+ */
+function todayDateString(now) {
+  return formatDateYMD(now == null ? new Date() : now)
 }
 
 /**
@@ -236,6 +261,14 @@ function isValidStatus(status) {
   return STATUSES.indexOf(status) !== -1
 }
 
+/**
+ * @param {string} status
+ * @return {boolean} whether `status` is one of the terminal (nothing-leaves-it) values.
+ */
+function isTerminalStatus(status) {
+  return TERMINAL_STATUSES.indexOf(status) !== -1
+}
+
 // ---------------------------------------------------------------------------
 // Applications
 // ---------------------------------------------------------------------------
@@ -270,6 +303,7 @@ function mapRowToApplication(row, headerIndex) {
     salaryPeriod: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryPeriod)),
     nextActionDate: cellToDateString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
     outcomeReason: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.outcomeReason)),
+    outcomeAt: cellToDateString(cell(row, headerIndex, APPLICATIONS_COLUMNS.outcomeAt)),
     mdPath: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.mdPath)),
     pdfPaths: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.pdfPaths)),
     tags: splitMulti(cell(row, headerIndex, APPLICATIONS_COLUMNS.tags)),
@@ -304,6 +338,7 @@ function applicationToCells(app) {
   out[APPLICATIONS_COLUMNS.salaryPeriod] = app.salaryPeriod || ''
   out[APPLICATIONS_COLUMNS.nextActionDate] = app.nextActionDate || ''
   out[APPLICATIONS_COLUMNS.outcomeReason] = app.outcomeReason || ''
+  out[APPLICATIONS_COLUMNS.outcomeAt] = app.outcomeAt || ''
   out[APPLICATIONS_COLUMNS.mdPath] = app.mdPath || ''
   out[APPLICATIONS_COLUMNS.pdfPaths] = joinMulti(app.pdfPaths)
   out[APPLICATIONS_COLUMNS.tags] = joinMulti(app.tags)
@@ -335,11 +370,34 @@ function normalizeApplicationInput(input) {
     salaryPeriod: input.salaryPeriod || '',
     nextActionDate: input.nextActionDate || '',
     outcomeReason: input.outcomeReason || '',
+    outcomeAt: input.outcomeAt || '',
     mdPath: input.mdPath || '',
     pdfPaths: input.pdfPaths || [],
     tags: input.tags || [],
     screeningQA: input.screeningQA || [],
   }
+}
+
+/**
+ * Auto-stamps `outcomeAt` the moment a patch moves an application into a
+ * terminal status, mirroring `createdAt`'s own auto-stamp on creation. Only
+ * kicks in when nothing has set the date already — a stored value survives a
+ * later status change (e.g. Rejected → Withdrawn), and a patch that sets
+ * `outcomeAt` itself always wins, so the field stays a plain overridable date
+ * rather than one the app fights you over.
+ * @param {Object} current the application as stored before the patch
+ * @param {Object} merged `current` merged with the patch, about to be saved
+ * @param {Object} patch the raw patch as sent by the caller
+ * @param {Date} [now]
+ * @return {Object} `merged`, with `outcomeAt` stamped in place if applicable
+ */
+function withOutcomeAtDefault(current, merged, patch, now) {
+  var statusChanged = patch && patch.status !== undefined && patch.status !== current.status
+  var patchSetOutcomeAt = patch && patch.outcomeAt
+  if (statusChanged && isTerminalStatus(merged.status) && !current.outcomeAt && !patchSetOutcomeAt) {
+    merged.outcomeAt = todayDateString(now)
+  }
+  return merged
 }
 
 // ---------------------------------------------------------------------------
@@ -506,10 +564,13 @@ if (typeof module !== 'undefined' && module.exports) {
     ACTIVITY_ENTITY_TYPES: ACTIVITY_ENTITY_TYPES,
     ACTIVITY_ACTIONS: ACTIVITY_ACTIONS,
     STATUSES: STATUSES,
+    TERMINAL_STATUSES: TERMINAL_STATUSES,
     cellToString: cellToString,
     isDateCell: isDateCell,
     cellToDateString: cellToDateString,
     cellToTimestampString: cellToTimestampString,
+    formatDateYMD: formatDateYMD,
+    todayDateString: todayDateString,
     parseNumber: parseNumber,
     splitMulti: splitMulti,
     joinMulti: joinMulti,
@@ -518,9 +579,11 @@ if (typeof module !== 'undefined' && module.exports) {
     indexHeaders: indexHeaders,
     cell: cell,
     isValidStatus: isValidStatus,
+    isTerminalStatus: isTerminalStatus,
     mapRowToApplication: mapRowToApplication,
     applicationToCells: applicationToCells,
     normalizeApplicationInput: normalizeApplicationInput,
+    withOutcomeAtDefault: withOutcomeAtDefault,
     mapRowToInterview: mapRowToInterview,
     interviewToCells: interviewToCells,
     normalizeInterviewInput: normalizeInterviewInput,

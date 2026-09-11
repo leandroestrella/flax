@@ -31,6 +31,7 @@ allowlist tab these endpoints are gated behind.
 | `salary_period` | `Year` / `Month` / `Day` — the unit `salary_asked` is denominated in |
 | `next_action_date` | drives reminders/ghosting later |
 | `outcome_reason` | free text, mainly for terminal states |
+| `outcome_at` | date string; stamped with today's date the moment `status` moves to `Rejected`, `Withdrawn` or `Ghosted`, unless already set — overridable like any other field |
 | `md_path` | path to the generated markdown file on cPanel |
 | `pdf_paths` | comma-separated list of generated cover-letter PDF paths |
 | `tags` | comma-separated |

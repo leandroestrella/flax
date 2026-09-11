@@ -163,6 +163,9 @@ function addApplication_(input) {
   var app = normalizeApplicationInput(input)
   app.id = generateId('APP', used)
   app.createdAt = new Date().toISOString()
+  if (isTerminalStatus(app.status) && !app.outcomeAt) {
+    app.outcomeAt = todayDateString()
+  }
 
   var cells = applicationToCells(app)
   sheet.appendRow(
@@ -198,6 +201,7 @@ function updateApplication_(id, patch) {
   var merged = Object.assign({}, current, patch || {})
   merged.id = current.id // never regenerate
   merged.createdAt = current.createdAt // never regenerate
+  merged = withOutcomeAtDefault(current, merged, patch)
 
   var cells = applicationToCells(merged)
   var rowValues = header.map(function (h, i) {

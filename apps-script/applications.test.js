@@ -8,17 +8,21 @@ const {
   INTERVIEWS_COLUMNS,
   ACTIVITY_COLUMNS,
   STATUSES,
+  TERMINAL_STATUSES,
   cellToDateString,
   cellToTimestampString,
+  todayDateString,
   splitMulti,
   joinMulti,
   parseJsonArray,
   stringifyJsonArray,
   indexHeaders,
   isValidStatus,
+  isTerminalStatus,
   mapRowToApplication,
   applicationToCells,
   normalizeApplicationInput,
+  withOutcomeAtDefault,
   mapRowToInterview,
   interviewToCells,
   normalizeInterviewInput,
@@ -68,6 +72,18 @@ test('indexHeaders resolves columns by name regardless of order', () => {
 test('isValidStatus accepts only the known flow values', () => {
   assert.equal(isValidStatus('Applied'), true)
   assert.equal(isValidStatus('bogus'), false)
+})
+
+test('isTerminalStatus flags only Rejected/Withdrawn/Ghosted', () => {
+  assert.equal(isTerminalStatus('Rejected'), true)
+  assert.equal(isTerminalStatus('Withdrawn'), true)
+  assert.equal(isTerminalStatus('Ghosted'), true)
+  assert.equal(isTerminalStatus('Applied'), false)
+  assert.deepEqual(TERMINAL_STATUSES, ['Rejected', 'Withdrawn', 'Ghosted'])
+})
+
+test('todayDateString formats a given clock as local YYYY-MM-DD', () => {
+  assert.equal(todayDateString(new Date(2026, 5, 2)), '2026-06-02')
 })
 
 test('mapRowToApplication returns null for a blank row (no id)', () => {
@@ -134,6 +150,38 @@ test('mapRowToApplication falls back to the first status for an invalid/blank st
   cells.id = 'APP-2'
   const row = rowFromCells(APPLICATIONS_HEADER, cells)
   assert.equal(mapRowToApplication(row, headerIndex).status, STATUSES[0])
+})
+
+test('withOutcomeAtDefault stamps today when a patch moves status into a terminal state', () => {
+  const current = normalizeApplicationInput({ company: 'Acme', role: 'PM', status: 'Interviewing' })
+  const patch = { status: 'Rejected' }
+  const merged = Object.assign({}, current, patch)
+  const now = new Date(2026, 5, 2)
+  assert.equal(withOutcomeAtDefault(current, merged, patch, now).outcomeAt, '2026-06-02')
+})
+
+test('withOutcomeAtDefault leaves outcomeAt alone when the patch sets it explicitly', () => {
+  const current = normalizeApplicationInput({ company: 'Acme', role: 'PM', status: 'Interviewing' })
+  const patch = { status: 'Rejected', outcomeAt: '2026-05-01' }
+  const merged = Object.assign({}, current, patch)
+  assert.equal(withOutcomeAtDefault(current, merged, patch, new Date(2026, 5, 2)).outcomeAt, '2026-05-01')
+})
+
+test('withOutcomeAtDefault does not overwrite an already-stored outcome date', () => {
+  const current = Object.assign({}, normalizeApplicationInput({ company: 'Acme', role: 'PM', status: 'Rejected' }), {
+    outcomeAt: '2026-04-01',
+  })
+  const patch = { status: 'Withdrawn' }
+  const merged = Object.assign({}, current, patch)
+  assert.equal(withOutcomeAtDefault(current, merged, patch, new Date(2026, 5, 2)).outcomeAt, '2026-04-01')
+})
+
+test('withOutcomeAtDefault does nothing when status is unchanged or not terminal', () => {
+  const current = normalizeApplicationInput({ company: 'Acme', role: 'PM', status: 'Applied' })
+  assert.equal(withOutcomeAtDefault(current, Object.assign({}, current), {}, new Date(2026, 5, 2)).outcomeAt, '')
+  const patch = { status: 'Screening' }
+  const merged = Object.assign({}, current, patch)
+  assert.equal(withOutcomeAtDefault(current, merged, patch, new Date(2026, 5, 2)).outcomeAt, '')
 })
 
 test('normalizeApplicationInput defaults missing fields', () => {

@@ -33,6 +33,7 @@ function app(overrides: Partial<Application> = {}): Application {
     salaryPeriod: '',
     nextActionDate: '',
     outcomeReason: '',
+    outcomeAt: '',
     mdPath: '',
     pdfPaths: [],
     tags: [],

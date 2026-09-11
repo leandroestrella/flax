@@ -248,6 +248,7 @@ export function ApplicationDetailPage() {
               {application.urlSecondary ? <ExternalLink url={application.urlSecondary} /> : ''}
             </Row>
             <Row label={t('field.outcomeReason')} help={t('help.outcomeReason')}>{application.outcomeReason}</Row>
+            <Row label={t('field.outcomeAt')} help={t('help.outcomeAt')}>{application.outcomeAt}</Row>
             <Row label={t('field.tags')} help={t('help.tags')}>
               {application.tags.length > 0 ? (
                 <div className="flex flex-wrap gap-1">
@@ -265,7 +266,7 @@ export function ApplicationDetailPage() {
             <Row label={t('field.pdfPaths')} help={t('help.pdfPaths')}>
               {application.pdfPaths.length > 0 ? application.pdfPaths.join(', ') : ''}
             </Row>
-            <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt}</Row>
+            <Row label={t('field.createdAt')} help={t('help.createdAt')}>{application.createdAt.slice(0, 10)}</Row>
           </dl>
         </div>
 

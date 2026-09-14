@@ -41,7 +41,6 @@ const draftApplication = (over: Partial<NewApplication> = {}): NewApplication =>
   urlPrimary: '',
   urlSecondary: '',
   language: 'en',
-  cvVariant: 'en',
   location: '',
   workMode: '',
   contractType: '',

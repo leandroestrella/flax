@@ -64,7 +64,6 @@ export interface Stats {
   applicationsWithInterview: number
   totalInterviews: number
   byLanguage: CategoryCount[]
-  byCvVariant: CategoryCount[]
   salary: SalaryGroup[]
 }
 
@@ -145,7 +144,6 @@ export function computeStats(
   const applicationsWithInterview = applications.filter((a) => applicationIdsWithInterview.has(a.id)).length
 
   const byLanguage = countBy(applications, (a) => a.language)
-  const byCvVariant = countBy(applications, (a) => a.cvVariant)
 
   const salaryGroups = new Map<string, number[]>()
   for (const app of applications) {
@@ -180,7 +178,6 @@ export function computeStats(
     applicationsWithInterview,
     totalInterviews: interviews.length,
     byLanguage,
-    byCvVariant,
     salary,
   }
 }

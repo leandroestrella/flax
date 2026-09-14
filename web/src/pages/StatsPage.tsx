@@ -139,28 +139,16 @@ export function StatsPage() {
             </div>
           </Section>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Section title={t('stats.byLanguage')}>
-              <ul className="flex flex-col gap-1.5 text-sm">
-                {stats.byLanguage.map(({ value, count }) => (
-                  <li key={value ?? '∅'} className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{value ?? t('stats.unspecified')}</span>
-                    <span className="tabular-nums">{count}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-            <Section title={t('stats.byCvVariant')}>
-              <ul className="flex flex-col gap-1.5 text-sm">
-                {stats.byCvVariant.map(({ value, count }) => (
-                  <li key={value ?? '∅'} className="flex items-center justify-between">
-                    <span className="text-muted-foreground">{value ?? t('stats.unspecified')}</span>
-                    <span className="tabular-nums">{count}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          </div>
+          <Section title={t('stats.byLanguage')}>
+            <ul className="flex flex-col gap-1.5 text-sm">
+              {stats.byLanguage.map(({ value, count }) => (
+                <li key={value ?? '∅'} className="flex items-center justify-between">
+                  <span className="text-muted-foreground">{value ?? t('stats.unspecified')}</span>
+                  <span className="tabular-nums">{count}</span>
+                </li>
+              ))}
+            </ul>
+          </Section>
 
           {stats.salary.length > 0 && (
             <Section title={t('stats.salary')}>

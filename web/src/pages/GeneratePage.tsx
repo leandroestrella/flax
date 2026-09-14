@@ -49,8 +49,6 @@ export function GeneratePage() {
 
   const [jd, setJd] = useState('')
   const [language, setLanguage] = useState<CvLanguage>('en')
-  const [cvVariant, setCvVariant] = useState<CvLanguage>('en')
-  const [cvVariantTouched, setCvVariantTouched] = useState(false)
   const [questions, setQuestions] = useState<string[]>([])
 
   const [profile, setProfile] = useState<Profile>(EMPTY_PROFILE)
@@ -95,9 +93,7 @@ export function GeneratePage() {
   function handleJdChange(next: string) {
     setJd(next)
     if (!next.trim()) return
-    const detected = detectLanguage(next)
-    setLanguage(detected)
-    if (!cvVariantTouched) setCvVariant(detected)
+    setLanguage(detectLanguage(next))
   }
 
   function checkQuestions() {
@@ -127,7 +123,7 @@ export function GeneratePage() {
       jd,
       voice,
       profile,
-      cv: cvs[cvVariant] || '',
+      cv: cvs[language] || '',
       evidence: pickEvidence(evidence, jd, 3),
       questions: newOnes.map((i) => ({
         text: from[i].text,
@@ -266,27 +262,6 @@ export function GeneratePage() {
         <div className="flex flex-col gap-1.5">
           <Label>{t('generate.language')}</Label>
           <Select value={language} onValueChange={(v) => setLanguage(v as CvLanguage)}>
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CV_LANGUAGES.map((lang) => (
-                <SelectItem key={lang} value={lang}>
-                  {t(`settings.cv.${lang}`)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label>{t('generate.cvVariant')}</Label>
-          <Select
-            value={cvVariant}
-            onValueChange={(v) => {
-              setCvVariant(v as CvLanguage)
-              setCvVariantTouched(true)
-            }}
-          >
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>

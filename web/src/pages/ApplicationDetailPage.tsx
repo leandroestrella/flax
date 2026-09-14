@@ -245,7 +245,6 @@ export function ApplicationDetailPage() {
             <Row label={t('field.contractType')} help={t('help.contractType')}>{application.contractType}</Row>
             <Row label={t('field.salary')} help={t('help.salary')}>{salary}</Row>
             <Row label={t('field.language')} help={t('help.language')}>{application.language}</Row>
-            <Row label={t('field.cvVariant')} help={t('help.cvVariant')}>{application.cvVariant}</Row>
             <Row label={t('field.url')} help={t('help.url')}>
               {application.urlPrimary ? <ExternalLink url={application.urlPrimary} /> : ''}
             </Row>

@@ -43,7 +43,6 @@ export interface Application {
   urlPrimary: string
   urlSecondary: string
   language: string
-  cvVariant: string
   location: string
   workMode: string
   contractType: string

@@ -28,7 +28,6 @@ export interface FormState {
   location: string
   workMode: string
   contractType: string
-  cvVariant: string
   salaryAsked: string
   salaryCurrency: string
   salaryPeriod: string
@@ -58,7 +57,6 @@ export const EMPTY_FORM: FormState = {
   location: '',
   workMode: '',
   contractType: '',
-  cvVariant: '',
   salaryAsked: '',
   salaryCurrency: '',
   salaryPeriod: '',
@@ -80,7 +78,6 @@ export function toFormState(app: Application): FormState {
     location: app.location,
     workMode: app.workMode,
     contractType: app.contractType,
-    cvVariant: app.cvVariant,
     salaryAsked: app.salaryAsked == null ? '' : String(app.salaryAsked),
     salaryCurrency: app.salaryCurrency,
     salaryPeriod: app.salaryPeriod,
@@ -104,7 +101,6 @@ export function toManagedFields(form: FormState): ManagedFields {
     location: form.location.trim(),
     workMode: form.workMode.trim(),
     contractType: form.contractType.trim(),
-    cvVariant: form.cvVariant.trim(),
     salaryAsked: form.salaryAsked === '' ? null : Number(form.salaryAsked),
     salaryCurrency: form.salaryCurrency.trim(),
     salaryPeriod: form.salaryPeriod,

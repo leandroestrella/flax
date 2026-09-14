@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { CheckCircle2Icon, CircleIcon, ExternalLinkIcon, XCircleIcon } from 'lucide-react'
+import { AlertTriangleIcon, CheckCircle2Icon, CircleIcon, ExternalLinkIcon, XCircleIcon } from 'lucide-react'
 import {
   fetchJobPostings,
   getCv,
@@ -37,6 +37,7 @@ import {
   detectConflicts,
   fieldsFromPostings,
   jobHeaderLine,
+  looksLikeDifferentJobs,
   mergePostings,
   newGuidedState,
   resumeStep,
@@ -106,6 +107,7 @@ export function GuidedApplicationPage() {
 
   const merged = useMemo(() => mergePostings(postings), [postings])
   const conflicts = useMemo(() => detectConflicts(postings), [postings])
+  const differentJobs = useMemo(() => looksLikeDifferentJobs(postings), [postings])
   const lang: CvLanguage = (CV_LANGUAGES as readonly string[]).includes(form.language) ? (form.language as CvLanguage) : 'en'
 
   // Reopening a draft: its details, then its stored progress. Once only —
@@ -168,29 +170,41 @@ export function GuidedApplicationPage() {
     return next
   }
 
+  /** Takes fetched postings as the flow's source: the description, the form's questions and the fields they state. */
+  function applyPostings(fetched: JobPosting[], urls: string[]) {
+    setPostings(fetched)
+    const mergedNow = mergePostings(fetched)
+    const fields = fieldsFromPostings(fetched, mergedNow.jd)
+    setJd(mergedNow.jd)
+    setQuestions(mergedNow.questions.map((q) => ({ ...q, answer: '' })))
+    setUrlPrimary(urls[0] ?? '')
+    setUrlSecondary(urls[1] ?? '')
+    setForm((prev) => ({
+      ...prev,
+      urlPrimary: urls[0] ?? '',
+      urlSecondary: urls[1] ?? '',
+      company: fields.company || prev.company,
+      role: fields.role || prev.role,
+      location: fields.location || prev.location,
+      workMode: fields.workMode || prev.workMode,
+      contractType: fields.contractType || prev.contractType,
+      language: fields.language || prev.language,
+    }))
+  }
+
+  /** Drops the other links when they turned out to be a different job. */
+  function keepOnly(posting: JobPosting) {
+    setForm((prev) => ({ ...prev, company: '', role: '', location: '', workMode: '', contractType: '' }))
+    applyPostings([posting], [posting.url])
+  }
+
   async function handleFetch() {
     setStep(2)
     setFetching(true)
     setFetchError(null)
     try {
       const urls = [urlPrimary, urlSecondary].map((u) => u.trim()).filter(Boolean)
-      const fetched = await fetchJobPostings(urls)
-      setPostings(fetched)
-      const mergedNow = mergePostings(fetched)
-      const fields = fieldsFromPostings(fetched, mergedNow.jd)
-      setJd(mergedNow.jd)
-      setQuestions(mergedNow.questions.map((q) => ({ ...q, answer: '' })))
-      setForm((prev) => ({
-        ...prev,
-        urlPrimary: urlPrimary.trim(),
-        urlSecondary: urlSecondary.trim(),
-        company: fields.company || prev.company,
-        role: fields.role || prev.role,
-        location: fields.location || prev.location,
-        workMode: fields.workMode || prev.workMode,
-        contractType: fields.contractType || prev.contractType,
-        language: fields.language || prev.language,
-      }))
+      applyPostings(await fetchJobPostings(urls), urls)
     } catch (err) {
       setFetchError(String(err))
     } finally {
@@ -347,7 +361,30 @@ export function GuidedApplicationPage() {
                   </li>
                 ))}
               </ul>
-              {merged.found.length > 1 && !merged.jd.startsWith('[') && <p className="text-xs text-muted-foreground">{t('guided.fetch.sameText')}</p>}
+              {differentJobs ? (
+                <div className="flex flex-col gap-2 rounded-md bg-amber-500/10 p-2.5 text-sm text-amber-800 dark:text-amber-300">
+                  <p className="flex items-center gap-1 font-medium">
+                    <AlertTriangleIcon className="size-3.5" />
+                    {t('guided.fetch.differentJobs')}
+                  </p>
+                  <ul className="list-disc pl-5">
+                    {merged.found.map((p) => (
+                      <li key={p.url}>
+                        {[p.company, p.title, p.location].filter(Boolean).join(' · ')} ({sourceLabel(p)})
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="flex flex-wrap gap-2">
+                    {merged.found.map((p) => (
+                      <Button key={p.url} type="button" size="sm" variant="outline" onClick={() => keepOnly(p)}>
+                        {t('guided.fetch.keepOnly', { job: [p.company, p.title].filter(Boolean).join(' · ') || sourceLabel(p) })}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                merged.found.length > 1 && !merged.jd.startsWith('[') && <p className="text-xs text-muted-foreground">{t('guided.fetch.sameText')}</p>
+              )}
               {merged.found.length === 0 && <p className="text-sm">{t('guided.fetch.noneFound')}</p>}
               {merged.jd && (
                 <details className="text-sm">
@@ -380,6 +417,7 @@ export function GuidedApplicationPage() {
           onJdChange={setJd}
           postings={postings}
           conflicts={conflicts}
+          differentJobs={differentJobs}
           notes={notes}
           onNotesChange={setNotes}
           saving={saving}

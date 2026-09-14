@@ -321,7 +321,9 @@
       "sameText": "both sources have the same description, so only one copy is kept.",
       "noneFound": "nothing could be read from these links. paste the job description in the next step.",
       "showText": "show the fetched text",
-      "retry": "try again"
+      "retry": "try again",
+      "differentJobs": "these links look like different jobs:",
+      "keepOnly": "keep only {{job}}"
     },
     "review": {
       "intro": "check what was found. every field is editable, and saving creates the application as a draft.",
@@ -333,7 +335,8 @@
       "conflict": "sources disagree:",
       "notes": "worth checking",
       "save": "save draft & continue",
-      "needsCompanyRole": "company and role are required."
+      "needsCompanyRole": "company and role are required.",
+      "differentJobs": "the links you gave look like two different jobs, so the fields below mix them. go back to step 2 to keep only one, or fix the fields by hand."
     },
     "questions": {
       "intro": "the questions this application asks. questions found in the form are listed; add more by pasting the form's text, screenshots, or both.",

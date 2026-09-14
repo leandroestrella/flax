@@ -379,7 +379,13 @@
         "skip": "don't save"
       },
       "setSalary": "also set this application's salary to “{{salary}}”",
-      "save": "save answers & continue"
+      "save": "save answers & continue",
+      "readNone": "no questions found in what was added. contact fields (name, email, linkedin, website, date available) and file uploads are skipped on purpose.",
+      "readAllListed_one": "{{count}} question read, but it's already in the list.",
+      "readAllListed_other": "{{count}} questions read, but they're all already in the list.",
+      "readAdded_one": "{{count}} question added.",
+      "readAdded_other": "{{count}} questions added.",
+      "showReply": "show the ai's reply"
     },
     "letter": {
       "intro": "the application letter, saved with the application. skip it if the application doesn't ask for one.",

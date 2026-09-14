@@ -379,7 +379,13 @@
         "skip": "no guardar"
       },
       "setSalary": "poner también el salario de esta postulación en “{{salary}}”",
-      "save": "guardar respuestas y continuar"
+      "save": "guardar respuestas y continuar",
+      "readNone": "no se encontraron preguntas en lo añadido. los campos de contacto (nombre, email, linkedin, web, fecha de disponibilidad) y las subidas de archivos se omiten a propósito.",
+      "readAllListed_one": "{{count}} pregunta leída, pero ya está en la lista.",
+      "readAllListed_other": "{{count}} preguntas leídas, pero ya están todas en la lista.",
+      "readAdded_one": "{{count}} pregunta añadida.",
+      "readAdded_other": "{{count}} preguntas añadidas.",
+      "showReply": "mostrar la respuesta de la ia"
     },
     "letter": {
       "intro": "la carta de presentación, guardada con la postulación. sáltala si la postulación no la pide.",

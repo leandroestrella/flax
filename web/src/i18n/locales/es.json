@@ -161,7 +161,8 @@
     "tags": "etiquetas",
     "mdPath": "archivo markdown",
     "pdfPaths": "archivos pdf",
-    "createdAt": "creada el"
+    "createdAt": "creada el",
+    "salaryPlaceholder": "p. ej. 55.000–65.000 € brutos anuales"
   },
   "help": {
     "about": "información sobre {{field}}",
@@ -184,7 +185,7 @@
     "location": "dónde está el puesto, tal como lo indica la oferta. texto libre.",
     "workMode": "remoto, híbrido o presencial. texto libre, así que usa siempre las mismas palabras o las entradas dejan de ser comparables.",
     "contractType": "jornada completa, media jornada, por contrato, freelance. texto libre — elige una forma de escribirlo y repítela.",
-    "salary": "la cifra que pediste tú, no la que ofrecieron ellos. déjalo vacío si nunca salió el tema.",
+    "salary": "lo que pediste, escrito como lo dijiste: una cifra o un rango, con la moneda y si es al año / al mes / al día. déjalo vacío si nunca salió el tema.",
     "currency": "código de tres letras: eur, gbp, usd.",
     "salaryPeriod": "a qué corresponde la cifra — año, mes o día. el mismo número significa cosas muy distintas en cada caso.",
     "appliedAt": "el día en que la enviaste.",
@@ -199,7 +200,8 @@
   "salaryPeriod": {
     "Year": "al año",
     "Month": "al mes",
-    "Day": "al día"
+    "Day": "al día",
+    "Hour": "por hora"
   },
   "stats": {
     "title": "estadísticas",
@@ -220,7 +222,8 @@
     "byLanguage": "por idioma",
     "unspecified": "sin definir",
     "salary": "salario pedido",
-    "salaryMedian": "mediana {{median}}"
+    "salaryMedian": "mediana {{median}}",
+    "excludedFromSalary": "{{count}} respuesta(s) de salario sin ninguna cifra no se cuentan."
   },
   "activity": {
     "title": "actividad",

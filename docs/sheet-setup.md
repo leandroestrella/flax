@@ -25,9 +25,9 @@ allowlist tab these endpoints are gated behind.
 | `location` | free text |
 | `work_mode` | e.g. Remote / Hybrid / On-site |
 | `contract_type` | e.g. Full-time / Contract |
-| `salary_asked` | number, or blank |
-| `salary_currency` | e.g. `EUR` |
-| `salary_period` | `Year` / `Month` / `Day` — the unit `salary_asked` is denominated in |
+| `salary_asked` | free text, exactly as asked — a figure or a range with its unit (`$75,000–85,000 USD gross annual`), or blank. Older rows hold a bare number. Non-numeric text is written with a leading apostrophe so Sheets keeps it as text |
+| `salary_currency` | e.g. `EUR` — derived from `salary_asked` on save; on older rows, the currency of the bare number |
+| `salary_period` | `Year` / `Month` / `Day` / `Hour` — derived from `salary_asked` on save; on older rows, the unit of the bare number |
 | `next_action_date` | drives reminders/ghosting later |
 | `outcome_reason` | free text, mainly for terminal states |
 | `outcome_at` | date string; stamped with today's date the moment `status` moves to `Rejected`, `Withdrawn` or `Ghosted`, unless already set — overridable like any other field |

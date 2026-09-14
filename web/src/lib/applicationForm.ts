@@ -18,6 +18,7 @@
  * `toFormState`, same as every other field.
  */
 import type { Application, NewApplication } from '@/api/types'
+import { salaryColumnsFromText, salaryDisplayText } from '@/lib/salary'
 
 export interface FormState {
   status: Application['status']
@@ -28,9 +29,8 @@ export interface FormState {
   location: string
   workMode: string
   contractType: string
+  /** Free text; the currency/period columns are derived from it on save. */
   salaryAsked: string
-  salaryCurrency: string
-  salaryPeriod: string
   language: string
   appliedAt: string
   nextActionDate: string
@@ -58,8 +58,6 @@ export const EMPTY_FORM: FormState = {
   workMode: '',
   contractType: '',
   salaryAsked: '',
-  salaryCurrency: '',
-  salaryPeriod: '',
   language: '',
   appliedAt: '',
   nextActionDate: '',
@@ -78,9 +76,9 @@ export function toFormState(app: Application): FormState {
     location: app.location,
     workMode: app.workMode,
     contractType: app.contractType,
-    salaryAsked: app.salaryAsked == null ? '' : String(app.salaryAsked),
-    salaryCurrency: app.salaryCurrency,
-    salaryPeriod: app.salaryPeriod,
+    // An older row's bare number is folded together with its currency and
+    // period columns, so what's edited is the same one line that's displayed.
+    salaryAsked: salaryDisplayText(app),
     language: app.language,
     appliedAt: app.appliedAt,
     nextActionDate: app.nextActionDate,
@@ -101,9 +99,8 @@ export function toManagedFields(form: FormState): ManagedFields {
     location: form.location.trim(),
     workMode: form.workMode.trim(),
     contractType: form.contractType.trim(),
-    salaryAsked: form.salaryAsked === '' ? null : Number(form.salaryAsked),
-    salaryCurrency: form.salaryCurrency.trim(),
-    salaryPeriod: form.salaryPeriod,
+    salaryAsked: form.salaryAsked.trim(),
+    ...salaryColumnsFromText(form.salaryAsked),
     language: form.language.trim(),
     appliedAt: form.appliedAt,
     nextActionDate: form.nextActionDate,

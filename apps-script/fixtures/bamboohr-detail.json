@@ -1,0 +1,141 @@
+{
+ "meta": {},
+ "result": {
+  "jobOpening": {
+   "jobOpeningShareUrl": "https://virtuozzo.bamboohr.com/careers/497",
+   "jobOpeningName": "Product Manager (Core/Storage)",
+   "jobOpeningStatus": "Open",
+   "jobCategoryId": null,
+   "departmentId": "19200",
+   "departmentLabel": "VZ - R&D - Product Management",
+   "employmentStatusLabel": "Contractor*",
+   "employmentType": null,
+   "location": {
+    "city": null,
+    "state": null,
+    "postalCode": null,
+    "addressCountry": null
+   },
+   "atsLocation": {
+    "country": "Serbia",
+    "countryId": "184",
+    "state": "Belgrade",
+    "city": "Belgrade"
+   },
+   "description": "<p><span style=\"font-size: 18pt; font-weight: bold\">Product Manager (Core/Storage)</span></p>\n<p><span style=\"font-size: 24pt\"><span style=\"font-size: 14pt\">Location: Remote from within Europe; open for contractors</span></span></p>\n<p><span style=\"font-size: 24pt\"><span style=\"font-size: 14pt\">About Us</span></span></p>\n<p><span style=\"font-weight: bold\">Virtuozzo</span> is a leader in infrastructure system software for AI. We offer an optimised operating system, orchestration, and management to service providers, SaaS companies, and the enterprise. Virtuozzo provides mainframe-like performance, reliability, and security while dramatically lowering overall cost and complexity. We combine deep engineering expertise with a relentless focus on performance, scalability, and innovation.</p>\n<p><br><span style=\"font-size: 14pt\">Role Scope</span><br></p>\n<p>We are looking for a <span style=\"font-weight: bold\">Product Manager</span> to lead strategic product direction for our core platform offerings. This is a high-impact role designed for a product leader with <span style=\"font-weight: bold\">deep technical knowledge of cloud systems, virtualisation, and storage</span>. You’ll work closely with engineering, customers, and partners to define the roadmap, drive innovation, and guide product execution across Virtuozzo’s ecosystem.</p>\n<p><br></p>\n<p>This role is focused on the core infrastructure layer behind Virtuozzo Infrastructure and Virtuozzo Storage, and this is where compute, virtualisation, networking, and software-defined storage come together. The product scope includes the performance, resilience, scalability, and efficiency of block, file, and S3-compatible object storage, as well as its integration with virtualised and cloud-native workloads across hyperconverged and standalone deployments. We build infrastructure that supports real workloads and not simply as a wrapper for public clouds, but as a true alternative. Do you want to be a part of it?</p>\n<p><br><br></p>\n<p><span style=\"font-size: 14pt\">",
+   "compensation": null,
+   "datePosted": "2026-09-02",
+   "minimumExperience": "Experienced",
+   "locationType": "1",
+   "seekPromoted": false
+  },
+  "formFields": {
+   "firstName": {
+    "isRequired": true,
+    "value": "",
+    "label": "First Name"
+   },
+   "lastName": {
+    "isRequired": true,
+    "value": "",
+    "label": "Last Name"
+   },
+   "email": {
+    "isRequired": true,
+    "value": "",
+    "label": "Email"
+   },
+   "phone": {
+    "isRequired": true,
+    "value": "",
+    "label": "Phone"
+   },
+   "streetAddress": {
+    "isRequired": true,
+    "value": "",
+    "label": "Address"
+   },
+   "city": {
+    "isRequired": true,
+    "value": "",
+    "label": "City"
+   },
+   "state": {
+    "isRequired": true,
+    "value": "",
+    "label": "State",
+    "options": []
+   },
+   "zip": {
+    "isRequired": true,
+    "value": "",
+    "label": "ZIP"
+   },
+   "countryId": {
+    "isRequired": true,
+    "value": "",
+    "label": "Country",
+    "options": [
+     {
+      "id": "1",
+      "text": "United States"
+     },
+     {
+      "id": "2",
+      "text": "Canada"
+     },
+     {
+      "id": "3",
+      "text": "Australia"
+     }
+    ]
+   },
+   "linkedinUrl": {
+    "isRequired": true,
+    "value": "",
+    "label": "LinkedIn URL"
+   },
+   "dateAvailable": {
+    "isRequired": true,
+    "value": "",
+    "label": "Date Available"
+   },
+   "websiteUrl": {
+    "isRequired": false,
+    "value": "",
+    "label": "Website, Blog or Portfolio"
+   },
+   "resumeFileId": {
+    "isRequired": true,
+    "value": "",
+    "label": "Resume"
+   },
+   "customQuestions": [
+    {
+     "id": "639",
+     "isRequired": true,
+     "question": "Please put your expected salary range here. Express it in USD gross yearly. Thank you for doing so.",
+     "type": "short",
+     "value": "",
+     "isValueOther": false,
+     "hasOther": "no",
+     "options": []
+    },
+    {
+     "id": "640",
+     "isRequired": true,
+     "question": "Do you live in USA?",
+     "type": "yes_no",
+     "value": "",
+     "isValueOther": false,
+     "hasOther": "no",
+     "options": []
+    }
+   ],
+   "genderId": [],
+   "ethnicityId": [],
+   "veteranStatusId": [],
+   "disabilityId": []
+  }
+ }
+}

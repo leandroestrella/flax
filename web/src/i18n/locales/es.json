@@ -85,7 +85,23 @@
       "generatingPdf": "generando…",
       "generateAi": "generar con ia",
       "aiHint": "genera solo los párrafos del cuerpo a partir de la oferta de abajo, tu perfil y evidencias — el saludo, la despedida y los contactos vienen de la plantilla, no de aquí.",
-      "aiJdPlaceholder": "pega aquí la oferta de trabajo para un borrador más ajustado (opcional, pero recomendado)"
+      "aiJdPlaceholder": "pega aquí la oferta de trabajo para un borrador más ajustado (opcional, pero recomendado)",
+      "evidenceHint": "las pruebas en las que se basa el borrador. quita las que no encajen o añade otras.",
+      "removeEvidence": "quitar prueba",
+      "noEvidence": "ninguna prueba seleccionada",
+      "addEvidence": "añadir una prueba",
+      "notePlaceholder": "qué cambiar en el borrador, p. ej. más corto, quita el segundo párrafo, menciona que estoy disponible como contratista",
+      "regenerate": "regenerar con la nota",
+      "voiceOk": "revisión de estilo: nada que señalar",
+      "voiceIssues_one": "revisión de estilo: {{count}} cosa que revisar",
+      "voiceIssues_other": "revisión de estilo: {{count}} cosas que revisar",
+      "issue": {
+        "emDash": "raya larga: “{{match}}”",
+        "banned": "“{{match}}” está en la lista prohibida (en su lugar: {{suggestion}})",
+        "negativeParallelism": "paralelismo negativo: “{{match}}”",
+        "inflation": "frase inflada: “{{match}}”",
+        "unsupportedTerm": "“{{match}}” está en la oferta pero no en tu cv, perfil ni pruebas"
+      }
     }
   },
   "interview": {
@@ -161,7 +177,8 @@
     "tags": "etiquetas",
     "mdPath": "archivo markdown",
     "pdfPaths": "archivos pdf",
-    "createdAt": "creada el"
+    "createdAt": "creada el",
+    "salaryPlaceholder": "p. ej. 55.000–65.000 € brutos anuales"
   },
   "help": {
     "about": "información sobre {{field}}",
@@ -184,7 +201,7 @@
     "location": "dónde está el puesto, tal como lo indica la oferta. texto libre.",
     "workMode": "remoto, híbrido o presencial. texto libre, así que usa siempre las mismas palabras o las entradas dejan de ser comparables.",
     "contractType": "jornada completa, media jornada, por contrato, freelance. texto libre — elige una forma de escribirlo y repítela.",
-    "salary": "la cifra que pediste tú, no la que ofrecieron ellos. déjalo vacío si nunca salió el tema.",
+    "salary": "lo que pediste, escrito como lo dijiste: una cifra o un rango, con la moneda y si es al año / al mes / al día. déjalo vacío si nunca salió el tema.",
     "currency": "código de tres letras: eur, gbp, usd.",
     "salaryPeriod": "a qué corresponde la cifra — año, mes o día. el mismo número significa cosas muy distintas en cada caso.",
     "appliedAt": "el día en que la enviaste.",
@@ -199,7 +216,8 @@
   "salaryPeriod": {
     "Year": "al año",
     "Month": "al mes",
-    "Day": "al día"
+    "Day": "al día",
+    "Hour": "por hora"
   },
   "stats": {
     "title": "estadísticas",
@@ -220,7 +238,8 @@
     "byLanguage": "por idioma",
     "unspecified": "sin definir",
     "salary": "salario pedido",
-    "salaryMedian": "mediana {{median}}"
+    "salaryMedian": "mediana {{median}}",
+    "excludedFromSalary": "{{count}} respuesta(s) de salario sin ninguna cifra no se cuentan."
   },
   "activity": {
     "title": "actividad",
@@ -272,19 +291,120 @@
   },
   "guided": {
     "title": "postulación guiada",
-    "intro": "pega una oferta de trabajo y, si quieres, las preguntas de selección del formulario de postulación — cada paso completa lo que puede, y todo sigue siendo editable antes de crear el registro.",
-    "step": "paso {{step}} de {{total}}",
-    "jobPosting": "oferta de trabajo",
-    "extract": "extraer",
-    "reviewFields": "revisa lo encontrado antes de crear la postulación — todo aquí es editable.",
-    "next": "siguiente",
-    "back": "atrás",
-    "applicationForm": "formulario de postulación (preguntas de selección)",
-    "placeholder": {
-      "applicationForm": "Pega aquí las preguntas del formulario de postulación, con las respuestas si ya las completaste…"
+    "intro": "del enlace de una oferta a una postulación completa: recupera la oferta, revisa los datos, responde las preguntas del formulario y escribe la carta. todo sigue siendo editable, y un borrador retoma donde lo dejaste.",
+    "stepNames": {
+      "1": "oferta",
+      "2": "recuperar",
+      "3": "revisar",
+      "4": "preguntas",
+      "5": "carta",
+      "6": "enviar"
     },
-    "createApplication": "crear postulación",
-    "needsCompanyRole": "empresa y puesto son obligatorios."
+    "loading": "cargando…",
+    "notFound": "esa postulación ya no existe.",
+    "back": "atrás",
+    "continue": "continuar",
+    "resume": "continuar la postulación guiada",
+    "urls": {
+      "primary": "url de la oferta",
+      "secondary": "segunda url (opcional)",
+      "secondaryHint": "por ejemplo la página de empleo de la empresa para una oferta vista en linkedin. suele incluir las preguntas del formulario de postulación.",
+      "fetch": "recuperar la oferta",
+      "pasteInstead": "saltar, pego yo la descripción"
+    },
+    "fetch": {
+      "fetching": "recuperando la oferta…",
+      "found": "descripción encontrada ({{count}} caracteres)",
+      "notFound": "no encontrada: {{error}}",
+      "questionsFound_one": "{{count}} pregunta en el formulario de postulación",
+      "questionsFound_other": "{{count}} preguntas en el formulario de postulación",
+      "sameText": "las dos fuentes tienen la misma descripción, así que se guarda una sola copia.",
+      "noneFound": "no se pudo leer nada de estos enlaces. pega la descripción en el siguiente paso.",
+      "showText": "mostrar el texto recuperado",
+      "retry": "reintentar"
+    },
+    "review": {
+      "intro": "revisa lo encontrado. cada campo es editable, y al guardar la postulación se crea como borrador.",
+      "jd": "descripción de la oferta",
+      "jdFound": "descripción recuperada ({{count}} caracteres), abre para editarla",
+      "jdPlaceholder": "pega aquí la oferta completa…",
+      "aiHint": "completa los campos a partir de la descripción, incluidos ubicación, tipo de contrato, idioma, salario si se indica y etiquetas, y señala lo que las fuentes contradicen.",
+      "fillWithAi": "completar con la ia integrada",
+      "conflict": "las fuentes no coinciden:",
+      "notes": "conviene revisar",
+      "save": "guardar borrador y continuar",
+      "needsCompanyRole": "empresa y puesto son obligatorios."
+    },
+    "questions": {
+      "intro": "las preguntas de esta postulación. las encontradas en el formulario aparecen listadas; añade más pegando el texto del formulario, capturas o ambos.",
+      "none": "todavía no hay preguntas.",
+      "addQuestion": "añadir una pregunta",
+      "paste": "añadir preguntas del formulario",
+      "pastePlaceholder": "pega aquí las preguntas del formulario, todas las que quieras, o pega o arrastra capturas…",
+      "addImages": "añadir capturas",
+      "removeImage": "quitar captura",
+      "tooManyImages": "como máximo {{count}} capturas a la vez.",
+      "read": "leer las preguntas con la ia integrada",
+      "attachScreenshots_one": "adjunta la captura a tu mensaje junto con este prompt.",
+      "attachScreenshots_other": "adjunta las {{count}} capturas a tu mensaje junto con este prompt.",
+      "skip": "saltar, no hay preguntas",
+      "answer": "responder las preguntas",
+      "editQuestions": "editar las preguntas",
+      "aiNeeded_one": "{{count}} pregunta no tiene respuesta del formulario, tu perfil ni tu banco de preguntas.",
+      "aiNeeded_other": "{{count}} preguntas no tienen respuesta del formulario, tu perfil ni tu banco de preguntas.",
+      "generate_one": "responder {{count}} pregunta con la ia integrada",
+      "generate_other": "responder {{count}} preguntas con la ia integrada",
+      "required": "obligatoria",
+      "yes": "sí",
+      "no": "no",
+      "source": {
+        "form": "del formulario",
+        "profile": "de tu perfil",
+        "bank": "de tu banco de preguntas: {{key}}",
+        "ai": "ia"
+      },
+      "warning": {
+        "range": "la pregunta pide un rango, la respuesta es una sola cifra",
+        "yesNo": "la pregunta espera sí o no",
+        "choice": "la respuesta no es una de las opciones del formulario",
+        "empty": "obligatoria, todavía vacía"
+      },
+      "bank": {
+        "label": "guardar en el banco de preguntas:",
+        "new": "como pregunta nueva",
+        "phrasing": "como otra forma de preguntar {{key}}",
+        "skip": "no guardar"
+      },
+      "setSalary": "poner también el salario de esta postulación en “{{salary}}”",
+      "save": "guardar respuestas y continuar"
+    },
+    "letter": {
+      "intro": "la carta de presentación, guardada con la postulación. sáltala si la postulación no la pide.",
+      "noField": "el formulario de postulación no tiene campo para la carta, así que probablemente puedes saltarla.",
+      "skip": "saltar, sin carta"
+    },
+    "submit": {
+      "details": "datos guardados",
+      "questions_one": "{{count}} pregunta respondida",
+      "questions_other": "{{count}} preguntas respondidas",
+      "noQuestions": "sin preguntas",
+      "letterSaved": "carta guardada",
+      "letterSkipped": "carta saltada",
+      "letterMissing": "sin carta escrita",
+      "pdf": "pdf generado",
+      "noPdf": "sin pdf",
+      "openForm": "abrir el formulario de postulación",
+      "question": "¿enviaste la postulación?",
+      "notYet": "todavía no, mantener como borrador",
+      "applied": "sí, la envié",
+      "appliedHint": "\"sí\" pone el estado en enviada, con la fecha de hoy. \"todavía no\" mantiene el borrador, que se reabre aquí."
+    },
+    "ai": {
+      "working": "procesando…",
+      "copyPrompt": "copiar un prompt para mi ia",
+      "apply": "usar esta respuesta",
+      "pastePlaceholder": "pega aquí la respuesta…"
+    }
   },
   "settings": {
     "title": "ajustes",

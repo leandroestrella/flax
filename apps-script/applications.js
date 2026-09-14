@@ -184,6 +184,31 @@ function parseNumber(v) {
   return isNaN(n) ? null : n
 }
 
+/**
+ * The salary asked is free text ("$75,000–85,000 USD gross annual"), but
+ * older rows hold a bare number — both read back as a string.
+ * @param {*} v
+ * @return {string}
+ */
+function cellToSalaryText(v) {
+  return cellToString(v).replace(/^'/, '')
+}
+
+/**
+ * A plain number stays a number (sortable, and what older rows already
+ * hold). Anything else is written with a leading apostrophe, which Sheets
+ * treats as "store this as text" — without it, a value like "3/4" or
+ * "45-55" can be silently turned into a date on write.
+ * @param {*} text
+ * @return {string|number}
+ */
+function salaryTextToCell(text) {
+  var s = text === null || text === undefined ? '' : String(text).trim()
+  if (!s) return ''
+  if (/^\d+(\.\d+)?$/.test(s)) return Number(s)
+  return "'" + s
+}
+
 /** Splits a comma-separated cell into a trimmed, non-empty array. */
 function splitMulti(v) {
   var s = cellToString(v)
@@ -296,7 +321,7 @@ function mapRowToApplication(row, headerIndex) {
     location: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.location)),
     workMode: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.workMode)),
     contractType: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.contractType)),
-    salaryAsked: parseNumber(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryAsked)),
+    salaryAsked: cellToSalaryText(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryAsked)),
     salaryCurrency: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryCurrency)),
     salaryPeriod: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.salaryPeriod)),
     nextActionDate: cellToDateString(cell(row, headerIndex, APPLICATIONS_COLUMNS.nextActionDate)),
@@ -330,7 +355,7 @@ function applicationToCells(app) {
   out[APPLICATIONS_COLUMNS.location] = app.location || ''
   out[APPLICATIONS_COLUMNS.workMode] = app.workMode || ''
   out[APPLICATIONS_COLUMNS.contractType] = app.contractType || ''
-  out[APPLICATIONS_COLUMNS.salaryAsked] = app.salaryAsked == null ? '' : app.salaryAsked
+  out[APPLICATIONS_COLUMNS.salaryAsked] = salaryTextToCell(app.salaryAsked)
   out[APPLICATIONS_COLUMNS.salaryCurrency] = app.salaryCurrency || ''
   out[APPLICATIONS_COLUMNS.salaryPeriod] = app.salaryPeriod || ''
   out[APPLICATIONS_COLUMNS.nextActionDate] = app.nextActionDate || ''
@@ -361,7 +386,7 @@ function normalizeApplicationInput(input) {
     location: input.location || '',
     workMode: input.workMode || '',
     contractType: input.contractType || '',
-    salaryAsked: input.salaryAsked == null ? null : Number(input.salaryAsked),
+    salaryAsked: input.salaryAsked == null ? '' : String(input.salaryAsked).trim(),
     salaryCurrency: input.salaryCurrency || '',
     salaryPeriod: input.salaryPeriod || '',
     nextActionDate: input.nextActionDate || '',

@@ -15,7 +15,7 @@ const APP: Application = {
   location: 'Remote',
   workMode: 'Remote',
   contractType: 'Full-time',
-  salaryAsked: 95000,
+  salaryAsked: '95000',
   salaryCurrency: 'EUR',
   salaryPeriod: 'Year',
   nextActionDate: '2026-09-10',
@@ -69,14 +69,23 @@ describe('toManagedFields', () => {
       language: 'en',
       urlSecondary: 'https://example.com/careers',
       outcomeReason: 'still open',
-      salaryAsked: 95000,
+      salaryAsked: '95,000 EUR per year',
+      salaryCurrency: 'EUR',
       salaryPeriod: 'Year',
       tags: ['product', 'b2b'],
     })
   })
 
-  it('reads a blank salary as null rather than zero', () => {
-    expect(toManagedFields(EMPTY_FORM).salaryAsked).toBeNull()
+  it('keeps a blank salary blank, with no currency or period', () => {
+    expect(toManagedFields(EMPTY_FORM)).toMatchObject({ salaryAsked: '', salaryCurrency: '', salaryPeriod: '' })
+  })
+
+  it('stores salary as the text typed, deriving currency and period from it', () => {
+    expect(toManagedFields({ ...EMPTY_FORM, salaryAsked: ' $75,000–85,000 USD gross annual ' })).toMatchObject({
+      salaryAsked: '$75,000–85,000 USD gross annual',
+      salaryCurrency: 'USD',
+      salaryPeriod: 'Year',
+    })
   })
 
   it('drops empty tags', () => {

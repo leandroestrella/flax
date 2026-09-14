@@ -17,6 +17,9 @@ const {
   formatEvidence_,
   formatQuestion_,
   parseAnswers_,
+  validateImages_,
+  geminiUserParts_,
+  anthropicUserContent_,
 } = require('./generate.js')
 
 /** A minimal PropertiesService.Properties fake — just enough for isConfigured/call to read from. */
@@ -165,4 +168,32 @@ test('parseAnswers_ throws when the answers array is missing', () => {
 
 test('parseAnswers_ throws when the answer count does not match', () => {
   assert.throws(() => parseAnswers_('{"answers": ["a"]}', 2), /expected 2/)
+})
+
+test('buildSystemPrompt_ tells the model not to guess personal facts', () => {
+  assert.match(buildSystemPrompt_('', {}, ''), /empty string "" instead of guessing/)
+})
+
+test('formatQuestion_ adds the answer-shape hint when present', () => {
+  assert.equal(formatQuestion_({ text: 'Do you live in USA?', hint: 'answer exactly "Yes" or "No"', fewShot: [] }, 0), '1. Do you live in USA?\n   (answer exactly "Yes" or "No")')
+})
+
+test('validateImages_ accepts base64 png/jpeg and rejects bad input', () => {
+  assert.deepEqual(validateImages_(undefined), [])
+  assert.deepEqual(validateImages_([{ mimeType: 'IMAGE/PNG', data: 'iVBORw0KGgo=' }]), [{ mimeType: 'image/png', data: 'iVBORw0KGgo=' }])
+  assert.throws(() => validateImages_({}), /must be an array/)
+  assert.throws(() => validateImages_([{ mimeType: 'application/pdf', data: 'AAAA' }]), /unsupported type/)
+  assert.throws(() => validateImages_([{ mimeType: 'image/png', data: 'not base64!' }]), /base64/)
+  assert.throws(() => validateImages_(new Array(9).fill({ mimeType: 'image/png', data: 'AAAA' })), /At most 8/)
+})
+
+test('image parts: Gemini puts images before the text, Anthropic keeps a plain string without images', () => {
+  const images = [{ mimeType: 'image/jpeg', data: 'AAAA' }]
+  assert.deepEqual(geminiUserParts_('extract', images), [{ inline_data: { mime_type: 'image/jpeg', data: 'AAAA' } }, { text: 'extract' }])
+  assert.deepEqual(geminiUserParts_('extract', []), [{ text: 'extract' }])
+  assert.equal(anthropicUserContent_('extract', []), 'extract')
+  assert.deepEqual(anthropicUserContent_('extract', images), [
+    { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: 'AAAA' } },
+    { type: 'text', text: 'extract' },
+  ])
 })

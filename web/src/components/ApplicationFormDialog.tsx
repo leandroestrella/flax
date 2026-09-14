@@ -22,7 +22,6 @@ import {
   APPLICATION_STATUSES,
   CONTRACT_TYPES,
   CV_LANGUAGES,
-  SALARY_PERIODS,
   TERMINAL_STATUSES,
   WORK_MODES,
   type Application,
@@ -232,29 +231,10 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
               <FieldLabel htmlFor="salaryAsked" label={t('field.salary')} help={t('help.salary')} />
               <Input
                 id="salaryAsked"
-                type="number"
                 value={form.salaryAsked}
                 onChange={(e) => set('salaryAsked', e.target.value)}
+                placeholder={t('field.salaryPlaceholder')}
               />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="salaryCurrency" label={t('field.currency')} help={t('help.currency')} />
-              <Input id="salaryCurrency" value={form.salaryCurrency} onChange={(e) => set('salaryCurrency', e.target.value)} placeholder="EUR" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="salaryPeriod" label={t('field.salaryPeriod')} help={t('help.salaryPeriod')} />
-              <Select value={form.salaryPeriod} onValueChange={(v) => set('salaryPeriod', v)}>
-                <SelectTrigger id="salaryPeriod" className="w-full">
-                  <SelectValue placeholder={t('field.salaryPeriod')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {SALARY_PERIODS.map((p) => (
-                    <SelectItem key={p} value={p}>
-                      {t(`salaryPeriod.${p}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="appliedAt" label={t('field.appliedAt')} help={t('help.appliedAt')} />

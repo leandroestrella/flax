@@ -27,7 +27,7 @@ function app(overrides: Partial<Application> = {}): Application {
     location: '',
     workMode: '',
     contractType: '',
-    salaryAsked: null,
+    salaryAsked: '',
     salaryCurrency: '',
     salaryPeriod: '',
     nextActionDate: '',

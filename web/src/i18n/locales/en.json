@@ -161,7 +161,8 @@
     "tags": "tags",
     "mdPath": "markdown file",
     "pdfPaths": "pdf files",
-    "createdAt": "created on"
+    "createdAt": "created on",
+    "salaryPlaceholder": "e.g. €55,000–65,000 gross annual"
   },
   "help": {
     "about": "about {{field}}",
@@ -184,7 +185,7 @@
     "location": "where the job is, as the posting states it. free text.",
     "workMode": "remote, hybrid or on-site. free text, so keep to the same wording every time or the entries stop being comparable.",
     "contractType": "full-time, part-time, contract, freelance. free text — pick a wording and reuse it.",
-    "salary": "the number you asked for, not what they offered. leave it blank if it never came up.",
+    "salary": "what you asked for, written the way you said it: a figure or a range, with the currency and per year / month / day. leave it blank if it never came up.",
     "currency": "three-letter code: eur, gbp, usd.",
     "salaryPeriod": "what the number is per — year, month or day. the same figure means very different things across the three.",
     "appliedAt": "the day you sent it.",
@@ -199,7 +200,8 @@
   "salaryPeriod": {
     "Year": "per year",
     "Month": "per month",
-    "Day": "per day"
+    "Day": "per day",
+    "Hour": "per hour"
   },
   "stats": {
     "title": "stats",
@@ -220,7 +222,8 @@
     "byLanguage": "by language",
     "unspecified": "not set",
     "salary": "salary asked",
-    "salaryMedian": "median {{median}}"
+    "salaryMedian": "median {{median}}",
+    "excludedFromSalary": "{{count}} salary answer(s) with no number in them aren't counted."
   },
   "activity": {
     "title": "activity",

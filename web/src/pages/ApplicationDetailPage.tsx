@@ -17,6 +17,7 @@ import { readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { CoverLetterSection } from '@/components/CoverLetterSection'
+import { salaryDisplayText } from '@/lib/salary'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
 import { ScreeningQASection } from '@/components/ScreeningQASection'
@@ -183,16 +184,7 @@ export function ApplicationDetailPage() {
     setMdEditing(false)
   }
 
-  const salary =
-    application.salaryAsked == null
-      ? ''
-      : [
-          application.salaryAsked.toLocaleString(),
-          application.salaryCurrency,
-          application.salaryPeriod ? t(`salaryPeriod.${application.salaryPeriod}`) : '',
-        ]
-          .filter(Boolean)
-          .join(' ')
+  const salary = salaryDisplayText(application)
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">

@@ -16,6 +16,7 @@
 import { GHOSTING_ELIGIBLE_STATUSES, isGhostingSuggested } from '@/lib/activity'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'
 import type { Application, ApplicationStatus, AppSettings, Interview } from '@/api/types'
+import { parseSalaryText } from '@/lib/salary'
 
 export interface StatusCount {
   status: ApplicationStatus
@@ -65,6 +66,8 @@ export interface Stats {
   totalInterviews: number
   byLanguage: CategoryCount[]
   salary: SalaryGroup[]
+  /** Applications whose salary text has no number to read. */
+  excludedFromSalary: number
 }
 
 function median(sorted: number[]): number {
@@ -145,12 +148,21 @@ export function computeStats(
 
   const byLanguage = countBy(applications, (a) => a.language)
 
+  // Salary is free text: each one is parsed back into numbers, and a range
+  // counts at its low end so it compares with the single figures older
+  // applications stored. Text with no number in it is counted, not guessed.
   const salaryGroups = new Map<string, number[]>()
+  let excludedFromSalary = 0
   for (const app of applications) {
-    if (app.salaryAsked === null || !isFinite(app.salaryAsked)) continue
-    const key = `${app.salaryCurrency || '?'}/${app.salaryPeriod || '?'}`
+    if (!String(app.salaryAsked ?? '').trim()) continue
+    const parsed = parseSalaryText(app.salaryAsked, { currency: app.salaryCurrency, period: app.salaryPeriod })
+    if (!parsed) {
+      excludedFromSalary++
+      continue
+    }
+    const key = `${parsed.currency || '?'}/${parsed.period || '?'}`
     const list = salaryGroups.get(key) ?? []
-    list.push(app.salaryAsked)
+    list.push(parsed.min)
     salaryGroups.set(key, list)
   }
   const salary: SalaryGroup[] = [...salaryGroups.entries()]
@@ -179,5 +191,6 @@ export function computeStats(
     totalInterviews: interviews.length,
     byLanguage,
     salary,
+    excludedFromSalary,
   }
 }

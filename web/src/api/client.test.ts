@@ -44,7 +44,7 @@ const draftApplication = (over: Partial<NewApplication> = {}): NewApplication =>
   location: '',
   workMode: '',
   contractType: '',
-  salaryAsked: null,
+  salaryAsked: '',
   salaryCurrency: '',
   salaryPeriod: '',
   nextActionDate: '',

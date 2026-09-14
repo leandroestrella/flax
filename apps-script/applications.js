@@ -292,11 +292,7 @@ function mapRowToApplication(row, headerIndex) {
     role: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.role)),
     urlPrimary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlPrimary)),
     urlSecondary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlSecondary)),
-    // `language` is also which stored CV was used; rows written before the two
-    // were merged may only have the old `cv_variant` column filled.
-    language:
-      cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.language)) ||
-      cellToString(cell(row, headerIndex, 'cv_variant')),
+    language: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.language)),
     location: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.location)),
     workMode: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.workMode)),
     contractType: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.contractType)),

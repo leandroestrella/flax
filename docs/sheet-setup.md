@@ -39,9 +39,8 @@ allowlist tab these endpoints are gated behind.
 Dropped from an earlier draft of this schema: `role_category` (tags cover
 it), `source` (readable from the URLs), `recruiter_name` / `recruiter_contact`
 (moved to `Interviews` as `contact_name` / `contact_role` / `contact_email` /
-`contact_phone`). `cv_variant` was merged into `language`, since the two always
-held the same value; a leftover `cv_variant` column is still read as a fallback
-for rows whose `language` is blank, and can be deleted once those are re-saved.
+`contact_phone`), and `cv_variant` (merged into `language`, since the two always
+held the same value).
 
 **The sheet row is the source of truth for existence.** A row with a dead
 `md_path` is a repairable state the app should surface; a file with no row is

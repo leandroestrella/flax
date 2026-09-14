@@ -9,6 +9,7 @@
  * natural gesture is "take me to the ad" rather than "open the record".
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BellIcon, ExternalLinkIcon, GhostIcon, MoreHorizontalIcon } from 'lucide-react'
 import { StatusBadge } from '@/components/StatusBadge'
@@ -55,6 +56,7 @@ export function ApplicationRow({
   onGhost: () => void
 }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const overdue = isOverdue(application.nextActionDate)
   const ghostingSuggested = isGhostingSuggested(application, interviews, settings)
   // Suppressed once the harder ghosting suggestion is already showing — no need for two badges saying the same thing at different volumes.
@@ -155,6 +157,11 @@ export function ApplicationRow({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
             <DropdownMenuItem onSelect={onEdit}>{t('row.edit')}</DropdownMenuItem>
+            {application.status === 'Draft' && (
+              <DropdownMenuItem onSelect={() => void navigate(`/applications/guided?id=${encodeURIComponent(application.id)}`)}>
+                {t('guided.resume')}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem variant="destructive" onSelect={onDelete}>
               {t('row.delete')}
             </DropdownMenuItem>

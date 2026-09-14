@@ -24,7 +24,6 @@ function app(overrides: Partial<Application> = {}): Application {
     urlPrimary: '',
     urlSecondary: '',
     language: 'en',
-    cvVariant: 'en',
     location: '',
     workMode: '',
     contractType: '',

@@ -48,17 +48,17 @@ interface Props {
   onUpdate: (id: string, patch: ApplicationPatch) => Promise<unknown>
 }
 
-/** A Select can't hold an empty-string item value (Radix), so "no CV picked" needs its own sentinel. */
-const NO_CV = '__none__'
+/** A Select can't hold an empty-string item value (Radix), so "no language picked" needs its own sentinel. */
+const NO_LANGUAGE = '__none__'
 
 export function ApplicationFormDialog({ open, onOpenChange, application, onCreate, onUpdate }: Props) {
   const { t } = useTranslation()
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // Only CV languages that actually have content are offered — a language
-  // with nothing stored isn't a real choice, and letting cv_variant name one
-  // would let the generator later quote a document that doesn't exist.
+  // An application's language is also which stored CV it used, so only
+  // languages with a CV actually stored are offered — naming one with nothing
+  // there would let the generator later quote a document that doesn't exist.
   const [availableCvLanguages, setAvailableCvLanguages] = useState<CvLanguage[]>([])
 
   useEffect(() => {
@@ -70,6 +70,12 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
       )
     }
   }, [open, application])
+
+  // Keeps a stored value selectable even when its CV has since been emptied.
+  const languageOptions =
+    form.language && !availableCvLanguages.includes(form.language as CvLanguage)
+      ? [...availableCvLanguages, form.language]
+      : availableCvLanguages
 
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((prev) => ({ ...prev, [key]: value }))
@@ -141,7 +147,23 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
             </div>
             <div className="flex flex-col gap-1.5">
               <FieldLabel htmlFor="language" label={t('field.language')} help={t('help.language')} />
-              <Input id="language" value={form.language} onChange={(e) => set('language', e.target.value)} placeholder="en" />
+              <Select
+                value={form.language || NO_LANGUAGE}
+                onValueChange={(v) => set('language', v === NO_LANGUAGE ? '' : v)}
+                disabled={languageOptions.length === 0}
+              >
+                <SelectTrigger id="language" className="w-full">
+                  <SelectValue placeholder={t('form.noCvStored')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={NO_LANGUAGE}>{t('form.noLanguage')}</SelectItem>
+                  {languageOptions.map((lang) => (
+                    <SelectItem key={lang} value={lang}>
+                      {lang}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
             {/* Only shown once it's actually relevant — a real, always-labeled
                 field like every other one here, not hidden behind a link
@@ -164,26 +186,6 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
                 </div>
               </>
             )}
-            <div className="flex flex-col gap-1.5">
-              <FieldLabel htmlFor="cvVariant" label={t('field.cvVariant')} help={t('help.cvVariant')} />
-              <Select
-                value={form.cvVariant || NO_CV}
-                onValueChange={(v) => set('cvVariant', v === NO_CV ? '' : v)}
-                disabled={availableCvLanguages.length === 0}
-              >
-                <SelectTrigger id="cvVariant" className="w-full">
-                  <SelectValue placeholder={t('form.noCvStored')} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_CV}>{t('form.noCvVariant')}</SelectItem>
-                  {availableCvLanguages.map((lang) => (
-                    <SelectItem key={lang} value={lang}>
-                      {lang}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
             <div className="col-span-2 flex flex-col gap-1.5">
               <FieldLabel htmlFor="urlPrimary" label={t('field.url')} help={t('help.url')} />
               <Input id="urlPrimary" type="url" value={form.urlPrimary} onChange={(e) => set('urlPrimary', e.target.value)} />

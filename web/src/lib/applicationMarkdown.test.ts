@@ -12,7 +12,6 @@ const APP: Application = {
   urlPrimary: 'https://example.com/jobs/northwind-pm',
   urlSecondary: 'https://example.com/careers',
   language: 'en',
-  cvVariant: 'en',
   location: 'Remote',
   workMode: 'Remote',
   contractType: 'Full-time',
@@ -85,7 +84,7 @@ describe('buildApplicationMarkdown', () => {
       ...APP,
       urlSecondary: '',
       appliedAt: '',
-      cvVariant: '',
+      language: '',
       tags: [],
     }
     const md = buildApplicationMarkdown(bare, [])

@@ -152,6 +152,15 @@ test('mapRowToApplication falls back to the first status for an invalid/blank st
   assert.equal(mapRowToApplication(row, headerIndex).status, STATUSES[0])
 })
 
+test('mapRowToApplication reads language from a legacy cv_variant column when language is blank', () => {
+  const header = APPLICATIONS_HEADER.concat('cv_variant')
+  const headerIndex = indexHeaders(header)
+  const legacy = rowFromCells(header, { id: 'APP-4', language: '', cv_variant: 'it' })
+  assert.equal(mapRowToApplication(legacy, headerIndex).language, 'it')
+  const both = rowFromCells(header, { id: 'APP-5', language: 'es', cv_variant: 'it' })
+  assert.equal(mapRowToApplication(both, headerIndex).language, 'es')
+})
+
 test('withOutcomeAtDefault stamps today when a patch moves status into a terminal state', () => {
   const current = normalizeApplicationInput({ company: 'Acme', role: 'PM', status: 'Interviewing' })
   const patch = { status: 'Rejected' }

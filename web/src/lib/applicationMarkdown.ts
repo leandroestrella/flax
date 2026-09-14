@@ -54,7 +54,7 @@ export function buildApplicationMarkdown(application: Application, interviews: I
 
   const appliedLines: string[] = []
   if (application.appliedAt) appliedLines.push(`Applied on ${application.appliedAt}`)
-  if (application.cvVariant) appliedLines.push(`CV: ${application.cvVariant}`)
+  if (application.language) appliedLines.push(`CV: ${application.language}`)
   if (appliedLines.length > 0) lines.push(...withHardBreaks(appliedLines), '')
 
   if (interviews.length > 0) {

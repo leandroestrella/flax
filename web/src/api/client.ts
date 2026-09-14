@@ -22,6 +22,7 @@ import {
   MOCK_QUESTIONS,
   MOCK_VOICE,
   MOCK_CVS,
+  mockJobPosting,
 } from './mock'
 import {
   EMPTY_PROFILE,
@@ -30,18 +31,21 @@ import {
   type Application,
   type ApplicationPatch,
   type AppSettings,
+  type CompleteRequest,
   type CvLanguage,
   type EvidenceItem,
   type GeneratedPrompt,
   type GenerateRequest,
   type Interview,
   type InterviewPatch,
+  type JobPosting,
   type NewApplication,
   type NewInterview,
   type Profile,
   type QuestionBankEntry,
 } from './types'
 import { defaultAppSettings, todayDateString } from '@/lib/activity'
+import { guidedStatePath, parseGuidedState, type GuidedState } from '@/lib/guidedFlow'
 
 /** Shape of every backend JSON response. */
 type ApiEnvelope<T> = ({ ok: true } & T) | { ok: false; error: string }
@@ -428,6 +432,78 @@ async function mockGenerateAnswers(request: GenerateRequest): Promise<string[]> 
     () =>
       '(sample answer — no model was called. with a key configured, the generated answer appears here: written in your voice, drawn from your evidence, and consistent with how you have answered before.)',
   )
+}
+
+/**
+ * One model call with a prompt the client assembled itself, returning the
+ * raw text — for the guided flow's extraction steps, whose replies aren't
+ * one string per question and may come from screenshots. Needs a provider
+ * key server-side, same as `generateAnswers`.
+ */
+export async function completePrompt(request: CompleteRequest): Promise<string> {
+  if (servingMock()) return mockComplete(request)
+  const data = await post<{ text: string }>({ action: 'complete', ...request })
+  return data.text
+}
+
+/**
+ * Mock mode has no model, so the extraction steps get a reply of the right
+ * shape: the sample posting's fields, or each line of the pasted form that
+ * ends in a question mark (plus one invented question per screenshot).
+ */
+async function mockComplete(request: CompleteRequest): Promise<string> {
+  await new Promise((resolve) => setTimeout(resolve, 300))
+  if (request.purpose === 'questions') {
+    const section = request.user.split('Application form text:\n')[1]?.split('\n\nExtract every question')[0] ?? ''
+    const fromText = section
+      .split('\n')
+      .map((line) => line.replace(/^\s*(\d+[.)]|[-*•])\s*/, '').trim())
+      .filter((line) => line.endsWith('?'))
+    const fromImages = (request.images ?? []).map((_, i) => `(sample) question read from screenshot ${i + 1}?`)
+    return JSON.stringify({
+      questions: [...fromText, ...fromImages].map((question) => ({ question, type: 'short', options: [], answer: '' })),
+    })
+  }
+  const sample = mockJobPosting('https://example.com')
+  return JSON.stringify({
+    company: sample.company,
+    role: sample.title,
+    location: 'Lisbon, Portugal (hybrid)',
+    workMode: 'Hybrid',
+    contractType: 'Full-time',
+    language: 'en',
+    salary: '',
+    tags: ['product management', 'logistics', 'routing', 'b2b saas'],
+    notes: ['(sample) the listing says Lisbon, the description also allows remote within Portugal'],
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Job postings — see apps-script/jobFetch.js
+// ---------------------------------------------------------------------------
+
+/** Fetches each job posting URL through the backend's adapters; a URL that can't be read comes back `found: false` with a reason. */
+export async function fetchJobPostings(urls: string[]): Promise<JobPosting[]> {
+  if (servingMock()) {
+    await new Promise((resolve) => setTimeout(resolve, 400))
+    return urls.map(mockJobPosting)
+  }
+  const data = await post<{ postings: JobPosting[] }>({ action: 'fetchJobPostings', urls })
+  return data.postings
+}
+
+// ---------------------------------------------------------------------------
+// Guided application progress (guided/<id>.json) — see lib/guidedFlow.ts
+// ---------------------------------------------------------------------------
+
+/** The guided flow's stored progress for an application, or null when it has none. */
+export async function getGuidedState(applicationId: string): Promise<GuidedState | null> {
+  return parseGuidedState(await readMemoryFile(guidedStatePath(applicationId)), applicationId)
+}
+
+/** Overwrites an application's guided-flow progress. */
+export async function saveGuidedState(state: GuidedState): Promise<void> {
+  await writeMemoryFile(guidedStatePath(state.applicationId), JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2))
 }
 
 // ---------------------------------------------------------------------------

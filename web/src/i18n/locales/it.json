@@ -85,7 +85,23 @@
       "generatingPdf": "generazione…",
       "generateAi": "genera con l'ai",
       "aiHint": "genera solo i paragrafi del corpo dall'annuncio qui sotto, dal tuo profilo e dalle prove — saluto, chiusura e contatti vengono dal modello, non da qui.",
-      "aiJdPlaceholder": "incolla qui l'annuncio di lavoro per una bozza mirata (facoltativo, ma consigliato)"
+      "aiJdPlaceholder": "incolla qui l'annuncio di lavoro per una bozza mirata (facoltativo, ma consigliato)",
+      "evidenceHint": "le prove su cui si basa la bozza. togli quelle che non c'entrano o aggiungine altre.",
+      "removeEvidence": "rimuovi prova",
+      "noEvidence": "nessuna prova selezionata",
+      "addEvidence": "aggiungi una prova",
+      "notePlaceholder": "cosa cambiare nella bozza, per esempio più breve, togli il secondo paragrafo, dì che sono disponibile come freelance",
+      "regenerate": "rigenera con la nota",
+      "voiceOk": "controllo stile: niente da segnalare",
+      "voiceIssues_one": "controllo stile: {{count}} cosa da guardare",
+      "voiceIssues_other": "controllo stile: {{count}} cose da guardare",
+      "issue": {
+        "emDash": "lineetta lunga: “{{match}}”",
+        "banned": "“{{match}}” è tra le parole vietate (al suo posto: {{suggestion}})",
+        "negativeParallelism": "parallelismo negativo: “{{match}}”",
+        "inflation": "frase gonfiata: “{{match}}”",
+        "unsupportedTerm": "“{{match}}” è nell'annuncio ma non nel tuo cv, profilo o nelle prove"
+      }
     }
   },
   "interview": {
@@ -275,19 +291,120 @@
   },
   "guided": {
     "title": "candidatura guidata",
-    "intro": "incolla un annuncio di lavoro, poi eventualmente le domande di selezione del modulo di candidatura — ogni passaggio compila quello che riesce, e tutto resta modificabile prima di creare la scheda.",
-    "step": "passaggio {{step}} di {{total}}",
-    "jobPosting": "annuncio di lavoro",
-    "extract": "estrai",
-    "reviewFields": "controlla quanto trovato prima di creare la candidatura — tutto qui è modificabile.",
-    "next": "avanti",
-    "back": "indietro",
-    "applicationForm": "modulo di candidatura (domande di selezione)",
-    "placeholder": {
-      "applicationForm": "Incolla qui le domande del modulo di candidatura, con le risposte se le hai già compilate…"
+    "intro": "dal link di un annuncio a una candidatura completa: recupera l'annuncio, controlla i dettagli, rispondi alle domande del modulo e scrivi la lettera. tutto resta modificabile, e una bozza riprende da dove l'hai lasciata.",
+    "stepNames": {
+      "1": "annuncio",
+      "2": "recupero",
+      "3": "revisione",
+      "4": "domande",
+      "5": "lettera",
+      "6": "invio"
     },
-    "createApplication": "crea candidatura",
-    "needsCompanyRole": "azienda e ruolo sono obbligatori."
+    "loading": "caricamento…",
+    "notFound": "questa candidatura non esiste più.",
+    "back": "indietro",
+    "continue": "continua",
+    "resume": "continua la candidatura guidata",
+    "urls": {
+      "primary": "url dell'annuncio",
+      "secondary": "secondo url (facoltativo)",
+      "secondaryHint": "per esempio la pagina lavora con noi dell'azienda per un annuncio trovato su linkedin. spesso contiene le domande del modulo di candidatura.",
+      "fetch": "recupera l'annuncio",
+      "pasteInstead": "salta, incollo io la descrizione"
+    },
+    "fetch": {
+      "fetching": "recupero dell'annuncio…",
+      "found": "descrizione trovata ({{count}} caratteri)",
+      "notFound": "non trovato: {{error}}",
+      "questionsFound_one": "{{count}} domanda nel modulo di candidatura",
+      "questionsFound_other": "{{count}} domande nel modulo di candidatura",
+      "sameText": "le due fonti hanno la stessa descrizione, quindi ne viene tenuta una sola copia.",
+      "noneFound": "non è stato possibile leggere nulla da questi link. incolla la descrizione nel passaggio successivo.",
+      "showText": "mostra il testo recuperato",
+      "retry": "riprova"
+    },
+    "review": {
+      "intro": "controlla quanto trovato. ogni campo è modificabile, e salvando la candidatura viene creata come bozza.",
+      "jd": "descrizione dell'annuncio",
+      "jdFound": "descrizione recuperata ({{count}} caratteri), apri per modificarla",
+      "jdPlaceholder": "incolla qui l'annuncio completo…",
+      "aiHint": "compila i campi dalla descrizione, compresi sede, tipo di contratto, lingua, stipendio se indicato e tag, e segnala le contraddizioni tra le fonti.",
+      "fillWithAi": "compila con l'ai integrata",
+      "conflict": "le fonti non concordano:",
+      "notes": "da verificare",
+      "save": "salva la bozza e continua",
+      "needsCompanyRole": "azienda e ruolo sono obbligatori."
+    },
+    "questions": {
+      "intro": "le domande di questa candidatura. quelle trovate nel modulo sono elencate; aggiungine altre incollando il testo del modulo, screenshot o entrambi.",
+      "none": "ancora nessuna domanda.",
+      "addQuestion": "aggiungi una domanda",
+      "paste": "aggiungi domande dal modulo",
+      "pastePlaceholder": "incolla qui le domande del modulo, quante vuoi, oppure incolla o trascina degli screenshot…",
+      "addImages": "aggiungi screenshot",
+      "removeImage": "rimuovi screenshot",
+      "tooManyImages": "al massimo {{count}} screenshot alla volta.",
+      "read": "leggi le domande con l'ai integrata",
+      "attachScreenshots_one": "allega lo screenshot al messaggio insieme a questo prompt.",
+      "attachScreenshots_other": "allega i {{count}} screenshot al messaggio insieme a questo prompt.",
+      "skip": "salta, nessuna domanda",
+      "answer": "rispondi alle domande",
+      "editQuestions": "modifica le domande",
+      "aiNeeded_one": "{{count}} domanda non ha risposta dal modulo, dal profilo o dalla banca domande.",
+      "aiNeeded_other": "{{count}} domande non hanno risposta dal modulo, dal profilo o dalla banca domande.",
+      "generate_one": "rispondi a {{count}} domanda con l'ai integrata",
+      "generate_other": "rispondi a {{count}} domande con l'ai integrata",
+      "required": "obbligatoria",
+      "yes": "sì",
+      "no": "no",
+      "source": {
+        "form": "dal modulo",
+        "profile": "dal tuo profilo",
+        "bank": "dalla banca domande: {{key}}",
+        "ai": "ai"
+      },
+      "warning": {
+        "range": "la domanda chiede una forchetta, la risposta è una cifra sola",
+        "yesNo": "la domanda si aspetta sì o no",
+        "choice": "la risposta non è tra le opzioni del modulo",
+        "empty": "obbligatoria, ancora vuota"
+      },
+      "bank": {
+        "label": "salva nella banca domande:",
+        "new": "come nuova domanda",
+        "phrasing": "come altro modo di chiedere {{key}}",
+        "skip": "non salvare"
+      },
+      "setSalary": "imposta anche lo stipendio di questa candidatura a “{{salary}}”",
+      "save": "salva le risposte e continua"
+    },
+    "letter": {
+      "intro": "la lettera di presentazione, salvata con la candidatura. saltala se la candidatura non la richiede.",
+      "noField": "il modulo di candidatura non ha un campo per la lettera, quindi probabilmente puoi saltarla.",
+      "skip": "salta, nessuna lettera"
+    },
+    "submit": {
+      "details": "dettagli salvati",
+      "questions_one": "{{count}} domanda con risposta",
+      "questions_other": "{{count}} domande con risposta",
+      "noQuestions": "nessuna domanda",
+      "letterSaved": "lettera salvata",
+      "letterSkipped": "lettera saltata",
+      "letterMissing": "nessuna lettera scritta",
+      "pdf": "pdf generato",
+      "noPdf": "nessun pdf",
+      "openForm": "apri il modulo di candidatura",
+      "question": "hai inviato la candidatura?",
+      "notYet": "non ancora, tienila in bozza",
+      "applied": "sì, l'ho inviata",
+      "appliedHint": "\"sì\" imposta lo stato a inviata, con la data di oggi. \"non ancora\" tiene la bozza, che si riapre qui."
+    },
+    "ai": {
+      "working": "elaborazione…",
+      "copyPrompt": "copia un prompt per la mia ai",
+      "apply": "usa questa risposta",
+      "pastePlaceholder": "incolla qui la risposta…"
+    }
   },
   "settings": {
     "title": "impostazioni",

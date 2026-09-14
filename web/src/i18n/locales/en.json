@@ -85,7 +85,23 @@
       "generatingPdf": "generating…",
       "generateAi": "generate with ai",
       "aiHint": "drafts just the body paragraphs from the job description below, your profile and evidence — the salutation, sign-off and contact details come from the template, not this.",
-      "aiJdPlaceholder": "paste the job description here for a tailored draft (optional, but recommended)"
+      "aiJdPlaceholder": "paste the job description here for a tailored draft (optional, but recommended)",
+      "evidenceHint": "proof points the draft draws on. remove any that don't fit, or add others.",
+      "removeEvidence": "remove proof point",
+      "noEvidence": "no proof points selected",
+      "addEvidence": "add a proof point",
+      "notePlaceholder": "what to change in the draft, e.g. shorter, drop the second paragraph, mention I'm available as a contractor",
+      "regenerate": "regenerate with the note",
+      "voiceOk": "voice check: nothing flagged",
+      "voiceIssues_one": "voice check: {{count}} thing to look at",
+      "voiceIssues_other": "voice check: {{count}} things to look at",
+      "issue": {
+        "emDash": "em dash: “{{match}}”",
+        "banned": "“{{match}}” is on the banned list (instead: {{suggestion}})",
+        "negativeParallelism": "negative parallelism: “{{match}}”",
+        "inflation": "inflated phrase: “{{match}}”",
+        "unsupportedTerm": "“{{match}}” is in the job description but not in your cv, profile or evidence"
+      }
     }
   },
   "interview": {
@@ -275,19 +291,120 @@
   },
   "guided": {
     "title": "guided application",
-    "intro": "paste a job posting, then optionally an application form's screening questions — each step fills in what it can, and everything stays editable before you create the record.",
-    "step": "step {{step}} of {{total}}",
-    "jobPosting": "job posting",
-    "extract": "extract",
-    "reviewFields": "check what was found before creating the application — everything here is editable.",
-    "next": "next",
-    "back": "back",
-    "applicationForm": "application form (screening questions)",
-    "placeholder": {
-      "applicationForm": "Paste the application form's questions here, with answers if you already filled them in…"
+    "intro": "from a job posting link to a finished application: fetch the posting, check the details, answer the form's questions and write the letter. everything stays editable, and a draft picks up where you left off.",
+    "stepNames": {
+      "1": "posting",
+      "2": "fetch",
+      "3": "review",
+      "4": "questions",
+      "5": "letter",
+      "6": "submit"
     },
-    "createApplication": "create application",
-    "needsCompanyRole": "company and role are required."
+    "loading": "loading…",
+    "notFound": "that application doesn't exist anymore.",
+    "back": "back",
+    "continue": "continue",
+    "resume": "continue guided application",
+    "urls": {
+      "primary": "job posting url",
+      "secondary": "second url (optional)",
+      "secondaryHint": "e.g. the company's own careers page for a job found on linkedin. it often includes the application form's questions.",
+      "fetch": "fetch the posting",
+      "pasteInstead": "skip, i'll paste the description"
+    },
+    "fetch": {
+      "fetching": "fetching the posting…",
+      "found": "job description found ({{count}} characters)",
+      "notFound": "not found: {{error}}",
+      "questionsFound_one": "{{count}} application question in the form",
+      "questionsFound_other": "{{count}} application questions in the form",
+      "sameText": "both sources have the same description, so only one copy is kept.",
+      "noneFound": "nothing could be read from these links. paste the job description in the next step.",
+      "showText": "show the fetched text",
+      "retry": "try again"
+    },
+    "review": {
+      "intro": "check what was found. every field is editable, and saving creates the application as a draft.",
+      "jd": "job description",
+      "jdFound": "fetched description ({{count}} characters), open to edit",
+      "jdPlaceholder": "paste the full job posting here…",
+      "aiHint": "fill in the fields from the job description, including location, contract type, language, salary if stated and tags, and flag anything the sources contradict.",
+      "fillWithAi": "fill in with built-in ai",
+      "conflict": "sources disagree:",
+      "notes": "worth checking",
+      "save": "save draft & continue",
+      "needsCompanyRole": "company and role are required."
+    },
+    "questions": {
+      "intro": "the questions this application asks. questions found in the form are listed; add more by pasting the form's text, screenshots, or both.",
+      "none": "no questions yet.",
+      "addQuestion": "add a question",
+      "paste": "add questions from the form",
+      "pastePlaceholder": "paste the form's questions here, as many as you like, or paste or drop screenshots…",
+      "addImages": "add screenshots",
+      "removeImage": "remove screenshot",
+      "tooManyImages": "at most {{count}} screenshots at a time.",
+      "read": "read the questions with built-in ai",
+      "attachScreenshots_one": "attach the screenshot to your message along with this prompt.",
+      "attachScreenshots_other": "attach the {{count}} screenshots to your message along with this prompt.",
+      "skip": "skip, no questions",
+      "answer": "answer the questions",
+      "editQuestions": "edit the questions",
+      "aiNeeded_one": "{{count}} question has no answer from the form, your profile or your question bank.",
+      "aiNeeded_other": "{{count}} questions have no answer from the form, your profile or your question bank.",
+      "generate_one": "answer {{count}} question with built-in ai",
+      "generate_other": "answer {{count}} questions with built-in ai",
+      "required": "required",
+      "yes": "yes",
+      "no": "no",
+      "source": {
+        "form": "from the form",
+        "profile": "from your profile",
+        "bank": "from your question bank: {{key}}",
+        "ai": "ai"
+      },
+      "warning": {
+        "range": "the question asks for a range, the answer is a single figure",
+        "yesNo": "the question expects yes or no",
+        "choice": "the answer isn't one of the form's options",
+        "empty": "required, still empty"
+      },
+      "bank": {
+        "label": "save to question bank:",
+        "new": "as a new question",
+        "phrasing": "as another way of asking {{key}}",
+        "skip": "don't save"
+      },
+      "setSalary": "also set this application's salary to “{{salary}}”",
+      "save": "save answers & continue"
+    },
+    "letter": {
+      "intro": "the application letter, saved with the application. skip it if the application doesn't ask for one.",
+      "noField": "the application form has no cover letter field, so you can probably skip this.",
+      "skip": "skip, no letter"
+    },
+    "submit": {
+      "details": "details saved",
+      "questions_one": "{{count}} question answered",
+      "questions_other": "{{count}} questions answered",
+      "noQuestions": "no questions",
+      "letterSaved": "letter saved",
+      "letterSkipped": "letter skipped",
+      "letterMissing": "no letter written",
+      "pdf": "pdf generated",
+      "noPdf": "no pdf",
+      "openForm": "open the application form",
+      "question": "did you submit the application?",
+      "notYet": "not yet, keep as draft",
+      "applied": "yes, i applied",
+      "appliedHint": "\"yes\" sets the status to applied, dated today. \"not yet\" keeps the draft, and it reopens here."
+    },
+    "ai": {
+      "working": "working…",
+      "copyPrompt": "copy a prompt for my own ai",
+      "apply": "use this reply",
+      "pastePlaceholder": "paste the reply here…"
+    }
   },
   "settings": {
     "title": "settings",

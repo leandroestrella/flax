@@ -10,10 +10,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeftIcon, CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PencilIcon, TrashIcon, XIcon } from 'lucide-react'
+import { ArrowLeftIcon, CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, PencilIcon, SparklesIcon, TrashIcon, XIcon } from 'lucide-react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
+import { getGuidedState, readApplicationMarkdown, writeApplicationMarkdown } from '@/api/client'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { CoverLetterSection } from '@/components/CoverLetterSection'
@@ -103,6 +103,23 @@ export function ApplicationDetailPage() {
       .then((content) => setMdContent(content || null))
       .finally(() => setMdLoading(false))
   }, [mdPath])
+
+  // A job description stored by the guided flow, so a letter drafted here
+  // later is tailored without pasting the posting again.
+  const [storedJd, setStoredJd] = useState('')
+  const appId = application?.id
+  useEffect(() => {
+    if (!appId) return
+    let cancelled = false
+    getGuidedState(appId)
+      .then((state) => {
+        if (!cancelled) setStoredJd(state?.jd ?? '')
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [appId])
 
   const back = (
     <Link
@@ -201,7 +218,15 @@ export function ApplicationDetailPage() {
           <h1 className="text-2xl leading-tight font-semibold break-words">{application.company}</h1>
           <p className="text-muted-foreground break-words">{application.role}</p>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          {application.status === 'Draft' && (
+            <Button size="sm" variant="outline" asChild>
+              <Link to={`/applications/guided?id=${encodeURIComponent(application.id)}`}>
+                <SparklesIcon />
+                {t('guided.resume')}
+              </Link>
+            </Button>
+          )}
           <Button size="sm" onClick={() => setEditing(true)}>
             <PencilIcon />
             {t('row.edit')}
@@ -338,7 +363,7 @@ export function ApplicationDetailPage() {
 
       <ScreeningQASection application={application} onPatchApplication={update} />
 
-      <CoverLetterSection application={application} onPatchApplication={update} />
+      <CoverLetterSection application={application} onPatchApplication={update} jd={storedJd} />
 
       <ApplicationFormDialog
         open={editing}

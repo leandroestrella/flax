@@ -336,6 +336,16 @@ function questionType(value: unknown, options: string[]): JobQuestionType {
   return type === 'textarea' || type === 'paragraph' ? 'long' : 'short'
 }
 
+/** The question text of an item, whatever the model named the key ("question", "questionText", "label", "title"…). */
+function questionTextOf(record: Record<string, unknown>): string {
+  const direct = asString(record.question ?? record.text ?? record.label ?? record.title ?? record.prompt)
+  if (direct) return direct
+  const nested = asRecord(record.question)
+  if (nested) return questionTextOf(nested)
+  const key = Object.keys(record).find((k) => /question|text|label|title|prompt/i.test(k) && typeof record[k] === 'string')
+  return key ? asString(record[key]) : ''
+}
+
 function toExtractedQuestion(item: unknown): ExtractedQuestion | null {
   if (typeof item === 'string') {
     const question = item.trim()
@@ -343,7 +353,7 @@ function toExtractedQuestion(item: unknown): ExtractedQuestion | null {
   }
   const record = asRecord(item)
   if (!record) return null
-  const question = asString(record.question ?? record.text ?? record.label)
+  const question = questionTextOf(record)
   if (!question) return null
   const options = stringList(record.options)
   const type = questionType(record.type, options)
@@ -360,7 +370,9 @@ export function parseExtractedQuestions(raw: string): ExtractedQuestion[] {
   let parsed = parseJsonReply(raw, 'a JSON list of questions')
   const record = asRecord(parsed)
   if (record) {
+    const listKey = Object.keys(record).find((k) => k !== 'answers' && Array.isArray(record[k]) && /question|item|field/i.test(k))
     if (Array.isArray(record.questions)) parsed = record.questions
+    else if (listKey) parsed = record[listKey]
     else if (Array.isArray(record.answers)) {
       const answers = record.answers
       if (answers.length === 1 && typeof answers[0] === 'string' && /^\s*[[{]/.test(answers[0])) return parseExtractedQuestions(answers[0])

@@ -233,6 +233,12 @@ describe('step 4: extracting questions', () => {
     ])
   })
 
+  it('reads questions whatever the model named the keys', () => {
+    expect(
+      parseExtractedQuestions(JSON.stringify({ formQuestions: [{ questionText: 'Why us?' }, { question: { text: 'Notice period?' } }, { title: 'Start date?' }] })).map((q) => q.question),
+    ).toEqual(['Why us?', 'Notice period?', 'Start date?'])
+  })
+
   it('throws when the reply has no list of questions', () => {
     expect(() => parseExtractedQuestions('no json here')).toThrow(GuidedExtractionError)
     expect(() => parseExtractedQuestions('{"foo": 1}')).toThrow(GuidedExtractionError)

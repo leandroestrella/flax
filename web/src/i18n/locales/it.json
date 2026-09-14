@@ -379,7 +379,13 @@
         "skip": "non salvare"
       },
       "setSalary": "imposta anche lo stipendio di questa candidatura a “{{salary}}”",
-      "save": "salva le risposte e continua"
+      "save": "salva le risposte e continua",
+      "readNone": "nessuna domanda trovata in quanto aggiunto. i campi di contatto (nome, email, linkedin, sito, data di disponibilità) e i caricamenti di file vengono saltati di proposito.",
+      "readAllListed_one": "{{count}} domanda letta, ma è già nell'elenco.",
+      "readAllListed_other": "{{count}} domande lette, ma sono già tutte nell'elenco.",
+      "readAdded_one": "{{count}} domanda aggiunta.",
+      "readAdded_other": "{{count}} domande aggiunte.",
+      "showReply": "mostra la risposta dell'ai"
     },
     "letter": {
       "intro": "la lettera di presentazione, salvata con la candidatura. saltala se la candidatura non la richiede.",

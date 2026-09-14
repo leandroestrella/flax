@@ -35,6 +35,13 @@
 var DEFAULT_ANTHROPIC_MODEL = 'claude-haiku-4-5-20251001'
 var ANTHROPIC_API_VERSION = '2023-06-01'
 var MAX_OUTPUT_TOKENS = 1536
+/**
+ * The `complete` action's budget. Extraction replies list every question of
+ * a form (or every field of a posting) as JSON, and newer Flash models spend
+ * part of the output budget on thinking, so 1536 could cut a long form's
+ * reply off mid-array.
+ */
+var COMPLETE_MAX_OUTPUT_TOKENS = 8192
 
 /**
  * Free-tier-eligible Flash model. Google's free tier is Flash-only and its
@@ -201,6 +208,7 @@ function chooseProvider(configured, hasGeminiKey, hasAnthropicKey) {
  * @typedef {Object} ModelOptions
  * @property {Array<{mimeType: string, data: string}>=} images base64 images sent alongside the user text
  * @property {boolean=} json ask for a JSON-only response where the provider supports it (default true)
+ * @property {number=} maxOutputTokens defaults to MAX_OUTPUT_TOKENS
  */
 
 /** @type {AiTransport} */
@@ -268,8 +276,8 @@ function callGemini_(apiKey, system, user, options) {
       systemInstruction: { parts: [{ text: system }] },
       contents: [{ role: 'user', parts: geminiUserParts_(user, options.images) }],
       generationConfig: jsonWanted_(options)
-        ? { maxOutputTokens: MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' }
-        : { maxOutputTokens: MAX_OUTPUT_TOKENS },
+        ? { maxOutputTokens: options.maxOutputTokens || MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' }
+        : { maxOutputTokens: options.maxOutputTokens || MAX_OUTPUT_TOKENS },
     }),
     muteHttpExceptions: true,
   })
@@ -291,6 +299,9 @@ function callGemini_(apiKey, system, user, options) {
       return part.text || ''
     })
     .join('')
+  if (candidate && candidate.finishReason === 'MAX_TOKENS') {
+    throw new Error('The AI reply was cut off before it finished (output limit reached). Try fewer questions or screenshots at a time.')
+  }
   if (!text) throw new Error('Gemini API returned no text content')
   return text
 }
@@ -312,7 +323,7 @@ function callAnthropic_(apiKey, system, user, options) {
     headers: { 'x-api-key': apiKey, 'anthropic-version': ANTHROPIC_API_VERSION },
     payload: JSON.stringify({
       model: model,
-      max_tokens: MAX_OUTPUT_TOKENS,
+      max_tokens: options.maxOutputTokens || MAX_OUTPUT_TOKENS,
       system: system,
       messages: [{ role: 'user', content: anthropicUserContent_(user, options.images) }],
     }),
@@ -428,7 +439,11 @@ function anthropicUserContent_(user, images) {
 function completeRaw_(input) {
   if (!input || typeof input.user !== 'string' || !input.user.trim()) throw new Error('A prompt is required')
   var images = validateImages_(input.images)
-  return callModel_(String(input.system || ''), input.user, { images: images, json: input.json !== false })
+  return callModel_(String(input.system || ''), input.user, {
+    images: images,
+    json: input.json !== false,
+    maxOutputTokens: COMPLETE_MAX_OUTPUT_TOKENS,
+  })
 }
 
 /**

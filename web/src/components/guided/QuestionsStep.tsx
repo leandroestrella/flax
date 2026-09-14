@@ -85,9 +85,15 @@ export function QuestionsStep(props: Props) {
 
   const extractionPrompt = () => buildQuestionsExtractionPrompt(pasteText, images.length)
 
+  const [readResult, setReadResult] = useState<{ found: number; added: number; reply: string } | null>(null)
+
   function addExtracted(reply: string) {
     const extracted = parseExtractedQuestions(reply)
-    onQuestionsChange(mergeQuestions(questions, extracted))
+    const merged = mergeQuestions(questions, extracted)
+    const added = merged.length - questions.length
+    setReadResult({ found: extracted.length, added, reply })
+    if (added === 0) return
+    onQuestionsChange(merged)
     setPasteText('')
     setImages([])
     onAnswersChange(null)
@@ -189,6 +195,23 @@ export function QuestionsStep(props: Props) {
               onPaste={addExtracted}
               promptNote={images.length ? t('guided.questions.attachScreenshots', { count: images.length }) : undefined}
             />
+            {readResult && (
+              <div className="flex flex-col gap-1 text-xs">
+                <p className={readResult.added > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}>
+                  {readResult.found === 0
+                    ? t('guided.questions.readNone')
+                    : readResult.added === 0
+                      ? t('guided.questions.readAllListed', { count: readResult.found })
+                      : t('guided.questions.readAdded', { count: readResult.added })}
+                </p>
+                {readResult.added === 0 && (
+                  <details>
+                    <summary className="cursor-pointer text-muted-foreground">{t('guided.questions.showReply')}</summary>
+                    <pre className="mt-1 max-h-48 overflow-auto rounded-md bg-muted p-2 whitespace-pre-wrap">{readResult.reply}</pre>
+                  </details>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">

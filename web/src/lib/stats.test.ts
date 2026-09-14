@@ -16,7 +16,6 @@ function app(overrides: Partial<Application> = {}): Application {
     urlPrimary: '',
     urlSecondary: '',
     language: 'en',
-    cvVariant: 'en',
     location: '',
     workMode: '',
     contractType: '',
@@ -155,7 +154,7 @@ describe('computeStats', () => {
     expect(stats.totalInterviews).toBe(2)
   })
 
-  it('groups by language and cv variant, naming missing values as null rather than dropping them', () => {
+  it('groups by language, naming missing values as null rather than dropping them', () => {
     const apps = [
       app({ id: 'A1', language: 'en' }),
       app({ id: 'A2', language: 'en' }),

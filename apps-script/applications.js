@@ -21,7 +21,6 @@ var APPLICATIONS_COLUMNS = {
   urlPrimary: 'url_primary',
   urlSecondary: 'url_secondary',
   language: 'language',
-  cvVariant: 'cv_variant',
   location: 'location',
   workMode: 'work_mode',
   contractType: 'contract_type',
@@ -293,8 +292,11 @@ function mapRowToApplication(row, headerIndex) {
     role: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.role)),
     urlPrimary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlPrimary)),
     urlSecondary: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.urlSecondary)),
-    language: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.language)),
-    cvVariant: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.cvVariant)),
+    // `language` is also which stored CV was used; rows written before the two
+    // were merged may only have the old `cv_variant` column filled.
+    language:
+      cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.language)) ||
+      cellToString(cell(row, headerIndex, 'cv_variant')),
     location: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.location)),
     workMode: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.workMode)),
     contractType: cellToString(cell(row, headerIndex, APPLICATIONS_COLUMNS.contractType)),
@@ -329,7 +331,6 @@ function applicationToCells(app) {
   out[APPLICATIONS_COLUMNS.urlPrimary] = app.urlPrimary || ''
   out[APPLICATIONS_COLUMNS.urlSecondary] = app.urlSecondary || ''
   out[APPLICATIONS_COLUMNS.language] = app.language || ''
-  out[APPLICATIONS_COLUMNS.cvVariant] = app.cvVariant || ''
   out[APPLICATIONS_COLUMNS.location] = app.location || ''
   out[APPLICATIONS_COLUMNS.workMode] = app.workMode || ''
   out[APPLICATIONS_COLUMNS.contractType] = app.contractType || ''
@@ -361,7 +362,6 @@ function normalizeApplicationInput(input) {
     urlPrimary: input.urlPrimary || '',
     urlSecondary: input.urlSecondary || '',
     language: input.language || '',
-    cvVariant: input.cvVariant || '',
     location: input.location || '',
     workMode: input.workMode || '',
     contractType: input.contractType || '',

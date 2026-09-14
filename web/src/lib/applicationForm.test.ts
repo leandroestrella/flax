@@ -12,7 +12,6 @@ const APP: Application = {
   urlPrimary: 'https://example.com/jobs/northwind-pm',
   urlSecondary: 'https://example.com/careers',
   language: 'en',
-  cvVariant: 'en',
   location: 'Remote',
   workMode: 'Remote',
   contractType: 'Full-time',
@@ -29,14 +28,13 @@ const APP: Application = {
 }
 
 describe('toManagedFields', () => {
-  it('carries every field the form asks about, including url_secondary/cv_variant/outcome_reason', () => {
+  it('carries every field the form asks about, including url_secondary/outcome_reason', () => {
     const patch = toManagedFields(toFormState(APP))
     expect(Object.keys(patch).sort()).toEqual(
       [
         'appliedAt',
         'company',
         'contractType',
-        'cvVariant',
         'language',
         'location',
         'nextActionDate',
@@ -68,7 +66,7 @@ describe('toManagedFields', () => {
       status: 'Interviewing',
       company: 'Northwind Robotics',
       contractType: 'Full-time',
-      cvVariant: 'en',
+      language: 'en',
       urlSecondary: 'https://example.com/careers',
       outcomeReason: 'still open',
       salaryAsked: 95000,

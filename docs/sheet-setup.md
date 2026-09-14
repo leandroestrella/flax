@@ -21,8 +21,7 @@ allowlist tab these endpoints are gated behind.
 | `role` | required on create |
 | `url_primary` | job posting link |
 | `url_secondary` | e.g. a company careers page, LinkedIn listing |
-| `language` | the application's language (drives cover-letter template selection later) |
-| `cv_variant` | which CV was used |
+| `language` | the application's language, which is also the stored CV it used (`en` / `it` / `es`) — drives the cover-letter template and the CV the generator quotes |
 | `location` | free text |
 | `work_mode` | e.g. Remote / Hybrid / On-site |
 | `contract_type` | e.g. Full-time / Contract |
@@ -40,7 +39,9 @@ allowlist tab these endpoints are gated behind.
 Dropped from an earlier draft of this schema: `role_category` (tags cover
 it), `source` (readable from the URLs), `recruiter_name` / `recruiter_contact`
 (moved to `Interviews` as `contact_name` / `contact_role` / `contact_email` /
-`contact_phone`).
+`contact_phone`). `cv_variant` was merged into `language`, since the two always
+held the same value; a leftover `cv_variant` column is still read as a fallback
+for rows whose `language` is blank, and can be deleted once those are re-saved.
 
 **The sheet row is the source of truth for existence.** A row with a dead
 `md_path` is a repairable state the app should surface; a file with no row is

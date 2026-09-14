@@ -31,6 +31,8 @@ interface Props {
   onJdChange: (jd: string) => void
   postings: JobPosting[]
   conflicts: FieldConflict[]
+  /** The links look like two different jobs (see `looksLikeDifferentJobs`). */
+  differentJobs: boolean
   notes: string[]
   onNotesChange: (notes: string[]) => void
   saving: boolean
@@ -58,7 +60,7 @@ function EnumSelect({ id, value, values, onChange, label }: { id: string; value:
   )
 }
 
-export function ReviewStep({ form, onFormChange, jd, onJdChange, postings, conflicts, notes, onNotesChange, saving, error, onBack, onSave }: Props) {
+export function ReviewStep({ form, onFormChange, jd, onJdChange, postings, conflicts, differentJobs, notes, onNotesChange, saving, error, onBack, onSave }: Props) {
   const { t } = useTranslation()
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => onFormChange({ ...form, [key]: value })
   const found = postings.some((p) => p.found)
@@ -98,6 +100,12 @@ export function ReviewStep({ form, onFormChange, jd, onJdChange, postings, confl
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t('guided.review.intro')}</p>
+      {differentJobs && (
+        <p className="flex items-start gap-1 rounded-md bg-amber-500/10 p-2.5 text-sm text-amber-800 dark:text-amber-300">
+          <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0" />
+          {t('guided.review.differentJobs')}
+        </p>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="g-jd">{t('guided.review.jd')}</Label>

@@ -174,6 +174,21 @@ export function detectConflicts(postings: JobPosting[]): FieldConflict[] {
   return conflicts
 }
 
+/**
+ * Whether the fetched links look like two different jobs rather than two
+ * views of the same one: their descriptions differ and so does the company
+ * or the job title. Field conflicts alone (a listing location vs. the
+ * description's) are normal for one job; this is the "wrong link pasted"
+ * case, worth stopping on before anything is saved.
+ */
+export function looksLikeDifferentJobs(postings: JobPosting[]): boolean {
+  const merged = mergePostings(postings)
+  if (merged.found.length < 2) return false
+  const distinctDescriptions = !merged.found.every((p) => sameDescription(p.description, merged.found[0].description))
+  const conflicting = new Set(detectConflicts(postings).map((c) => c.field))
+  return distinctDescriptions && (conflicting.has('company') || conflicting.has('role'))
+}
+
 // ---------------------------------------------------------------------------
 // Step 3: application fields
 // ---------------------------------------------------------------------------

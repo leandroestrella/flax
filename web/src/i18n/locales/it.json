@@ -321,7 +321,9 @@
       "sameText": "le due fonti hanno la stessa descrizione, quindi ne viene tenuta una sola copia.",
       "noneFound": "non è stato possibile leggere nulla da questi link. incolla la descrizione nel passaggio successivo.",
       "showText": "mostra il testo recuperato",
-      "retry": "riprova"
+      "retry": "riprova",
+      "differentJobs": "questi link sembrano offerte di lavoro diverse:",
+      "keepOnly": "tieni solo {{job}}"
     },
     "review": {
       "intro": "controlla quanto trovato. ogni campo è modificabile, e salvando la candidatura viene creata come bozza.",
@@ -333,7 +335,8 @@
       "conflict": "le fonti non concordano:",
       "notes": "da verificare",
       "save": "salva la bozza e continua",
-      "needsCompanyRole": "azienda e ruolo sono obbligatori."
+      "needsCompanyRole": "azienda e ruolo sono obbligatori.",
+      "differentJobs": "i link che hai inserito sembrano due offerte diverse, quindi i campi qui sotto le mescolano. torna al passaggio 2 per tenerne una sola, o correggi i campi a mano."
     },
     "questions": {
       "intro": "le domande di questa candidatura. quelle trovate nel modulo sono elencate; aggiungine altre incollando il testo del modulo, screenshot o entrambi.",

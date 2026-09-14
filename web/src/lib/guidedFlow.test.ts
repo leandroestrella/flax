@@ -11,6 +11,7 @@ import {
   detectConflicts,
   fieldsFromPostings,
   jobHeaderLine,
+  looksLikeDifferentJobs,
   mergePostings,
   mergeQuestions,
   newGuidedState,
@@ -113,6 +114,20 @@ describe('step 2: conflicts between sources', () => {
 
   it('reports nothing for a single source', () => {
     expect(detectConflicts([posting()])).toEqual([])
+  })
+
+  it('tells two different jobs apart from two views of the same one', () => {
+    const otherJob = posting({
+      url: 'https://www.linkedin.com/jobs/view/4458889609/',
+      title: 'Junior Product Manager',
+      company: 'ShippyPro',
+      location: 'Milan, Lombardy, Italy',
+      description: 'CALLING FOR: Junior Product Manager. Come build products people love to use. You have around two years of experience shipping consumer features.',
+    })
+    expect(looksLikeDifferentJobs([otherJob, bamboo])).toBe(true)
+    expect(looksLikeDifferentJobs([posting(), bamboo])).toBe(false)
+    expect(looksLikeDifferentJobs([posting({ location: 'Milan' }), bamboo])).toBe(false)
+    expect(looksLikeDifferentJobs([otherJob, posting({ url: 'x', found: false, description: '' })])).toBe(false)
   })
 })
 

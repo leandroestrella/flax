@@ -20,8 +20,13 @@ export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
 /** Terminal states: nothing leaves them, and they're collapsed by default in the list view. */
 export const TERMINAL_STATUSES: ApplicationStatus[] = ['Rejected', 'Withdrawn', 'Ghosted']
 
-/** The unit `salaryAsked` is denominated in. */
-export const SALARY_PERIODS = ['Year', 'Month', 'Day'] as const
+/**
+ * The unit a salary is denominated in. `salaryAsked` itself is free text
+ * ("$75,000–85,000 USD gross annual"); `salaryCurrency`/`salaryPeriod` are
+ * derived from it on save (see `lib/salary.ts`) so the stats can still group
+ * by them, and older rows that stored a bare number keep theirs.
+ */
+export const SALARY_PERIODS = ['Year', 'Month', 'Day', 'Hour'] as const
 
 /** Fixed choices rather than free text, so the same arrangement is never spelled two different ways across applications. */
 export const WORK_MODES = ['Remote', 'Hybrid', 'On-site', 'Other'] as const
@@ -46,7 +51,8 @@ export interface Application {
   location: string
   workMode: string
   contractType: string
-  salaryAsked: number | null
+  /** Free text, exactly as asked — a figure or a range, with its unit. Older rows hold a bare number as text. */
+  salaryAsked: string
   salaryCurrency: string
   salaryPeriod: string
   nextActionDate: string
@@ -225,6 +231,8 @@ export interface FewShotExample {
 /** One question to answer, with the few-shot examples already picked for it client-side. */
 export interface GenerateQuestion {
   text: string
+  /** The answer shape the form expects, e.g. `answer exactly "Yes" or "No"` — see `lib/guidedFlow.ts`'s `questionHint`. */
+  hint?: string
   fewShot: FewShotExample[]
 }
 
@@ -242,4 +250,55 @@ export interface GenerateRequest {
   cv: string
   evidence: EvidenceItem[]
   questions: GenerateQuestion[]
+}
+
+/** An image sent alongside a prompt (a screenshot of an application form), base64 without the data: prefix. */
+export interface PromptImage {
+  mimeType: string
+  data: string
+}
+
+/**
+ * Request body for the `complete` backend action: one model call with a
+ * prompt the client assembled itself, returning the raw text. `purpose` is
+ * only read by mock mode, to answer with a plausible canned reply.
+ */
+export interface CompleteRequest {
+  system: string
+  user: string
+  images?: PromptImage[]
+  json?: boolean
+  purpose?: 'jobFields' | 'questions'
+}
+
+// ---------------------------------------------------------------------------
+// Job postings — see apps-script/jobFetch.js
+// ---------------------------------------------------------------------------
+
+export const JOB_QUESTION_TYPES = ['short', 'long', 'yes_no', 'choice', 'multi', 'date', 'number'] as const
+export type JobQuestionType = (typeof JOB_QUESTION_TYPES)[number]
+
+/** A question from an application form — found by an ATS adapter, or extracted from pasted text/screenshots. */
+export interface JobQuestion {
+  question: string
+  type: JobQuestionType
+  required: boolean
+  options: string[]
+}
+
+/** One fetched job posting URL, as the `fetchJobPostings` action reports it. */
+export interface JobPosting {
+  url: string
+  source: 'bamboohr' | 'greenhouse' | 'lever' | 'ashby' | 'linkedin' | 'generic'
+  found: boolean
+  error: string
+  title: string
+  company: string
+  location: string
+  workMode: string
+  employmentType: string
+  description: string
+  questions: JobQuestion[]
+  /** true/false when the source exposes its application form, null when unknown. */
+  hasCoverLetterField: boolean | null
 }

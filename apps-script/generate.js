@@ -64,6 +64,11 @@ function buildSystemPrompt_(voice, profile, cv) {
       'an employer, number, date or credential that is not present in the profile, ' +
       'CV or evidence you are given for a specific question.',
   )
+  parts.push(
+    'If a question asks for a personal fact (salary expectation, where the candidate lives, visa or ' +
+      'work permit, notice period, availability date) and that fact cannot be derived from the profile ' +
+      'or CV, answer it with an empty string "" instead of guessing.',
+  )
   if (voice) parts.push('Voice and style rules (follow exactly):\n' + voice)
   parts.push('Structured profile facts (JSON):\n' + JSON.stringify(profile || {}))
   if (cv) parts.push('Full CV text:\n' + cv)
@@ -88,12 +93,14 @@ function formatEvidence_(item) {
  * One question's block, its few-shot examples (past answers to similar
  * questions, already picked client-side — see `topMatches`) included as
  * reference for tone/consistency, not to be copied verbatim.
- * @param {{text: string, fewShot: Array<{question: string, answer: string}>}} question
+ * @param {{text: string, hint: string=, fewShot: Array<{question: string, answer: string}>}} question
+ *   `hint` is the answer shape the form expects, e.g. 'answer exactly "Yes" or "No"'
  * @param {number} index 0-based position, for the numbered list
  * @return {string}
  */
 function formatQuestion_(question, index) {
   var lines = [(index + 1) + '. ' + question.text]
+  if (question.hint) lines.push('   (' + question.hint + ')')
   var fewShot = question.fewShot || []
   if (fewShot.length) {
     lines.push('   Similar past answers (reference for tone/consistency — adapt, do not copy verbatim):')
@@ -186,8 +193,14 @@ function chooseProvider(configured, hasGeminiKey, hasAnthropicKey) {
  * @property {string} name matches a `chooseProvider` result — how `callModel_` looks it up
  * @property {function(GoogleAppsScript.Properties.Properties): boolean} isConfigured
  *   whether this transport's key is present, for `chooseProvider`'s fallback
- * @property {function(GoogleAppsScript.Properties.Properties, string, string): string} call
+ * @property {function(GoogleAppsScript.Properties.Properties, string, string, ModelOptions=): string} call
  *   makes the request and returns the model's raw text
+ */
+
+/**
+ * @typedef {Object} ModelOptions
+ * @property {Array<{mimeType: string, data: string}>=} images base64 images sent alongside the user text
+ * @property {boolean=} json ask for a JSON-only response where the provider supports it (default true)
  */
 
 /** @type {AiTransport} */
@@ -196,10 +209,10 @@ var GEMINI_TRANSPORT = {
   isConfigured: function (props) {
     return !!props.getProperty('GEMINI_API_KEY')
   },
-  call: function (props, system, user) {
+  call: function (props, system, user, options) {
     var apiKey = props.getProperty('GEMINI_API_KEY')
     if (!apiKey) throw new Error('GENERATE_PROVIDER is "gemini" but GEMINI_API_KEY is not set in Script Properties.')
-    return callGemini_(apiKey, system, user)
+    return callGemini_(apiKey, system, user, options || {})
   },
 }
 
@@ -209,10 +222,10 @@ var ANTHROPIC_TRANSPORT = {
   isConfigured: function (props) {
     return !!props.getProperty('ANTHROPIC_API_KEY')
   },
-  call: function (props, system, user) {
+  call: function (props, system, user, options) {
     var apiKey = props.getProperty('ANTHROPIC_API_KEY')
     if (!apiKey) throw new Error('GENERATE_PROVIDER is "anthropic" but ANTHROPIC_API_KEY is not set in Script Properties.')
-    return callAnthropic_(apiKey, system, user)
+    return callAnthropic_(apiKey, system, user, options || {})
   },
 }
 
@@ -239,9 +252,10 @@ function findTransport_(name) {
  * @param {string} apiKey
  * @param {string} system
  * @param {string} user
+ * @param {ModelOptions} options
  * @return {string} the model's raw text response
  */
-function callGemini_(apiKey, system, user) {
+function callGemini_(apiKey, system, user, options) {
   var model = PropertiesService.getScriptProperties().getProperty('GEMINI_MODEL') || DEFAULT_GEMINI_MODEL
   var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent'
 
@@ -252,8 +266,10 @@ function callGemini_(apiKey, system, user) {
     headers: { 'x-goog-api-key': apiKey },
     payload: JSON.stringify({
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: user }] }],
-      generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' },
+      contents: [{ role: 'user', parts: geminiUserParts_(user, options.images) }],
+      generationConfig: jsonWanted_(options)
+        ? { maxOutputTokens: MAX_OUTPUT_TOKENS, responseMimeType: 'application/json' }
+        : { maxOutputTokens: MAX_OUTPUT_TOKENS },
     }),
     muteHttpExceptions: true,
   })
@@ -269,7 +285,12 @@ function callGemini_(apiKey, system, user) {
   }
   var body = JSON.parse(res.getContentText())
   var candidate = body.candidates && body.candidates[0]
-  var text = candidate && candidate.content && candidate.content.parts && candidate.content.parts[0] && candidate.content.parts[0].text
+  // A multi-part reply (rare, but possible with images) is concatenated rather than truncated to its first part.
+  var text = ((candidate && candidate.content && candidate.content.parts) || [])
+    .map(function (part) {
+      return part.text || ''
+    })
+    .join('')
   if (!text) throw new Error('Gemini API returned no text content')
   return text
 }
@@ -279,9 +300,10 @@ function callGemini_(apiKey, system, user) {
  * @param {string} apiKey
  * @param {string} system
  * @param {string} user
+ * @param {ModelOptions} options
  * @return {string} the model's raw text response
  */
-function callAnthropic_(apiKey, system, user) {
+function callAnthropic_(apiKey, system, user, options) {
   var model = PropertiesService.getScriptProperties().getProperty('ANTHROPIC_MODEL') || DEFAULT_ANTHROPIC_MODEL
 
   var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
@@ -292,7 +314,7 @@ function callAnthropic_(apiKey, system, user) {
       model: model,
       max_tokens: MAX_OUTPUT_TOKENS,
       system: system,
-      messages: [{ role: 'user', content: user }],
+      messages: [{ role: 'user', content: anthropicUserContent_(user, options.images) }],
     }),
     muteHttpExceptions: true,
   })
@@ -311,9 +333,10 @@ function callAnthropic_(apiKey, system, user) {
  * to TRANSPORTS — this function does not grow.
  * @param {string} system
  * @param {string} user
+ * @param {ModelOptions=} options
  * @return {string} the model's raw text response
  */
-function callModel_(system, user) {
+function callModel_(system, user, options) {
   var props = PropertiesService.getScriptProperties()
   var provider = chooseProvider(
     props.getProperty('GENERATE_PROVIDER'),
@@ -327,7 +350,85 @@ function callModel_(system, user) {
         'or set GEMINI_API_KEY in Script Properties — a Google AI Studio key, free and with no billing account.',
     )
   }
-  return transport.call(props, system, user)
+  return transport.call(props, system, user, options || {})
+}
+
+/** Image types both providers accept inline. */
+var ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif']
+var MAX_IMAGES = 8
+/** Per image, base64 length — ~5MB decoded, Anthropic's inline limit (the client downscales well below it). */
+var MAX_IMAGE_BASE64_CHARS = 6800000
+
+/**
+ * @param {ModelOptions} options
+ * @return {boolean}
+ */
+function jsonWanted_(options) {
+  return !options || options.json !== false
+}
+
+/**
+ * Checks caller-supplied images before they reach a provider, so a bad one
+ * fails with a clear message rather than an opaque API error.
+ * @param {*} images
+ * @return {Array<{mimeType: string, data: string}>}
+ */
+function validateImages_(images) {
+  if (images === undefined || images === null) return []
+  if (!Array.isArray(images)) throw new Error('images must be an array')
+  if (images.length > MAX_IMAGES) throw new Error('At most ' + MAX_IMAGES + ' images per request')
+  return images.map(function (image, i) {
+    var mimeType = image && String(image.mimeType || '').toLowerCase()
+    var data = image && String(image.data || '')
+    if (ALLOWED_IMAGE_TYPES.indexOf(mimeType) === -1) throw new Error('Image ' + (i + 1) + ': unsupported type ' + mimeType)
+    if (!data || !/^[A-Za-z0-9+/]+=*$/.test(data)) throw new Error('Image ' + (i + 1) + ': data must be base64')
+    if (data.length > MAX_IMAGE_BASE64_CHARS) throw new Error('Image ' + (i + 1) + ' is too large')
+    return { mimeType: mimeType, data: data }
+  })
+}
+
+/**
+ * @param {string} user
+ * @param {Array<{mimeType: string, data: string}>=} images
+ * @return {Array<Object>} Gemini `parts`: the images first, then the text that refers to them
+ */
+function geminiUserParts_(user, images) {
+  return (images || [])
+    .map(function (image) {
+      return { inline_data: { mime_type: image.mimeType, data: image.data } }
+    })
+    .concat([{ text: user }])
+}
+
+/**
+ * @param {string} user
+ * @param {Array<{mimeType: string, data: string}>=} images
+ * @return {string|Array<Object>} Anthropic message content — a plain string when there are no images
+ */
+function anthropicUserContent_(user, images) {
+  if (!images || !images.length) return user
+  return images
+    .map(function (image) {
+      return { type: 'image', source: { type: 'base64', media_type: image.mimeType, data: image.data } }
+    })
+    .concat([{ type: 'text', text: user }])
+}
+
+/**
+ * A single model call with a caller-assembled prompt, returning the raw text
+ * unparsed. For tasks whose answer isn't "one string per question" — the
+ * guided flow's extraction steps, which return a JSON object or array of
+ * their own shape and may carry screenshots. Forcing those through
+ * `generateAnswers_` is what made a pasted form with 15 questions fail with
+ * "Model returned 15 answer(s), expected 1": the model, shown many
+ * questions, answered each one instead of returning one JSON string.
+ * @param {{system: string, user: string, images: Array=, json: boolean=}} input
+ * @return {string}
+ */
+function completeRaw_(input) {
+  if (!input || typeof input.user !== 'string' || !input.user.trim()) throw new Error('A prompt is required')
+  var images = validateImages_(input.images)
+  return callModel_(String(input.system || ''), input.user, { images: images, json: input.json !== false })
 }
 
 /**
@@ -374,6 +475,9 @@ if (typeof module !== 'undefined' && module.exports) {
     formatEvidence_: formatEvidence_,
     formatQuestion_: formatQuestion_,
     parseAnswers_: parseAnswers_,
+    validateImages_: validateImages_,
+    geminiUserParts_: geminiUserParts_,
+    anthropicUserContent_: anthropicUserContent_,
     DEFAULT_ANTHROPIC_MODEL: DEFAULT_ANTHROPIC_MODEL,
     DEFAULT_GEMINI_MODEL: DEFAULT_GEMINI_MODEL,
   }

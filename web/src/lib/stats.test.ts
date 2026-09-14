@@ -19,7 +19,7 @@ function app(overrides: Partial<Application> = {}): Application {
     location: '',
     workMode: '',
     contractType: '',
-    salaryAsked: null,
+    salaryAsked: '',
     salaryCurrency: '',
     salaryPeriod: '',
     nextActionDate: '',
@@ -169,10 +169,10 @@ describe('computeStats', () => {
 
   it('computes median and range of salaryAsked, grouped by currency and period', () => {
     const apps = [
-      app({ id: 'A1', salaryAsked: 60000, salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
-      app({ id: 'A2', salaryAsked: 80000, salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
-      app({ id: 'A3', salaryAsked: 100000, salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
-      app({ id: 'A4', salaryAsked: null }),
+      app({ id: 'A1', salaryAsked: '60000', salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
+      app({ id: 'A2', salaryAsked: '80000', salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
+      app({ id: 'A3', salaryAsked: '100000', salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
+      app({ id: 'A4', salaryAsked: '' }),
     ]
     const stats = computeStats(apps, [], settings)
     expect(stats.salary).toEqual([{ currency: 'EUR', period: 'Year', count: 3, median: 80000, min: 60000, max: 100000 }])
@@ -180,10 +180,21 @@ describe('computeStats', () => {
 
   it('keeps salary groups for different currencies/periods separate', () => {
     const apps = [
-      app({ id: 'A1', salaryAsked: 60000, salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
-      app({ id: 'A2', salaryAsked: 5000, salaryCurrency: 'USD', salaryPeriod: 'Month' }),
+      app({ id: 'A1', salaryAsked: '60000', salaryCurrency: 'EUR', salaryPeriod: 'Year' }),
+      app({ id: 'A2', salaryAsked: '5000', salaryCurrency: 'USD', salaryPeriod: 'Month' }),
     ]
     const stats = computeStats(apps, [], settings)
     expect(stats.salary).toHaveLength(2)
+  })
+
+  it('parses salary text: a range counts at its low end, text with no number is excluded', () => {
+    const apps = [
+      app({ id: 'A1', salaryAsked: '$75,000–85,000 USD gross annual' }),
+      app({ id: 'A2', salaryAsked: '70000', salaryCurrency: 'USD', salaryPeriod: 'Year' }),
+      app({ id: 'A3', salaryAsked: 'negotiable' }),
+    ]
+    const stats = computeStats(apps, [], settings)
+    expect(stats.salary).toEqual([{ currency: 'USD', period: 'Year', count: 2, median: 72500, min: 70000, max: 75000 }])
+    expect(stats.excludedFromSalary).toBe(1)
   })
 })

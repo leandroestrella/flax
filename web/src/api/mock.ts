@@ -12,7 +12,7 @@
  * couple of applications at different round counts — an ordering or a
  * grouping that has no rows cannot be seen.
  */
-import type { Application, EvidenceItem, Interview, Profile, QuestionBankEntry } from './types'
+import type { Application, EvidenceItem, Interview, JobPosting, Profile, QuestionBankEntry } from './types'
 
 export const MOCK_APPLICATIONS: Application[] = [
   {
@@ -28,7 +28,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Remote',
     workMode: 'Remote',
     contractType: 'Full-time',
-    salaryAsked: 95000,
+    salaryAsked: '95000',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Year',
     nextActionDate: '2026-09-10',
@@ -52,7 +52,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Lisbon, Italy',
     workMode: 'Hybrid',
     contractType: 'Full-time',
-    salaryAsked: null,
+    salaryAsked: '',
     salaryCurrency: '',
     salaryPeriod: '',
     nextActionDate: '',
@@ -76,7 +76,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Milano, Italy',
     workMode: 'On-site',
     contractType: 'Full-time',
-    salaryAsked: 60000,
+    salaryAsked: '60000',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Year',
     nextActionDate: '',
@@ -100,7 +100,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Remote',
     workMode: 'Remote',
     contractType: 'Full-time',
-    salaryAsked: null,
+    salaryAsked: '',
     salaryCurrency: '',
     salaryPeriod: '',
     nextActionDate: '',
@@ -124,7 +124,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Lisbon, Portugal',
     workMode: 'Hybrid',
     contractType: 'Full-time',
-    salaryAsked: 110000,
+    salaryAsked: '110000',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Year',
     nextActionDate: '2026-09-12',
@@ -148,7 +148,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Madrid, Spain',
     workMode: 'Remote',
     contractType: 'Full-time',
-    salaryAsked: 6800,
+    salaryAsked: '6800',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Month',
     // Deliberately in the past, so the overdue badge is visible in the demo.
@@ -176,7 +176,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Bologna, Italy',
     workMode: 'Hybrid',
     contractType: 'Contract',
-    salaryAsked: 420,
+    salaryAsked: '420',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Day',
     nextActionDate: '',
@@ -200,7 +200,7 @@ export const MOCK_APPLICATIONS: Application[] = [
     location: 'Porto, Portugal',
     workMode: 'On-site',
     contractType: 'Full-time',
-    salaryAsked: 88000,
+    salaryAsked: '88000',
     salaryCurrency: 'EUR',
     salaryPeriod: 'Year',
     nextActionDate: '',
@@ -515,4 +515,56 @@ Lisboa, Portugal · jordan@example.com
 ## Formación
 
 Grado en Informática — Fictional University, 2018`,
+}
+
+/**
+ * What the sample "fetch the job posting" step returns for any URL — an
+ * invented company, like everything else here. A LinkedIn URL comes back as
+ * not found, so the demo shows the fallback to pasting too.
+ */
+export function mockJobPosting(url: string): JobPosting {
+  if (/linkedin\.com/i.test(url)) {
+    return {
+      url,
+      source: 'linkedin',
+      found: false,
+      error: 'LinkedIn asked to sign in (sample)',
+      title: '',
+      company: '',
+      location: '',
+      workMode: '',
+      employmentType: '',
+      description: '',
+      questions: [],
+      hasCoverLetterField: null,
+    }
+  }
+  return {
+    url,
+    source: 'generic',
+    found: true,
+    error: '',
+    title: 'Senior Product Manager, Routing',
+    company: 'Brightline Freight',
+    location: 'Lisbon, Portugal',
+    workMode: 'Hybrid',
+    employmentType: 'Full-time',
+    description: [
+      'Brightline Freight builds route-planning software for mid-size logistics fleets.',
+      '',
+      'We are looking for a Senior Product Manager to own the routing platform end to end: discovery, roadmap and delivery with a team of eight engineers.',
+      '',
+      'What you bring:',
+      '- 5+ years of B2B SaaS product management',
+      '- Experience with APIs and integrations with partner systems',
+      '- Comfort with data: you define KPIs and make decisions from them',
+      '',
+      'Hybrid from our Lisbon office, two days a week. Remote within Portugal is possible for the right person.',
+    ].join('\n'),
+    questions: [
+      { question: 'What are your salary expectations? (gross annual, EUR)', type: 'short', required: true, options: [] },
+      { question: 'Do you have the right to work in Portugal?', type: 'yes_no', required: true, options: [] },
+    ],
+    hasCoverLetterField: true,
+  }
 }

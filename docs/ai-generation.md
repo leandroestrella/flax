@@ -80,12 +80,55 @@ charged silently, and `buildPrompt` keeps working regardless.
 every other backend change. Until that happens, both `/generate` buttons
 fail cleanly with "unknown action".
 
+## the guided application flow
+
+`/applications/guided` (`web/src/pages/GuidedApplicationPage.tsx`, logic in
+`web/src/lib/guidedFlow.ts`) takes a job posting URL to a finished
+application in six steps: the URLs, fetching the posting, reviewing the
+details (saved as a Draft), the form's questions and answers, the letter, and
+whether it was submitted. Progress is stored next to the application in
+`guided/<id>.json`, so a draft reopens at the step where it stopped.
+
+**Fetching.** The `fetchJobPostings` action runs each URL through an adapter
+(`apps-script/jobFetch.js`): most applicant tracking systems render their
+career pages in the browser, so the raw page is an empty shell, but their
+public JSON isn't. BambooHR's detail endpoint also returns the form's custom
+questions; Greenhouse's returns its questions and whether it has a cover
+letter field. LinkedIn is read from its public guest page and is often
+blocked from Google's servers; any URL that can't be read comes back as
+not found and the flow asks for the description to be pasted. Anything
+without an adapter falls back to a schema.org `JobPosting` block, then the
+page text.
+
+**Extraction** (the fields in step 3, the questions in step 4) doesn't go
+through `generate`: its answers aren't one string per question, and forcing
+them into that shape is what made a pasted form with 15 questions fail with
+"Model returned 15 answer(s), expected 1". The client builds those prompts
+itself and sends them to the `complete` action, which returns the raw model
+text, with screenshots attached as inline images when there are any. In
+manual mode the same prompt is copied out, with a note to attach the
+screenshots in the external assistant.
+
+**Answering** (step 4), in order: an answer already on the form; salary
+questions from `profile.salaryRanges` (never the question bank, whose salary
+answers are one-offs in different currencies, see `web/src/lib/salary.ts`);
+a question-bank match; otherwise `generate`, with each question's expected
+answer shape ("answer exactly Yes or No") as a hint. The system prompt tells
+the model to leave a personal fact it doesn't have empty rather than guess.
+
+**The letter** (step 5) is the application's `CoverLetterSection`: the
+picked proof points can be swapped before generating, a note regenerates from
+the current draft, and the draft is checked against the voice rules as it's
+edited (`web/src/lib/voiceCheck.ts`, no model call).
+
 ## context assembly
 
 Per call, in order: `voice.md` verbatim, `profile.json` as structured JSON,
 the CV text for the picked language variant, up to three `evidence.json`
-items whose tags overlap the JD's own words
-(`web/src/lib/evidenceMatch.ts` — plain token overlap, no embeddings), and —
+items whose tags best match the JD's own words
+(`web/src/lib/evidenceMatch.ts` — tag matching with no embeddings, where
+words every posting uses count for nothing and a whole multi-word tag counts
+most), and —
 per new question — up to three of the closest `questions.json` entries as
 few-shot examples (`lib/questionBank.ts`'s `topMatches`, which ignores the
 reuse-match threshold on purpose: even a loose match is useful as a

@@ -189,7 +189,21 @@ test('normalizeApplicationInput defaults missing fields', () => {
   assert.equal(app.status, 'Draft')
   assert.deepEqual(app.tags, [])
   assert.deepEqual(app.screeningQA, [])
-  assert.equal(app.salaryAsked, null)
+  assert.equal(app.salaryAsked, '')
+})
+
+test('salary text round-trips as a string: numbers stay numbers, text is written as text', () => {
+  const headerIndex = indexHeaders(APPLICATIONS_HEADER)
+  const roundTrip = (salaryAsked) => {
+    const app = normalizeApplicationInput({ company: 'Acme', role: 'PM', salaryAsked })
+    app.id = 'APP-1'
+    const cells = applicationToCells(app)
+    return { cell: cells.salary_asked, read: mapRowToApplication(rowFromCells(APPLICATIONS_HEADER, cells), headerIndex).salaryAsked }
+  }
+  assert.deepEqual(roundTrip(90000), { cell: 90000, read: '90000' })
+  assert.deepEqual(roundTrip('$75,000–85,000 USD gross annual'), { cell: "'$75,000–85,000 USD gross annual", read: '$75,000–85,000 USD gross annual' })
+  assert.deepEqual(roundTrip(''), { cell: '', read: '' })
+  assert.deepEqual(roundTrip(null), { cell: '', read: '' })
 })
 
 test('mapRowToInterview / interviewToCells round-trip', () => {

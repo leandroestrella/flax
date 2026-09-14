@@ -6,7 +6,8 @@
  *   - doGet  → reads   (?action=health, applications, interviews[&applicationId=], activity)
  *   - doPost → writes  (addApplication, updateApplication, deleteApplication,
  *              addInterview, updateInterview, deleteInterview, readFile,
- *              writeFile, deleteFile, listFiles, generate, buildPrompt)
+ *              writeFile, deleteFile, listFiles, generate, buildPrompt,
+ *              complete, fetchJobPostings)
  *
  * ACTIVITY: application/interview creation, an application's status
  * transitions, and either one's deletion are logged to the `Activity` tab as
@@ -106,6 +107,12 @@ function doPost(e) {
         return json({ ok: true, paths: listFiles_(body.path) })
       case 'generate':
         return json({ ok: true, answers: generateAnswers_(body) })
+      case 'complete':
+        // A raw model call for prompts the client assembles itself (the guided
+        // flow's extraction steps, screenshots included).
+        return json({ ok: true, text: completeRaw_(body) })
+      case 'fetchJobPostings':
+        return json({ ok: true, postings: fetchJobPostings_(body.urls) })
       case 'buildPrompt':
         // Assembles the prompt without calling any model — manual mode needs
         // no provider key at all.
@@ -473,6 +480,43 @@ function callFilesHost_(payload) {
     throw new Error('File host error: ' + (out && out.error ? out.error : 'unknown'))
   }
   return out
+}
+
+// ---------------------------------------------------------------------------
+// Job postings (pure adapters in jobFetch.js)
+// ---------------------------------------------------------------------------
+
+/** At most this many URLs per call — the guided flow sends a primary and an optional secondary. */
+var MAX_JOB_URLS = 3
+
+/**
+ * Fetches each job posting URL through its adapter (see jobFetch.js). Never
+ * throws for one bad URL: a blocked, missing or unreadable posting comes back
+ * as `found: false` with a reason, so the flow can fall back to pasting.
+ * @param {Array<string>} urls
+ * @return {Array<Object>} one JobPosting per URL, in order
+ */
+function fetchJobPostings_(urls) {
+  if (!Array.isArray(urls) || urls.length === 0) throw new Error('At least one URL is required')
+  return urls.slice(0, MAX_JOB_URLS).map(function (url) {
+    var resolved = resolveJobSource(url)
+    if (!isFetchableUrl(url)) return failedPosting(resolved, String(url), 'not a valid http(s) URL')
+    try {
+      var res = UrlFetchApp.fetch(resolved.fetchUrl, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; flax job fetch)',
+          Accept: 'text/html,application/json;q=0.9,*/*;q=0.8',
+        },
+      })
+      var code = res.getResponseCode()
+      if (code !== 200) return failedPosting(resolved, url, 'HTTP ' + code)
+      return parseJobSource(resolved, res.getContentText(), url)
+    } catch (err) {
+      return failedPosting(resolved, url, errorMessage_(err))
+    }
+  })
 }
 
 // ---------------------------------------------------------------------------

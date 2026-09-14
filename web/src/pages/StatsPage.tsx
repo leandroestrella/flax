@@ -150,7 +150,7 @@ export function StatsPage() {
             </ul>
           </Section>
 
-          {stats.salary.length > 0 && (
+          {(stats.salary.length > 0 || stats.excludedFromSalary > 0) && (
             <Section title={t('stats.salary')}>
               <div className="flex flex-col gap-2 text-sm">
                 {stats.salary.map((group) => (
@@ -164,6 +164,9 @@ export function StatsPage() {
                     </span>
                   </div>
                 ))}
+                {stats.excludedFromSalary > 0 && (
+                  <p className="text-xs text-muted-foreground">{t('stats.excludedFromSalary', { count: stats.excludedFromSalary })}</p>
+                )}
               </div>
             </Section>
           )}

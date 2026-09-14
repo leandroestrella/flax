@@ -15,7 +15,7 @@ const APP: Application = {
   location: 'Remote',
   workMode: 'Remote',
   contractType: 'Full-time',
-  salaryAsked: 95000,
+  salaryAsked: '95000',
   salaryCurrency: 'EUR',
   salaryPeriod: 'Year',
   nextActionDate: '2026-09-10',

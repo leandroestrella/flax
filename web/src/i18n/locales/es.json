@@ -321,7 +321,9 @@
       "sameText": "las dos fuentes tienen la misma descripción, así que se guarda una sola copia.",
       "noneFound": "no se pudo leer nada de estos enlaces. pega la descripción en el siguiente paso.",
       "showText": "mostrar el texto recuperado",
-      "retry": "reintentar"
+      "retry": "reintentar",
+      "differentJobs": "estos enlaces parecen ofertas distintas:",
+      "keepOnly": "quedarse solo con {{job}}"
     },
     "review": {
       "intro": "revisa lo encontrado. cada campo es editable, y al guardar la postulación se crea como borrador.",
@@ -333,7 +335,8 @@
       "conflict": "las fuentes no coinciden:",
       "notes": "conviene revisar",
       "save": "guardar borrador y continuar",
-      "needsCompanyRole": "empresa y puesto son obligatorios."
+      "needsCompanyRole": "empresa y puesto son obligatorios.",
+      "differentJobs": "los enlaces que diste parecen dos ofertas distintas, así que los campos de abajo las mezclan. vuelve al paso 2 para quedarte con una, o corrige los campos a mano."
     },
     "questions": {
       "intro": "las preguntas de esta postulación. las encontradas en el formulario aparecen listadas; añade más pegando el texto del formulario, capturas o ambos.",

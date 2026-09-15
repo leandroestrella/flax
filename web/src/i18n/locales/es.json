@@ -13,6 +13,7 @@
     "back": "volver a las candidaturas"
   },
   "auth": {
+    "signIn": "iniciar sesión",
     "notConfigured": "inicio de sesión no configurado (VITE_GOOGLE_CLIENT_ID sin definir)",
     "authorized": "sesión iniciada como {{owner}}",
     "notAuthorized": "sesión iniciada, no está en la lista de acceso",

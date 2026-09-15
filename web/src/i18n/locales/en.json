@@ -13,6 +13,7 @@
     "back": "back to applications"
   },
   "auth": {
+    "signIn": "sign in",
     "notConfigured": "sign-in not configured (VITE_GOOGLE_CLIENT_ID unset)",
     "authorized": "signed in as {{owner}}",
     "notAuthorized": "signed in, not on the allowlist",

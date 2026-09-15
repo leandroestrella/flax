@@ -37,9 +37,13 @@ export interface AuthContextValue {
   configured: boolean
   /** Whether the GIS library has loaded and initialized. */
   googleReady: boolean
+  /** Whether the GIS library is being loaded after a "sign in" click. */
+  googleLoading: boolean
   error: string | null
   /** Triggers the Google account chooser / One Tap. */
   signIn: () => void
+  /** Loads Google sign-in on demand (never on page load, see LNDR-154). */
+  startSignIn: () => void
   signOut: () => void
   /** Renders the official Google button into the given element. */
   renderButton: (el: HTMLElement | null) => void
@@ -99,13 +103,30 @@ function loadGsi(): Promise<void> {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = config.googleClientId.length > 0
-  const [status, setStatus] = useState<AuthStatus>(hasBackend && configured ? 'loading' : 'anonymous')
+  const [status, setStatus] = useState<AuthStatus>(() => {
+    if (!hasBackend || !configured) return 'anonymous'
+    // A still-valid stored token is re-validated by the effect below.
+    const stored = localStorage.getItem(TOKEN_STORAGE_KEY)
+    if (stored && !tokenUnusable(stored)) return 'loading'
+    if (stored) localStorage.removeItem(TOKEN_STORAGE_KEY)
+    // No session to restore: open straight into the demo. The API client has
+    // to be switched to the fixtures here, during the first render, not in
+    // an effect: child effects (the data providers' first fetch) run before
+    // this component's, so anything later would let that fetch hit the real
+    // backend. setDemoMode is idempotent, so React re-running this
+    // initializer in development is harmless.
+    setDemoMode(true)
+    return 'anonymous'
+  })
   const [user, setUser] = useState<AuthUser | null>(null)
   const [isAuthorized, setIsAuthorized] = useState(false)
   const [owner, setOwner] = useState('')
   const [googleReady, setGoogleReady] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const tokenRef = useRef<string | null>(null)
+  /** Set once GIS loading has started, so repeated clicks don't reload it. */
+  const gsiStartedRef = useRef(false)
   /** True while a stored token is being re-validated, to keep GIS from racing it. */
   const restoringRef = useRef(false)
 
@@ -184,24 +205,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('signed-in')
   }, [])
 
-  // Backend mode: load + initialize Google Identity Services.
+  // Backend mode: re-validate a stored session (the initializer above already
+  // opened the demo when there is none). Google Identity Services is
+  // deliberately NOT loaded here: google.accounts.id.initialize() writes
+  // Google's g_state cookie and every load of the script contacts Google, for
+  // visitors who never sign in. It waits until someone asks to (startSignIn
+  // below, LNDR-154). Restoring only needs the stored token and the backend.
   useEffect(() => {
     if (!hasBackend || !configured) return
-    let cancelled = false
-
-    // Restore a still-valid session from a previous tab/visit, so a refresh
-    // or a fresh tab doesn't sign the user back out.
     const stored = localStorage.getItem(TOKEN_STORAGE_KEY)
-    if (stored && !tokenUnusable(stored)) {
-      restoringRef.current = true
-      void handleCredential(stored, true)
-    } else if (stored) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY)
-    }
+    if (!stored || tokenUnusable(stored)) return
+    restoringRef.current = true
+    void handleCredential(stored, true)
+  }, [configured, handleCredential])
 
+  /**
+   * Loads and initializes Google Identity Services on demand, the first time
+   * a visitor clicks "sign in". Once it's ready, AuthBar swaps its plain
+   * button for the official Google one.
+   */
+  const startSignIn = useCallback(() => {
+    if (gsiStartedRef.current) return
+    gsiStartedRef.current = true
+    setGoogleLoading(true)
     loadGsi()
       .then(() => {
-        if (cancelled || !window.google) return
+        if (!window.google) throw new Error('failed to load Google sign-in')
         window.google.accounts.id.initialize({
           client_id: config.googleClientId,
           callback: (resp) => void handleCredential(resp.credential),
@@ -209,20 +238,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           cancel_on_tap_outside: true,
         })
         setGoogleReady(true)
-        // A restore that already landed (or is in flight) leaves a token
-        // behind; don't undo it by flipping to the demo underneath it — that
-        // would swap the API client to the fixtures while a real fetchMe is
-        // still in flight.
-        if (!restoringRef.current && !tokenRef.current) enterDemo()
       })
       .catch((err) => {
+        // Let the visitor try again.
+        gsiStartedRef.current = false
         setError(String(err))
-        if (!restoringRef.current && !tokenRef.current) enterDemo()
       })
-    return () => {
-      cancelled = true
-    }
-  }, [configured, handleCredential, enterDemo])
+      .finally(() => setGoogleLoading(false))
+  }, [handleCredential])
 
   // Backstop: `status` gates the app behind a loading state, so any restore
   // path that doesn't resolve (backend unreachable, GIS script wedged) must
@@ -279,12 +302,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       owner,
       configured,
       googleReady,
+      googleLoading,
       error,
       signIn,
+      startSignIn,
       signOut,
       renderButton,
     }),
-    [status, user, isAuthorized, demo, canWrite, locked, owner, configured, googleReady, error, signIn, signOut, renderButton],
+    [status, user, isAuthorized, demo, canWrite, locked, owner, configured, googleReady, googleLoading, error, signIn, startSignIn, signOut, renderButton],
   )
 
   return <AuthContext value={value}>{children}</AuthContext>

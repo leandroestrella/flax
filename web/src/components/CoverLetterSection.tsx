@@ -28,7 +28,7 @@
  *  - the draft is checked against the voice rules as it's edited
  *    (`lib/voiceCheck.ts`, no model call).
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, CopyIcon, DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, SparklesIcon, XIcon } from 'lucide-react'
 import {
@@ -75,6 +75,12 @@ function coverLetterQuestion(lang: CvLanguage, currentDraft: string, note: strin
     : `${base}\nAlso: ${note.trim()}`
 }
 
+/** What a parent can ask of the section — the guided flow saves a draft left unsaved when moving on. */
+export interface CoverLetterHandle {
+  /** Saves the body being edited, if it differs from what's stored. Throws when the save fails. */
+  saveUnsavedDraft: () => Promise<void>
+}
+
 interface VoiceContext {
   voice: string
   cv: string
@@ -88,6 +94,7 @@ export function CoverLetterSection({
   jobHeader = '',
   startWithAi = false,
   onBodySaved,
+  ref,
 }: {
   application: Application
   onPatchApplication: (id: string, patch: ApplicationPatch) => Promise<Application>
@@ -98,6 +105,7 @@ export function CoverLetterSection({
   /** Open in edit mode with the AI panel showing when there's no letter yet — the guided flow's letter step. */
   startWithAi?: boolean
   onBodySaved?: (lang: CvLanguage, body: string) => void
+  ref?: Ref<CoverLetterHandle>
 }) {
   const { t } = useTranslation()
   const [lang, setLang] = useState<CvLanguage>(defaultCoverLetterLanguage(application))
@@ -179,7 +187,7 @@ export function CoverLetterSection({
     setEditing(true)
   }
 
-  async function saveDraft() {
+  async function saveDraft(rethrow = false) {
     setBusy(true)
     setError(null)
     try {
@@ -190,10 +198,17 @@ export function CoverLetterSection({
       onBodySaved?.(lang, draft)
     } catch (err) {
       setError(String(err))
+      if (rethrow) throw err
     } finally {
       setBusy(false)
     }
   }
+
+  useImperativeHandle(ref, () => ({
+    saveUnsavedDraft: async () => {
+      if (editing && draft.trim() && draft !== body) await saveDraft(true)
+    },
+  }))
 
   async function copyText() {
     if (!letter) return

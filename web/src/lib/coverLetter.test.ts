@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildCoverLetter,
   coverLetterBodyPath,
+  coverLetterPdfFileName,
   coverLetterPdfPath,
   coverLetterVars,
   defaultCoverLetterLanguage,
@@ -50,6 +51,18 @@ describe('coverLetterBodyPath / coverLetterPdfPath', () => {
     expect(coverLetterBodyPath('APP-1', 'en')).toBe('cover-letters/APP-1-en.md')
     expect(coverLetterBodyPath('APP-1', 'it')).toBe('cover-letters/APP-1-it.md')
     expect(coverLetterPdfPath('APP-1', 'es')).toBe('cover-letters/APP-1-es.pdf')
+  })
+})
+
+describe('coverLetterPdfFileName', () => {
+  it('names the download after the candidate and the company', () => {
+    expect(coverLetterPdfFileName('Alexis Leandro Estrella', 'Virtuozzo')).toBe('Alexis Leandro Estrella Cover Letter Virtuozzo.pdf')
+  })
+
+  it('drops characters filesystems refuse, and leaves no stray spaces for missing parts', () => {
+    expect(coverLetterPdfFileName('Alexis Leandro Estrella', 'Acme/Beta: "Labs"?')).toBe('Alexis Leandro Estrella Cover Letter Acme Beta Labs.pdf')
+    expect(coverLetterPdfFileName('', '  Virtuozzo ')).toBe('Cover Letter Virtuozzo.pdf')
+    expect(coverLetterPdfFileName('Alexis Leandro Estrella', '')).toBe('Alexis Leandro Estrella Cover Letter.pdf')
   })
 })
 

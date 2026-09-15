@@ -48,6 +48,7 @@ import {
   COVER_LETTER_LANGUAGES,
   buildCoverLetter,
   coverLetterBodyPath,
+  coverLetterPdfFileName,
   coverLetterPdfPath,
   defaultCoverLetterLanguage,
 } from '@/lib/coverLetter'
@@ -239,7 +240,7 @@ export function CoverLetterSection({
       if (!application.pdfPaths.includes(path)) {
         await onPatchApplication(application.id, { pdfPaths: [...application.pdfPaths, path] })
       }
-      downloadBlob(`${application.id}-${lang}.pdf`, blob)
+      downloadBlob(coverLetterPdfFileName(profile.fullName, application.company), blob)
     } catch (err) {
       setError(String(err))
     } finally {

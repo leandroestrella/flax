@@ -103,7 +103,9 @@
         "negativeParallelism": "negative parallelism: “{{match}}”",
         "inflation": "inflated phrase: “{{match}}”",
         "unsupportedTerm": "“{{match}}” is in the job description but not in your cv, profile or evidence"
-      }
+      },
+      "delete": "delete",
+      "confirmDelete": "delete the {{language}} cover letter, and its pdf? this can't be undone."
     }
   },
   "interview": {

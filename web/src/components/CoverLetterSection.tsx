@@ -30,9 +30,10 @@
  */
 import { useEffect, useImperativeHandle, useMemo, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CheckIcon, CopyIcon, DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, SparklesIcon, XIcon } from 'lucide-react'
+import { CheckIcon, CopyIcon, DownloadIcon, FileTextIcon, PencilIcon, PlusIcon, SparklesIcon, TrashIcon, XIcon } from 'lucide-react'
 import {
   buildPrompt,
+  deleteCoverLetterFiles,
   generateAnswers,
   getCoverLetterTemplate,
   getCv,
@@ -211,6 +212,26 @@ export function CoverLetterSection({
     },
   }))
 
+  /** Deletes this language's letter — body and PDF — after a confirm; other languages keep theirs. */
+  async function deleteLetter() {
+    if (!window.confirm(t('detail.coverLetter.confirmDelete', { language: t(`settings.cv.${lang}`) }))) return
+    setBusy(true)
+    setError(null)
+    try {
+      const pdfPath = coverLetterPdfPath(application.id, lang)
+      await deleteCoverLetterFiles(coverLetterBodyPath(application.id, lang), pdfPath)
+      setBody('')
+      if (application.pdfPaths.includes(pdfPath)) {
+        await onPatchApplication(application.id, { pdfPaths: application.pdfPaths.filter((p) => p !== pdfPath) })
+      }
+      onBodySaved?.(lang, '')
+    } catch (err) {
+      setError(String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function copyText() {
     if (!letter) return
     try {
@@ -338,6 +359,19 @@ export function CoverLetterSection({
                 <PencilIcon />
                 {hasBody ? t('detail.coverLetter.edit') : t('detail.coverLetter.write')}
               </Button>
+              {hasBody && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={busy || pdfBusy}
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => void deleteLetter()}
+                >
+                  <TrashIcon />
+                  {t('detail.coverLetter.delete')}
+                </Button>
+              )}
             </>
           )}
         </div>

@@ -103,7 +103,9 @@
         "negativeParallelism": "paralelismo negativo: “{{match}}”",
         "inflation": "frase inflada: “{{match}}”",
         "unsupportedTerm": "“{{match}}” está en la oferta pero no en tu cv, perfil ni pruebas"
-      }
+      },
+      "delete": "eliminar",
+      "confirmDelete": "¿eliminar la carta de presentación en {{language}} y su pdf? esto no se puede deshacer."
     }
   },
   "interview": {

@@ -160,6 +160,23 @@ function Layout({ children }: { children: ReactNode }) {
                 <TooltipContent>{t('settings.title')}</TooltipContent>
               </Tooltip>
             )}
+            {/* privacy notice for this site, in the visitor's language */}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <a
+                  href={privacyHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={t('nav.privacy')}
+                  className="rounded-md p-2 hover:bg-accent"
+                >
+                  <span aria-hidden="true" className="text-lg leading-none">
+                    🛡️
+                  </span>
+                </a>
+              </TooltipTrigger>
+              <TooltipContent>{t('nav.privacy')}</TooltipContent>
+            </Tooltip>
           </div>
         </div>
         {/* Row 2: a page's write-gated admin action (left, e.g. "add application") +
@@ -226,17 +243,6 @@ function Layout({ children }: { children: ReactNode }) {
                 alt=""
                 className="size-6 rounded-sm"
               />
-            </a>
-            {/* privacy notice for this site, in the visitor's language */}
-            <a
-              href={privacyHref}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t('nav.privacy')}
-              title={t('nav.privacy')}
-              className="text-xl leading-none opacity-70 transition-opacity hover:opacity-100"
-            >
-              🛡️
             </a>
           </div>
           {/* The mascot's own /about link + hover lightbox (frameless — just the

@@ -34,6 +34,17 @@ export function coverLetterPdfPath(applicationId: string, lang: CvLanguage): str
   return `cover-letters/${applicationId}-${lang}.pdf`
 }
 
+/**
+ * The name the PDF downloads under — "<full name> Cover Letter <company>.pdf",
+ * the way a recruiter's inbox shows it, rather than the stored copy's path,
+ * whose file host allows no spaces. Characters no filesystem accepts are
+ * dropped, and a missing name or company leaves no stray spaces.
+ */
+export function coverLetterPdfFileName(fullName: string, company: string): string {
+  const clean = (text: string) => text.replace(/[/\\:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim()
+  return `${[clean(fullName), 'Cover Letter', clean(company)].filter(Boolean).join(' ')}.pdf`
+}
+
 /** application.language may be empty, or a code other than the three cover-letter languages (data entered by hand) — fall back to english rather than crashing the language selector. */
 export function defaultCoverLetterLanguage(application: Application): CvLanguage {
   const lang = application.language as CvLanguage

@@ -49,7 +49,7 @@ import {
 } from '@/lib/guidedFlow'
 import { salaryColumnsFromText } from '@/lib/salary'
 import { isSafeHttpUrl } from '@/lib/url'
-import { CoverLetterSection } from '@/components/CoverLetterSection'
+import { CoverLetterSection, type CoverLetterHandle } from '@/components/CoverLetterSection'
 import { QuestionsStep, type QuestionsContext } from '@/components/guided/QuestionsStep'
 import { ReviewStep } from '@/components/guided/ReviewStep'
 import { Button } from '@/components/ui/button'
@@ -114,6 +114,7 @@ export function GuidedApplicationPage() {
   // saving later steps updates the shared applications list, which must not
   // rerun this and throw the flow back to the stored step.
   const resumed = useRef(false)
+  const letterRef = useRef<CoverLetterHandle>(null)
   useEffect(() => {
     if (!resumeId || applicationsLoading || resumed.current) return
     resumed.current = true
@@ -280,6 +281,9 @@ export function GuidedApplicationPage() {
     setSaving(true)
     setSaveError(null)
     try {
+      // Continuing keeps a generated or edited letter that was never saved;
+      // skipping means not wanting one, so an unsaved draft is dropped.
+      if (!letterSkipped) await letterRef.current?.saveUnsavedDraft()
       await persist({ step: 6, letterSkipped })
       setStep(6)
     } catch (err) {
@@ -453,6 +457,7 @@ export function GuidedApplicationPage() {
           <p className="text-sm text-muted-foreground">{t('guided.letter.intro')}</p>
           {merged.hasCoverLetterField === false && <p className="rounded-md bg-muted p-2.5 text-sm">{t('guided.letter.noField')}</p>}
           <CoverLetterSection
+            ref={letterRef}
             application={application}
             onPatchApplication={async (id, patch) => {
               const app = await update(id, patch)

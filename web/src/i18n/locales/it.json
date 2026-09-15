@@ -103,7 +103,9 @@
         "negativeParallelism": "parallelismo negativo: “{{match}}”",
         "inflation": "frase gonfiata: “{{match}}”",
         "unsupportedTerm": "“{{match}}” è nell'annuncio ma non nel tuo cv, profilo o nelle prove"
-      }
+      },
+      "delete": "elimina",
+      "confirmDelete": "eliminare la lettera di presentazione in {{language}} e il suo pdf? l'operazione è irreversibile."
     }
   },
   "interview": {

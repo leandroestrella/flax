@@ -236,6 +236,21 @@ export async function writeCoverLetterPdf(path: string, bytes: Uint8Array): Prom
   await post<Record<string, never>>({ action: 'writeFile', path, content: bytesToBase64(bytes) })
 }
 
+/**
+ * Deletes a cover letter for good: its editable body and its generated PDF,
+ * both by path (see lib/coverLetter.ts). A file that was never created is
+ * not an error — the file host ignores a delete of something already gone.
+ */
+export async function deleteCoverLetterFiles(bodyPath: string, pdfPath: string): Promise<void> {
+  if (servingMock()) {
+    delete mock.files[bodyPath]
+    delete mock.files[pdfPath]
+    return
+  }
+  await post<Record<string, never>>({ action: 'deleteFile', path: bodyPath })
+  await post<Record<string, never>>({ action: 'deleteFile', path: pdfPath })
+}
+
 /** Fetches a language's cover-letter template; `''` if it's never been customized (callers fall back to `defaultCoverLetterTemplate`). */
 export async function getCoverLetterTemplate(lang: CvLanguage): Promise<string> {
   return readMemoryFile(`${MEMORY_DIR}/cover_letter_template_${lang}.md`)

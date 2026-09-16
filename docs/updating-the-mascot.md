@@ -5,13 +5,13 @@ The mascot lives in a few places, each serving a different purpose:
 | path | tracked by git? | purpose |
 | --- | --- | --- |
 | `wip/assets/*` | no (gitignored) | scratch space for source stills/video — **this is where the raw generated material belongs** |
-| `assets/flax.png` | yes | static square avatar: the footer icon, the favicon, and the `/about` hover-lightbox trigger |
+| `assets/flax.png` | yes | static square avatar: the footer icon and the `/about` hover-lightbox trigger |
 | `assets/flax.gif` | yes | the animation shown in the hover lightbox on `/about`, and at the top of all three READMEs |
 | `web/public/flax.png` | yes | the same PNG, served by the SPA — byte-identical to `assets/flax.png` |
 | `web/public/flax.gif` | yes | the same GIF, served by the SPA — byte-identical to `assets/flax.gif` |
 | `assets/flax.jpeg` | yes | an earlier static portrait, kept for reference — nothing links to it anymore |
 
-The favicon is `assets/flax.png` itself (`<link rel="icon" type="image/png" href="/flax.png" />` in `web/index.html`), not a separate file or an emoji — the static PNG doubles as both the footer icon and the tab icon. The GIF only ever plays in the larger hover lightbox; an always-animating 40px footer icon would be distracting, which is why the footer/favicon stays the static PNG rather than the GIF.
+The favicon is not the mascot: it's the 🧵 emoji, inlined as an SVG data URI in the `<link rel="icon">` tag in `web/index.html`, so updating the mascot never touches the tab icon. The GIF only ever plays in the larger hover lightbox; an always-animating 40px footer icon would be distracting, which is why the footer stays the static PNG rather than the GIF.
 
 Each tracked file has an independent copy under `assets/` and `web/public/` — not a symlink or a build step. Both copies of both files have to be regenerated and committed by hand.
 

@@ -255,7 +255,13 @@ function Layout({ children }: { children: ReactNode }) {
               onMouseEnter={() => !avatarHoverDisabled && setAvatarHovered(true)}
               onMouseLeave={() => setAvatarHovered(false)}
             >
-              <img src="/flax.png" alt="" className="w-8 sm:w-10" />
+              {/* The animation cut down to footer size (see
+                  docs/updating-the-mascot.md); the still for visitors who
+                  ask for less motion. */}
+              <picture>
+                <source srcSet="/flax.png" media="(prefers-reduced-motion: reduce)" />
+                <img src="/flax-footer.gif" alt="" className="w-8 sm:w-10" />
+              </picture>
             </Link>
             {avatarHovered &&
               !avatarHoverDisabled &&

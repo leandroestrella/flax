@@ -6,16 +6,16 @@
 Stores application markdown, generated cover-letter PDFs, and the memory
 stores (`profile.json`, `evidence.json`, `voice.md`, CVs), all under a
 `private/` folder with a deny-all `.htaccess`, read and written only through
-[`files.php`](files.php) after Apps Script has verified the caller.
+[`files.php`](files.php) after the backend has verified the caller.
 
 ```
-browser (signed-in)  ──▶  Apps Script (verifies ID token)  ──▶  files.php (secret)  ──▶  private/
+browser (signed-in)  ──▶  backend (verifies the session)  ──▶  files.php (secret)  ──▶  private/
 ```
 
 Unlike georgie's `upload-cover.php` — whose covers are meant to be seen and
 land in a public `covers/` folder served by direct URL — nothing here is
 fetchable by URL. Every read goes back out through `files.php` and is
-relayed to the browser by Apps Script. The browser never talks to PHP
+relayed to the browser by the backend. The browser never talks to PHP
 directly and never holds the shared secret.
 
 ## One-time setup
@@ -66,50 +66,23 @@ Set that value in **two** places:
 - **On the host** — as the `FLAX_FILES_SECRET` environment variable (cPanel →
   MultiPHP INI / "Environment Variables"), or, if that's awkward, edit the
   `$SECRET = ...` line in `files.php` directly before uploading it.
-- **In Apps Script** — Project Settings → Script Properties → add a property
-  named `FILES_UPLOAD_SECRET` with that same value. (Open the Apps Script
-  editor with `cd apps-script && npx clasp open`, or from the bound
-  spreadsheet: Extensions → Apps Script → the gear icon → Script Properties.)
+- **In the backend** — as the worker's `FILES_SECRET`: from `server/`,
+  `npx wrangler secret put FILES_SECRET -c wrangler.local.jsonc`, which asks
+  for the value.
 
 Both sides must hold the *exact same string* — that's the whole trust
-boundary between Apps Script and `files.php`; there's no separate signup or
+boundary between the backend and `files.php`; there's no separate signup or
 account to create for it.
 
-### 4. Point Apps Script at the endpoint
-Add one more Script Property alongside `FILES_UPLOAD_SECRET`, in the same
-place (Project Settings → Script Properties):
-
-- `FILES_UPLOAD_URL` = the public URL of the file you uploaded in step 1 —
-  i.e. `https://<the flax subdomain>/files.php` (the same host `flax`
-  deploys to; see [../docs/deployment.md](../docs/deployment.md) for what
-  that subdomain is). There's nothing to "get" from a dashboard — it's just
-  the URL you'd type into a browser to reach the file you just uploaded.
-
-### 5. Redeploy the backend
-The new `readFile` / `writeFile` / `deleteFile` / `listFiles` actions need a
-fresh deployment before the live web app will answer to them — Claude can
-run this for you once `files.js`/`Code.js` changes land and clasp is
-authenticated locally:
-
-```bash
-cd apps-script
-npm run push                                # uploads the .js sources
-npx clasp deployments                       # find the deployment id VITE_API_URL points at
-npx clasp deploy -i <that deployment id>    # publishes a new version to the SAME /exec url
-```
-
-Pinning `-i <deployment id>` is what matters — it publishes a new version
-under the *existing* deployment so `VITE_API_URL` never changes; omitting
-`-i` creates a brand new deployment with a different URL instead. No
-re-authorization is needed — these actions use `UrlFetchApp`, which the
-token verifier already uses.
+### 4. Point the backend at the endpoint
+`FILES_URL` in the worker's settings file is the public URL of the file you
+uploaded in step 1, `https://<the flax subdomain>/files.php`. Deploy the
+worker again after changing it. A development instance that shares the host
+sets `FILES_FOLDER` to `dev`, which keeps all it writes under `private/dev/`.
 
 ## Test it
-Once `files.php` and `private/.htaccess` are live on the host and the two
-Script Properties are set, Claude can run this smoke test directly — just
-share the host URL if it isn't already documented, no need to run it
-yourself. It's the same round trip either way; here's exactly what each
-step checks and what a healthy response looks like:
+Once `files.php` and `private/.htaccess` are live on the host, this round trip
+shows both work, and what a healthy response looks like:
 
 ```bash
 # 1. write a throwaway file — expect {"ok":true,"path":"test/hello.txt","bytes":2}
@@ -163,8 +136,8 @@ Suggested layout under `private/`, kept flat enough to be obvious:
 - **Guard cron entry points with `$_SERVER['REQUEST_METHOD']`, not
   `PHP_SAPI === 'cli'`** — cPanel cron may invoke a CGI-flavoured PHP binary
   rather than the CLI SAPI.
-- **The shared secret lives on the host and in Apps Script Script
-  Properties only** — never in the repo or the client bundle.
+- **The shared secret lives on the host and in the worker's
+  secrets only** — never in the repo or the client bundle.
 - **The FTP deploy already excludes `cpanel/` and `private/`** (see
   `.github/workflows/deployTocPanel.yml`), so a normal deploy never touches
   or deletes anything under this folder.

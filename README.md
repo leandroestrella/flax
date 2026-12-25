@@ -23,17 +23,17 @@ see [docs/setup-checklist.md](docs/setup-checklist.md) for the one-time setup th
 
 ## how it works
 
-a private google sheet is the index (applications, interviews, an activity changelog). a static web app reads and writes it after signing in with google; every write is verified server-side by a google apps script api against an allowlist before it touches the sheet. generated documents (markdown, cover-letter pdfs, memory stores — your profile, evidence, voice and cvs) live on cpanel, reached the same way — never called directly from the browser. ai drafting is optional and provider-agnostic: no key at all (copy-the-prompt), a free google ai studio key, or a paid anthropic key.
+a private google sheet stays the copy you own and can edit (applications, interviews). the app itself works on a database kept in sync with it in both directions, so it answers at once: a static web app talks to a small backend, built on [pomuku](https://pomuku.leandroestrella.com/), which lets in only the google accounts on the sheet's `Users` tab and logs every change. generated documents (markdown, cover-letter pdfs, memory stores — your profile, evidence, voice and cvs) live on cpanel, reached through the same backend — never called directly from the browser. ai drafting is optional and provider-agnostic: no key at all (copy-the-prompt), a free google ai studio key, or a paid anthropic key.
 
 ```mermaid
 %%{init: {'theme': 'dark'}}%%
 flowchart LR
-    B[browser, google sign-in] -->|POST, text/plain JSON body| GAS[apps script web app]
-    GAS -->|verifies id token + allowlist| GAS
-    GAS --> SHEET[(google sheets: applications, interviews, activity)]
-    GAS -->|shared secret| PHP[cpanel php]
+    B[browser, google sign-in] -->|rest api| API[cloudflare worker]
+    API -->|session + allowlist| DB[(d1 database)]
+    DB <-->|synced both ways| SHEET[(google sheets: applications, interviews)]
+    API -->|shared secret| PHP[cpanel php]
     PHP --> FILES[(markdown, pdfs, memory stores)]
-    GAS -->|generation, optional| AI[gemini or anthropic]
+    API -->|drafting, optional| AI[gemini / anthropic]
 ```
 
 ## tech stack
@@ -41,9 +41,10 @@ flowchart LR
 - [vite](https://vitejs.dev/) + [react](https://react.dev/) + [typescript](https://www.typescriptlang.org/) — static frontend
 - [tailwind css](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) — styling and components
 - [react-i18next](https://react.i18next.com/) — internationalization (english / italiano / español)
-- [google apps script](https://developers.google.com/apps-script) + [clasp](https://github.com/google/clasp) — backend api bound to the sheet
+- [pomuku](https://github.com/leandroestrella/pomuku) — the parts shared with its sibling apps: sign-in, data client, page shell and components, and the backend's core
+- [cloudflare workers](https://developers.cloudflare.com/workers/) + [d1](https://developers.cloudflare.com/d1/) — backend api and database
 - [google identity services](https://developers.google.com/identity) — sign-in
-- [google sheets](https://www.google.com/sheets/about/) — the index
+- [google sheets](https://www.google.com/sheets/about/) — the copy of the data you own, synced both ways
 - [google ai studio (gemini)](https://aistudio.google.com/) / [anthropic](https://www.anthropic.com/) — optional ai drafting, either one or neither
 - [@react-pdf/renderer](https://react-pdf.org/) — cover-letter pdfs, client side
 - [react-markdown](https://github.com/remarkjs/react-markdown) + [mermaid](https://mermaid.js.org/) — this readme, rendered as the app's own about page
@@ -54,7 +55,8 @@ flowchart LR
 
 ```
 web/          the spa (vite + react)
-apps-script/  the backend api (synced with clasp)
+server/       the backend api and its database (cloudflare worker + d1)
+sheet-script/ the spreadsheet's "Sync now" menu
 cpanel/       php endpoints: markdown/pdf/memory storage
 docs/         maintainer guides
 assets/       brand art
@@ -63,8 +65,9 @@ assets/       brand art
 ## maintainer guides
 
 - [setup checklist](docs/setup-checklist.md) — the one-time, human-only steps (google sheet, oauth client, cpanel)
+- [backend](server/README.md) — what it answers, deploying your own, connecting the sheet
 - [auth setup](docs/auth-setup.md) — google sign-in + the `Users` allowlist, in detail
-- [sheet setup](docs/sheet-setup.md) — the `Applications` / `Interviews` / `Activity` column schemas
+- [sheet setup](docs/sheet-setup.md) — the `Applications` / `Interviews` / `Users` column schemas
 - [ai generation](docs/ai-generation.md) — the three ways to draft answers/cover letters, and how to pick one
 - [memory stores](docs/memory-stores.md) — profile, evidence, voice and cv content the generator draws on
 - [application markdown](docs/application-markdown.md) — the per-application record file cpanel stores
@@ -73,9 +76,10 @@ assets/       brand art
 
 ## development
 
-work happens on the `develop` branch; merging to `master` triggers the build and ftp deploy to cpanel (the apps script backend deploys separately — see [ai generation](docs/ai-generation.md#deploying)).
+work happens on the `develop` branch; merging to `master` triggers the build and ftp deploy to cpanel (the backend deploys separately — see [its readme](server/README.md)).
 
 ```bash
+(cd server && npm install)   # the web app shares code with the backend
 cd web
 npm install
 npm run dev     # runs on mock fixtures until VITE_API_URL is set — no backend needed
@@ -88,10 +92,10 @@ companies and roles, never real application data) — the whole ui works with no
 google account and no backend. the same fixtures back the signed-out demo a
 real deployment shows to a visitor who hasn't signed in.
 
-the apps script backend has its own node test suite:
+the backend has its own tests, which run the whole of it on a local database:
 
 ```bash
-cd apps-script
+cd server
 npm install
 npm test
 ```

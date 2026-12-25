@@ -8,8 +8,8 @@
  * be seen and land in a public folder served by direct URL — everything
  * here is the opposite: an application pipeline is private, so files live
  * in `private/` behind a deny-all .htaccess and are ONLY ever read back
- * through this script, never by direct URL. It is called ONLY by the Apps
- * Script backend (never the browser directly), which holds the shared
+ * through this script, never by direct URL. It is called ONLY by the
+ * backend (never the browser directly), which holds the shared
  * secret and has already verified the signed-in user against the Users
  * allowlist — so this endpoint just checks the secret, validates the path,
  * and reads/writes the file.
@@ -20,8 +20,8 @@
  *      (see cpanel/README.md for the exact contents) — this script also
  *      creates it automatically on first write if it's missing.
  *   3. Set FILES_SECRET below (or via the FLAX_FILES_SECRET env var) to a
- *      long random string; put the SAME value in the Apps Script Script
- *      Property `FILES_UPLOAD_SECRET`.
+ *      long random string; put the SAME value in the backend's
+ *      `FILES_SECRET`.
  *
  * Request: POST multipart/form-data
  *   header  X-Upload-Secret: <secret>

@@ -19,7 +19,7 @@ of it is ever reachable by direct URL, same as the app's own
 
 ## Why pull, not push
 
-Apps Script never pushes the backup itself: an inbound WAF on this hosting
+Google never pushes the backup itself: an inbound WAF on this hosting
 403s every request that originates from Google's servers, with no
 configurable exception. So the direction is reversed — this script, running
 on the cPanel host, reaches out to Google instead.

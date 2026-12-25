@@ -2,9 +2,9 @@
 
 Five files on cPanel, under `private/memory/`, read and written through the
 same generic file API as everything else in `private/` — see
-[deployment.md](deployment.md) and `cpanel/files.php`. No new backend
-endpoints were needed: `readFile` / `writeFile` (already used for application
-markdown and cover-letter PDFs) work unchanged for these too. Edited from the
+[deployment.md](deployment.md) and `cpanel/files.php`. The backend's
+`/files/read` and `/files/write` serve these, the application markdown and the
+cover-letter PDFs alike. Edited from the
 app's settings page (`web/src/pages/SettingsPage.tsx`), one store at a time.
 
 ## `profile.json`
@@ -82,6 +82,6 @@ an error).
 
 All five are edited from **Settings** in the app (gear icon, top right).
 Each store saves independently — editing Evidence doesn't touch Profile.
-`GET`/`POST` go through the same auth-gated Apps Script actions as everything
-else (`readFile` / `writeFile`), so only an allowlisted signed-in user can
+They go through the same signed-in-only backend routes as every other file
+(`/files/read`, `/files/write`), so only an allowlisted signed-in user can
 read or write them.

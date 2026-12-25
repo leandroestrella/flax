@@ -74,9 +74,14 @@ function resolvePath($privateDir, $relative) {
   if ($relative === '' || $relative[0] === '/' || strpos($relative, '..') !== false) {
     fail(400, 'bad path');
   }
-  if (!preg_match('#^[A-Za-z0-9._/-]{1,255}$#', $relative)) fail(400, 'bad path');
+  if (!preg_match('#^[A-Za-z0-9._/-]{1,255}$#D', $relative)) fail(400, 'bad path');
   foreach (explode('/', $relative) as $segment) {
     if ($segment === '' || $segment === '.' || $segment === '..') fail(400, 'bad path');
+    // Nothing the web server could act on: a dot-file (`.htaccess` would open the
+    // folder to anyone) or a script, also with another ending after it (`cv.php.pdf`).
+    if ($segment[0] === '.' || preg_match('/\.(php\d*|phtml|phar|pht|phps|cgi|pl|py|rb|sh|shtml|asp|aspx|jsp|ini)(\.|$)/i', $segment)) {
+      fail(400, 'bad path');
+    }
   }
   $absolute = $privateDir . '/' . $relative;
 

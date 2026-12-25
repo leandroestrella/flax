@@ -13,10 +13,17 @@ export interface FileHost {
   folder?: string
 }
 
-/** Relative, no `..`, plain characters only. The host checks again on its own. */
+/**
+ * A name a web server could act on rather than keep: a dot-file (`.htaccess`
+ * would open the folder to anyone) or a script, also with another ending after
+ * it (`cv.php.pdf`), which some servers run all the same.
+ */
+const ACTIVE_NAME = /^\.|\.(php\d*|phtml|phar|pht|phps|cgi|pl|py|rb|sh|shtml|asp|aspx|jsp|ini)(\.|$)/i
+
+/** Relative, no `..`, plain characters only, nothing the host might run. The host checks again on its own. */
 export function isValidPath(path: unknown): path is string {
   return typeof path === 'string' && path.length <= 255 && /^[A-Za-z0-9._/-]+$/.test(path)
-    && path.split('/').every((segment) => segment !== '' && segment !== '.' && !segment.includes('..'))
+    && path.split('/').every((segment) => segment !== '' && !segment.includes('..') && !ACTIVE_NAME.test(segment))
 }
 
 async function ask(host: FileHost, action: 'read' | 'write' | 'delete', path: unknown, request: typeof fetch, content?: string) {

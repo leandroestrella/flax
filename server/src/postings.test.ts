@@ -164,6 +164,7 @@ test('fetchPostings asks each source for its own endpoint, and reports what it c
     'https://boards-api.greenhouse.io/v1/boards/sampleworks/jobs/8000000001?questions=true': () => new Response(fixture('greenhouse-job.json')),
     'https://example.com/gone': () => new Response('', { status: 404 }),
     'https://example.com/huge': () => new Response(new Uint8Array(5 * 1024 * 1024 + 1)),
+    'https://example.com/says-huge': () => new Response('<p>short</p>', { headers: { 'content-length': String(5 * 1024 * 1024 + 1) } }),
   }
   const request = (async (input: string) => {
     asked.push(input)
@@ -179,6 +180,7 @@ test('fetchPostings asks each source for its own endpoint, and reports what it c
   same(await read('https://example.com/huge', 'https://example.com/down', null, 'https://example.com/a-fourth'), [
     ['generic', false, 'the page is too large'], ['generic', false, 'network down'], ['generic', false, 'not a valid http(s) URL'],
   ])
+  same(await read('https://example.com/says-huge'), [['generic', false, 'the page is too large']])
   await expect(fetchPostings([], request)).rejects.toMatchObject({ status: 422 })
   await expect(fetchPostings('https://example.com', request)).rejects.toMatchObject({ status: 422 })
 })

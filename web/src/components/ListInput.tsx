@@ -16,8 +16,7 @@
  * something the current text doesn't already spell.
  */
 import { useState } from 'react'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+import { Input, Textarea } from '@lndrstrll/pomuku-ui'
 
 function split(text: string, separator: string): string[] {
   return text

@@ -1,7 +1,7 @@
 /**
  * Data model for the Applications/Interviews sheets — see
- * docs/sheet-setup.md and apps-script/applications.js (the source of truth
- * for field names and defaults; this file mirrors it).
+ * docs/sheet-setup.md and server/src/schema.ts (the source of truth
+ * for field names; this file mirrors it).
  */
 
 export const APPLICATION_STATUSES = [
@@ -96,7 +96,7 @@ export type NewInterview = Omit<Interview, 'id'>
 export type InterviewPatch = Partial<Omit<Interview, 'id' | 'applicationId'>>
 
 // ---------------------------------------------------------------------------
-// Activity (changelog) — see apps-script/Code.js's logActivity_
+// Activity (changelog) — see server/src/activity.ts
 // ---------------------------------------------------------------------------
 
 export type ActivityEntityType = 'application' | 'interview'
@@ -219,7 +219,7 @@ export interface QuestionBankEntry {
 }
 
 // ---------------------------------------------------------------------------
-// AI answer generation — see apps-script/generate.js
+// AI answer generation — see server/src/drafting.ts
 // ---------------------------------------------------------------------------
 
 /** A past Q&A pair shown to the model as a style/consistency reference (see `lib/questionBank.ts`'s `topMatches`). */
@@ -242,7 +242,7 @@ export interface GeneratedPrompt {
   user: string
 }
 
-/** Request body for the `generate` and `buildPrompt` backend actions — see apps-script/generate.js. */
+/** Request body for having answers drafted, or just their prompt — see server/src/drafting.ts. */
 export interface GenerateRequest {
   jd: string
   voice: string
@@ -272,7 +272,7 @@ export interface CompleteRequest {
 }
 
 // ---------------------------------------------------------------------------
-// Job postings — see apps-script/jobFetch.js
+// Job postings — see server/src/postings.ts
 // ---------------------------------------------------------------------------
 
 export const JOB_QUESTION_TYPES = ['short', 'long', 'yes_no', 'choice', 'multi', 'date', 'number'] as const

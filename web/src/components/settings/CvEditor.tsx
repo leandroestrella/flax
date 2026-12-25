@@ -8,10 +8,8 @@
  */
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Button, cn, Textarea } from '@lndrstrll/pomuku-ui'
 import { CV_LANGUAGES, type CvLanguage } from '@/api/types'
-import { cn } from 'cn'
 
 interface Props {
   value: Record<CvLanguage, string>

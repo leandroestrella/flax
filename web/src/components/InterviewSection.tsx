@@ -14,13 +14,19 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { addInterview, deleteInterview, getInterviews, updateInterview } from '@/api/client'
 import type { Application, ApplicationPatch, Interview, NewInterview } from '@/api/types'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from 'cn'
+import {
+  Button,
+  Checkbox,
+  cn,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
 
 /** Stored verbatim (they are product names), so they are not translated. */
 const FORMATS = ['Phone', 'Google Meet', 'Teams', 'Webex', 'In person'] as const

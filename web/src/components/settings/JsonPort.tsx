@@ -11,8 +11,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { ImportError, toJson } from '@/lib/memoryImport'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Button, Textarea } from '@lndrstrll/pomuku-ui'
 
 interface Props<T> {
   /** The store as it currently stands in the form, for the copy button. */

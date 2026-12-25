@@ -6,8 +6,7 @@
  * on resize, since whether a value fits is a function of the viewport.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from 'cn'
+import { cn, Tooltip, TooltipContent, TooltipTrigger } from '@lndrstrll/pomuku-ui'
 
 export function TruncatedText({ children, className }: { children: string; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)

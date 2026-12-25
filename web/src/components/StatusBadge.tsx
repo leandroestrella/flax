@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { STATUS_META } from '@/lib/status'
 import type { ApplicationStatus } from '@/api/types'
-import { cn } from 'cn'
+import { cn } from '@lndrstrll/pomuku-ui'
 
 /** Status pill: icon + colour together, never colour alone — the icon is what carries the meaning. */
 export function StatusBadge({ status, className }: { status: ApplicationStatus; className?: string }) {

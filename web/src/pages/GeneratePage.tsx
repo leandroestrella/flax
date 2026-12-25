@@ -32,11 +32,17 @@ import { pickEvidence } from '@/lib/evidenceMatch'
 import { parsePastedAnswers } from '@/lib/generateParse'
 import { detectLanguage } from '@/lib/language'
 import { matchQuestion, slugifyKey, topMatches, type QuestionMatch } from '@/lib/questionBank'
-import { Button } from '@/components/ui/button'
+import {
+  Button,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
 import { LinesInput } from '@/components/ListInput'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
 
 interface CheckedQuestion {
   text: string
@@ -231,7 +237,7 @@ export function GeneratePage() {
 
   if (!contextLoaded) {
     return (
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4">
         <h2 className="text-base font-semibold">{t('generate.title')}</h2>
         <p className="text-sm text-muted-foreground">{t('generate.intro')}</p>
         {contextError && <p className="text-sm text-destructive">{contextError}</p>}
@@ -244,7 +250,7 @@ export function GeneratePage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4">
       <h2 className="text-base font-semibold">{t('generate.title')}</h2>
       <p className="text-sm leading-relaxed text-muted-foreground">{t('generate.intro')}</p>
 

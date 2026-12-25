@@ -5,9 +5,7 @@
  */
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Button, Input, Label } from '@lndrstrll/pomuku-ui'
 import { GHOSTING_ELIGIBLE_STATUSES, FOLLOW_UP_ELIGIBLE_STATUSES } from '@/lib/activity'
 import type { ApplicationStatus, AppSettings } from '@/api/types'
 

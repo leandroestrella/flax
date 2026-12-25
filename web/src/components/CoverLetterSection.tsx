@@ -59,10 +59,16 @@ import { promptToText } from '@/lib/guidedFlow'
 import { checkVoice } from '@/lib/voiceCheck'
 import { downloadBlob } from '@/lib/download'
 import { AiRunner } from '@/components/guided/AiRunner'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from 'cn'
+import {
+  Button,
+  cn,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
 
 const LANGUAGE_NAME: Record<CvLanguage, string> = { en: 'English', it: 'Italian', es: 'Spanish' }
 

@@ -39,7 +39,7 @@ import {
 } from '@/api/types'
 import { defaultAppSettings } from '@/lib/activity'
 import { useApplications } from '@/api/ApplicationsProvider'
-import { Button } from '@/components/ui/button'
+import { Button, cn } from '@lndrstrll/pomuku-ui'
 import { ProfileEditor } from '@/components/settings/ProfileEditor'
 import { EvidenceEditor } from '@/components/settings/EvidenceEditor'
 import { QuestionBankEditor } from '@/components/settings/QuestionBankEditor'
@@ -47,7 +47,6 @@ import { VoiceEditor } from '@/components/settings/VoiceEditor'
 import { CvEditor } from '@/components/settings/CvEditor'
 import { CoverLetterTemplateEditor } from '@/components/settings/CoverLetterTemplateEditor'
 import { ReminderSettingsEditor } from '@/components/settings/ReminderSettingsEditor'
-import { cn } from 'cn'
 
 const TABS = ['profile', 'evidence', 'questionBank', 'voice', 'cv', 'coverLetterTemplate', 'reminders'] as const
 type Tab = (typeof TABS)[number]
@@ -164,7 +163,7 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4">
       <h2 className="text-base font-semibold">{t('settings.title')}</h2>
 
       <div className="flex gap-1 border-b border-border/60 pb-2">

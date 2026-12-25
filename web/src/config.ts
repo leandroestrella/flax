@@ -2,8 +2,8 @@
  * Public runtime configuration for the Flax SPA.
  *
  * Everything here is safe to commit and ship in the client bundle:
- *  - the Apps Script `/exec` URL is a public web-app endpoint (writes are
- *    still gated server-side by Google ID-token verification), and
+ *  - the backend's address is a public endpoint (every read and write needs a
+ *    session of someone on the `Users` tab), and
  *  - a Google OAuth *client ID* is public by design (it is not a secret).
  *
  * Values are read from Vite env vars (`VITE_*`) when present. The fallbacks
@@ -11,7 +11,7 @@
  * in mock mode against in-memory fixtures (see `api/mock.ts`).
  */
 export const config = {
-  /** Apps Script web-app endpoint, e.g. https://script.google.com/macros/s/<id>/exec */
+  /** The backend's address, without `/api/v1`, e.g. https://flax.<account>.workers.dev */
   apiUrl: import.meta.env.VITE_API_URL ?? '',
 
   /** Google OAuth 2.0 Web client ID used by Google Identity Services sign-in. */

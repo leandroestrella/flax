@@ -1,7 +1,7 @@
 /**
  * Screenshots pasted, dropped or picked into the guided flow, readied to send
  * to a model: downscaled and re-encoded as JPEG in the browser first, so a
- * full-resolution retina capture doesn't turn into a request Apps Script (or
+ * full-resolution retina capture doesn't turn into a request the backend (or
  * a provider's inline-image limit) refuses. Text in a form screenshot stays
  * readable well below the cap.
  */

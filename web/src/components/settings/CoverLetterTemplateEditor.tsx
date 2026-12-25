@@ -11,11 +11,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { RotateCcwIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Button, cn, Textarea } from '@lndrstrll/pomuku-ui'
 import { CV_LANGUAGES, type CvLanguage } from '@/api/types'
 import { defaultCoverLetterTemplate } from '@/lib/coverLetter'
-import { cn } from 'cn'
 
 interface Props {
   /** Raw stored content per language — '' means never customized (the default is shown instead, but nothing is written until saved). */

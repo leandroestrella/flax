@@ -22,9 +22,7 @@ import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
 import { InterviewSection } from '@/components/InterviewSection'
 import { ScreeningQASection } from '@/components/ScreeningQASection'
 import { StatusBadge } from '@/components/StatusBadge'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Badge, Button, Textarea } from '@lndrstrll/pomuku-ui'
 import { applicationMarkdownPath, buildApplicationMarkdown } from '@/lib/applicationMarkdown'
 import { downloadTextFile } from '@/lib/download'
 import { isSafeHttpUrl } from '@/lib/url'
@@ -133,7 +131,7 @@ export function ApplicationDetailPage() {
 
   if (!application) {
     return (
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4 p-4 sm:p-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-4">
         {back}
         <p className="text-sm text-muted-foreground">
           {loading ? t('list.loading') : t('detail.notFound')}
@@ -204,7 +202,7 @@ export function ApplicationDetailPage() {
   const salary = salaryDisplayText(application)
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       {back}
 
       <div className="flex flex-wrap items-start justify-between gap-3">

@@ -12,6 +12,13 @@ dist/
 .env.*
 !.env.example
 
+# the backend's own settings and secrets, one pair per instance
+# (copies of server/wrangler.jsonc; see server/README.md)
+server/wrangler.*.jsonc
+server/.dev.vars*
+server/.*.vars
+.wrangler/
+
 # clasp — personal deployment config & credentials
 # (.clasp.json holds your own scriptId; cloners create theirs from .clasp.example.json)
 apps-script/.clasp.json

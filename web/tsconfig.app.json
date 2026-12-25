@@ -24,5 +24,7 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src"]
+  "include": ["src"],
+  // These run against the backend itself (../server), whose types are a Worker's, not a page's.
+  "exclude": ["src/api/client.backend.test.ts"]
 }

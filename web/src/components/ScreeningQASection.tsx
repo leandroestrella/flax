@@ -2,7 +2,7 @@
  * The screening questions asked for one application, as a collapsible
  * section at the bottom of its detail page — same shape as `InterviewSection`,
  * but simpler: the list lives directly on the application record
- * (`screeningQA`, a JSON cell — see apps-script/applications.js) rather than
+ * (`screeningQA`, a JSON cell — see server/src/schema.ts) rather than
  * its own sheet, so every change is just a patch of the whole array through
  * `onPatchApplication`, no separate add/update/delete endpoints.
  *
@@ -13,11 +13,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import type { Application, ApplicationPatch, ScreeningQuestion } from '@/api/types'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { cn } from 'cn'
+import { Button, cn, Input, Label, Textarea } from '@lndrstrll/pomuku-ui'
 
 const EMPTY_ITEM: ScreeningQuestion = { question: '', answer: '' }
 

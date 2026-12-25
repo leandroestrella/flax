@@ -453,7 +453,9 @@ export function CoverLetterSection({
             runLabel={draft.trim() && note.trim() ? t('detail.coverLetter.regenerate') : t('detail.coverLetter.generateAi')}
             onRun={async () => {
               const [answer] = await generateAnswers(await buildAiRequest())
-              applyDraft(answer ?? '')
+              // With no facts about the person the model rightly leaves it empty.
+              if (!answer?.trim()) throw new Error(t('detail.coverLetter.emptyDraft'))
+              applyDraft(answer)
             }}
             buildPrompt={async () => promptToText(await buildPrompt(await buildAiRequest()))}
             onPaste={(reply) => {

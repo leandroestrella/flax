@@ -12,6 +12,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
+import { OutdatedError } from '@/api/client'
 import type { Application, ApplicationPatch, ScreeningQuestion } from '@/api/types'
 import { Button, cn, Input, Label, Textarea } from '@lndrstrll/pomuku-ui'
 
@@ -64,6 +65,11 @@ export function ScreeningQASection({ application, onPatchApplication }: Props) {
       setFormOpen(false)
       setEditingIndex(null)
     } catch (err) {
+      // The list changed elsewhere: follow the edited question to its new place, or add it if it's gone.
+      if (err instanceof OutdatedError && err.latest && editingIndex !== null) {
+        const now = (err.latest as Application).screeningQA.findIndex((item) => item.question === items[editingIndex]?.question)
+        setEditingIndex(now === -1 ? null : now)
+      }
       setError(String(err))
     } finally {
       setSaving(false)

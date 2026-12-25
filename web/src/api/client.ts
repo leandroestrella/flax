@@ -53,7 +53,10 @@ import { guidedStatePath, parseGuidedState, type GuidedState } from '@/lib/guide
 // ---------------------------------------------------------------------------
 
 /** What the pages show when something couldn't be read or saved. */
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  /** No name, so that a page printing the error shows the message alone. */
+  override name = ''
+}
 
 /** A save refused because the row changed elsewhere since it was read; `latest` is how it stands now. */
 export class OutdatedError extends ApiError {

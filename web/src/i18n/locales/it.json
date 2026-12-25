@@ -65,6 +65,7 @@
       "cancel": "annulla"
     },
     "coverLetter": {
+      "emptyDraft": "non c'è ancora nulla da cui scrivere: aggiungi profilo, prove o cv nelle impostazioni, oppure scrivila a mano.",
       "title": "lettera di presentazione",
       "loading": "caricamento…",
       "empty": "nessuna lettera scritta ancora per questa lingua.",

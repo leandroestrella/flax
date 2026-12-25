@@ -65,6 +65,7 @@
       "cancel": "cancelar"
     },
     "coverLetter": {
+      "emptyDraft": "todavía no hay de dónde escribir: añade tu perfil, tus pruebas o tu cv en los ajustes, o escríbela a mano.",
       "title": "carta de presentación",
       "loading": "cargando…",
       "empty": "todavía no hay carta escrita para este idioma.",

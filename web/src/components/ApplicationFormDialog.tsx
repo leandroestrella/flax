@@ -2,7 +2,7 @@
  * Create/edit dialog for one application row. A single form handles both:
  * editing passes `application`, creating omits it.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -41,6 +41,7 @@ import {
   type FormState,
 } from '@/lib/applicationForm'
 import { todayDateString } from '@/lib/activity'
+import { keepEdits } from '@/lib/keepEdits'
 
 interface Props {
   open: boolean
@@ -57,6 +58,8 @@ const NO_LANGUAGE = '__none__'
 export function ApplicationFormDialog({ open, onOpenChange, application, onCreate, onUpdate }: Props) {
   const { t } = useTranslation()
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
+  /** The form as the record last filled it; null while closed. */
+  const filled = useRef<{ id?: string; form: FormState } | null>(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   // An application's language is also which stored CV it used, so only
@@ -65,8 +68,18 @@ export function ApplicationFormDialog({ open, onOpenChange, application, onCreat
   const [availableCvLanguages, setAvailableCvLanguages] = useState<CvLanguage[]>([])
 
   useEffect(() => {
-    if (open) {
-      setForm(application ? toFormState(application) : EMPTY_FORM)
+    if (!open) {
+      filled.current = null
+      return
+    }
+    const latest = application ? toFormState(application) : EMPTY_FORM
+    const before = filled.current
+    filled.current = { id: application?.id, form: latest }
+    if (before && before.id === application?.id) {
+      // The record changed while open: a refused save brings its latest version.
+      setForm((typed) => keepEdits(typed, before.form, latest))
+    } else {
+      setForm(latest)
       setError(null)
       void Promise.all(CV_LANGUAGES.map((lang) => getCv(lang).then((content) => (content.trim() ? lang : null)))).then(
         (langs) => setAvailableCvLanguages(langs.filter((l): l is CvLanguage => l !== null)),

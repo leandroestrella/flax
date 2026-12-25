@@ -21,12 +21,9 @@ server/.*.vars
 
 # clasp — personal deployment config & credentials
 # (.clasp.json holds your own scriptId; cloners create theirs from .clasp.example.json)
-apps-script/.clasp.json
 sheet-script/.clasp.json
 sheet-script/.clasp.*.json
 !sheet-script/.clasp.example.json
-apps-script/.clasp.dev.json
-apps-script/.clasp.prod.json
 .clasprc.json
 
 # spreadsheet-backup secret and its output — the only real copies belong on

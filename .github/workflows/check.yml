@@ -53,14 +53,3 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
-
-  apps-script:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      # no packages needed: the tests are plain node
-      - run: node --test
-        working-directory: apps-script

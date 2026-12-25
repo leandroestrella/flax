@@ -160,6 +160,17 @@ describe('files', () => {
     expect(await post('/files/read', { path: 'memory/voice.md' })).toMatchObject({ status: 404, json: { error: 'file not found' } })
   })
 
+  it('refuse a name the host could run or be configured by, and take the ones the app uses', async () => {
+    for (const path of ['.htaccess', 'applications/.htaccess', '.user.ini', 'a.php', 'a.PHP', 'cv.php.pdf', 'a.phtml', 'x.phar/a.md', 'run.cgi']) {
+      for (const action of ['write', 'read', 'delete']) expect((await post(`/files/${action}`, { path, content: 'AAAA' })).status, path).toBe(422)
+    }
+    expect(server.files.size).toBe(0)
+    for (const path of ['applications/APP-1.md', 'cover-letters/APP-1-en.pdf', 'memory/cv_en.md', 'guided/APP-1.json', 'cv/2026.12-en.pdf']) {
+      expect((await post('/files/write', { path, content: 'AAAA' })).status, path).toBe(200)
+      await post('/files/delete', { path })
+    }
+  })
+
   it('refuse a path that would leave the folder', async () => {
     for (const path of ['../secret', '/etc/passwd', 'a/../b', 'a//b', './a', 'a b', 'a\n', '', null, 'x'.repeat(256)]) {
       expect((await post('/files/write', { path, content: 'AAAA' })).status, String(path)).toBe(422)

@@ -530,6 +530,8 @@ export async function fetchPostings(urls: unknown, request: typeof fetch): Promi
         signal: AbortSignal.timeout(20_000),
       })
       if (answer.status !== 200) return failedPosting(resolved, url, `HTTP ${answer.status}`)
+      // refused on the size it declares, before any of it is read
+      if (Number(answer.headers.get('content-length')) > MAX_BYTES) return failedPosting(resolved, url, 'the page is too large')
       const body = await answer.arrayBuffer()
       if (body.byteLength > MAX_BYTES) return failedPosting(resolved, url, 'the page is too large')
       return parseJobSource(resolved, new TextDecoder().decode(body), url)

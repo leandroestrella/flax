@@ -28,7 +28,7 @@
     "@react-pdf/renderer": "^4.4.0",
     "@tailwindcss/vite": "^4.3.2",
     "lucide-react": "^1.24.0",
-    "mermaid": "^11.17.2",
+    "mermaid": "^13.0.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "react-i18next": "^17.0.9",

@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flax",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  // Keeps each request's CPU time and outcome in the dashboard's logs.
+  "observability": { "enabled": true },
+  // Every value below is per-instance: fill in your own in a copy named
+  // wrangler.local.jsonc, which git ignores.
+  "vars": {
+    // The Google OAuth client ID the SPA signs in with (public by design).
+    "GOOGLE_CLIENT_ID": "",
+    // The SPA's origins, comma-separated, allowed to call the API from a browser.
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    // Emails that are always admins, comma-separated; how the first person gets in.
+    "ADMIN_EMAILS": "",
+    // The applications spreadsheet's ID, from its address; empty for no sync.
+    "SHEET_ID": "",
+    // The owner's time zone: what day "ended today" is.
+    "TIME_ZONE": "Europe/Rome",
+    // The file host's endpoint (cpanel/files.php); empty for no files.
+    "FILES_URL": "",
+    // A folder on that host to keep every file under, so a development copy
+    // sharing it never touches the real ones: "dev" there, empty otherwise.
+    "FILES_FOLDER": "",
+    // Which AI drafts: "gemini", "anthropic", or empty for whichever has a key.
+    "GENERATE_PROVIDER": "",
+    // The models asked; empty for the defaults.
+    "GEMINI_MODEL": "",
+    "ANTHROPIC_MODEL": ""
+  },
+  // Secrets, set with `wrangler secret put`, never written here:
+  //   GOOGLE_SERVICE_ACCOUNT  the service account's key file, as JSON
+  //   SYNC_SECRET             what the sheet's "Sync now" script sends
+  //   FILES_SECRET            shared with the file host
+  //   GEMINI_API_KEY          optional: a Google AI Studio key, free
+  //   ANTHROPIC_API_KEY       optional: a console.anthropic.com key, billed
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flax",
+      // From `npx wrangler d1 create flax`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

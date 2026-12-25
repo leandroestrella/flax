@@ -1,0 +1,11 @@
+CREATE TABLE users (id TEXT PRIMARY KEY, name TEXT, language TEXT, role TEXT, rev INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL);
+CREATE TABLE applications (id TEXT PRIMARY KEY, status TEXT, company TEXT, role TEXT, created_at TEXT, applied_at TEXT, url_primary TEXT, url_secondary TEXT, language TEXT, location TEXT, work_mode TEXT, contract_type TEXT, salary_asked TEXT, salary_currency TEXT, salary_period TEXT, next_action_date TEXT, outcome_reason TEXT, outcome_at TEXT, md_path TEXT, pdf_paths TEXT, tags TEXT, screening_q_a TEXT, rev INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL);
+CREATE TABLE interviews (id TEXT PRIMARY KEY, application_id TEXT, date TEXT, round TEXT, format TEXT, contact_name TEXT, contact_role TEXT, contact_email TEXT, contact_phone TEXT, notes TEXT, outcome TEXT, rev INTEGER NOT NULL DEFAULT 1, updated_at TEXT NOT NULL);
+CREATE TABLE sessions (token_hash TEXT PRIMARY KEY, email TEXT NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL);
+CREATE TABLE tokens (id TEXT PRIMARY KEY, name TEXT NOT NULL, secret_hash TEXT NOT NULL, scope TEXT NOT NULL, created_at TEXT NOT NULL, created_by TEXT NOT NULL, last_used_on TEXT, revoked_at TEXT, written_on TEXT, rows_written INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE history (seq INTEGER PRIMARY KEY, at TEXT NOT NULL, actor TEXT NOT NULL, actor_kind TEXT NOT NULL, action TEXT NOT NULL, entity TEXT NOT NULL, entity_id TEXT NOT NULL, label TEXT NOT NULL, changes TEXT NOT NULL, request_id TEXT);
+CREATE TABLE outbox (seq INTEGER PRIMARY KEY, entity TEXT NOT NULL, entity_id TEXT NOT NULL, op TEXT NOT NULL, at TEXT NOT NULL);
+CREATE TABLE snapshot (key TEXT PRIMARY KEY, data TEXT NOT NULL);
+CREATE TABLE sync_state (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE INDEX sessions_by_email ON sessions (email);
+CREATE INDEX history_by_request ON history (request_id) WHERE request_id IS NOT NULL;

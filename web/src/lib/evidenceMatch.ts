@@ -1,7 +1,6 @@
 /**
  * Picks which evidence.json proof points to feed the generator for a given
- * job description — tag overlap against
- * the JD's own words, no embeddings. Reuses `questionBank.ts`'s tokenizer so
+ * job description — tag overlap against the JD's own words, no embeddings. Reuses `questionBank.ts`'s tokenizer so
  * "cloud" in a JD matches the `cloud` tag the same way a question re-phrasing
  * matches a bank entry.
  *

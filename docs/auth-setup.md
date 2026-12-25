@@ -99,7 +99,7 @@ from the next sync. Google's script loads only when someone clicks "sign in".
 | symptom | cause | fix |
 | --- | --- | --- |
 | browser console: `origin_mismatch`, or "The given origin is not allowed for the given client ID" | the page's origin isn't in Authorized JavaScript origins, or the change hasn't propagated | add the exact origin (no trailing slash), wait a few minutes |
-| the header says sign-in is not configured | `VITE_GOOGLE_CLIENT_ID` is empty | set it in `web/.env.local` and restart vite |
-| "sign-in didn't work" right after Google's window closes | the two client IDs differ, or the page's origin isn't in the worker's `ALLOWED_ORIGINS` | make them match; add the origin and redeploy the worker |
-| signed in, but "not on the list" | the email has no `Users` row, or the sheet hasn't synced since it was added | step 3 |
+| the header says "sign-in not configured yet" | `VITE_GOOGLE_CLIENT_ID` is empty | set it in `web/.env.local` and restart vite |
+| sign-in fails right after Google's window closes | the two client IDs differ, or the page's origin isn't in the worker's `ALLOWED_ORIGINS` | make them match; add the origin and redeploy the worker |
+| signed in, but still asked to "sign in with an allowlisted google account" | the email has no `Users` row, or the sheet hasn't synced since it was added | step 3 |
 | sign-in blocked for an account that should work | consent screen still in **Testing** and the account isn't a test user | add it as a test user, or publish the app |

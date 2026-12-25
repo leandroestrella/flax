@@ -1,6 +1,6 @@
 {
   "name": "flax-web",
-  "description": "Flax — private job application tracker and drafting assistant (Vite + React), reads/writes a Google Sheet via an Apps Script backend.",
+  "description": "Flax — private job application tracker and drafting assistant (Vite + React), on a pomuku backend synced with a Google Sheet.",
   "private": true,
   "version": "0.1.0",
   "type": "module",

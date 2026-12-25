@@ -33,12 +33,18 @@ import type { LocalImage } from '@/lib/images'
 import { topMatches } from '@/lib/questionBank'
 import { AiRunner } from '@/components/guided/AiRunner'
 import { TextAndImagesInput } from '@/components/guided/TextAndImagesInput'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import {
+  Button,
+  Checkbox,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
 
 export interface QuestionsContext {
   profile: Profile

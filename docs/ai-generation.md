@@ -42,7 +42,7 @@ decision, not a formality. The paid tier doesn't do this — but paying is
 exactly what this option exists to avoid. If that tradeoff doesn't sit
 right, use manual mode.
 
-Script Properties: `GEMINI_API_KEY`, optionally `GEMINI_MODEL` (defaults to
+The worker's `GEMINI_API_KEY` secret, optionally `GEMINI_MODEL` in its settings (defaults to
 `gemini-3.5-flash-lite`, verified working against a real free-tier key on
 2026-09-07). Free-tier model ids move faster than this default does: 2.0
 Flash was shut down in June 2026, and 2.5 Flash Lite now 404s for free-tier
@@ -52,7 +52,7 @@ your account's actual free-tier list is at
 [aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit),
 which beats guessing from the docs.
 
-> Implementation note: `callGemini_` uses the `generateContent` endpoint.
+> Implementation note: `askGemini` uses the `generateContent` endpoint.
 > Google now recommends the newer Interactions API for new projects, but
 > `generateContent` remains documented and its request/response shape is the
 > stable, widely-used one. Migrating is a change to one function.
@@ -61,24 +61,17 @@ which beats guessing from the docs.
 
 A [console.anthropic.com](https://console.anthropic.com) key, billed per
 token on its own account — **separate from a claude.ai Pro subscription,
-which grants no API access or credits**. Script Properties:
-`ANTHROPIC_API_KEY`, optionally `ANTHROPIC_MODEL` (defaults to
+which grants no API access or credits**. The worker's
+`ANTHROPIC_API_KEY` secret, optionally `ANTHROPIC_MODEL` in its settings (defaults to
 `claude-haiku-4-5-20251001`, the cheapest current model).
 
 ## picking a provider
 
-`generate` reads `GENERATE_PROVIDER` (`gemini` | `anthropic`); with it
-unset it uses whichever key is present, preferring the free one. With no key
+The backend reads `GENERATE_PROVIDER` (`gemini` | `anthropic`); with it
+empty it uses whichever key is present, preferring the free one. With no key
 at all it fails with an error pointing back at manual mode — nothing is ever
-charged silently, and `buildPrompt` keeps working regardless.
-
-## deploying
-
-`apps-script/` is **not** deployed by CI (see
-[deployment.md](deployment.md)'s "what the workflow does not touch") —
-`clasp push` and `clasp deploy` by hand to the pinned deployment id, same as
-every other backend change. Until that happens, both `/generate` buttons
-fail cleanly with "unknown action".
+charged silently, and `buildPrompt` keeps working regardless. Settings and
+secrets are set as [server/README.md](../server/README.md) shows.
 
 ## the guided application flow
 
@@ -89,22 +82,22 @@ details (saved as a Draft), the form's questions and answers, the letter, and
 whether it was submitted. Progress is stored next to the application in
 `guided/<id>.json`, so a draft reopens at the step where it stopped.
 
-**Fetching.** The `fetchJobPostings` action runs each URL through an adapter
-(`apps-script/jobFetch.js`): most applicant tracking systems render their
+**Fetching.** The backend runs each URL through a reader
+([`server/src/postings.ts`](../server/src/postings.ts)): most applicant tracking systems render their
 career pages in the browser, so the raw page is an empty shell, but their
 public JSON isn't. BambooHR's detail endpoint also returns the form's custom
 questions; Greenhouse's returns its questions and whether it has a cover
 letter field. LinkedIn is read from its public guest page and is often
-blocked from Google's servers; any URL that can't be read comes back as
+blocked from a server; any URL that can't be read comes back as
 not found and the flow asks for the description to be pasted. Anything
-without an adapter falls back to a schema.org `JobPosting` block, then the
+without a reader of its own falls back to a schema.org `JobPosting` block, then the
 page text.
 
 **Extraction** (the fields in step 3, the questions in step 4) doesn't go
-through `generate`: its answers aren't one string per question, and forcing
+through the answers call (`POST /drafting/answers`): its answers aren't one string per question, and forcing
 them into that shape is what made a pasted form with 15 questions fail with
 "Model returned 15 answer(s), expected 1". The client builds those prompts
-itself and sends them to the `complete` action, which returns the raw model
+itself and sends them to `POST /drafting/complete`, which returns the raw model
 text, with screenshots attached as inline images when there are any. In
 manual mode the same prompt is copied out, with a note to attach the
 screenshots in the external assistant.
@@ -112,7 +105,7 @@ screenshots in the external assistant.
 **Answering** (step 4), in order: an answer already on the form; salary
 questions from `profile.salaryRanges` (never the question bank, whose salary
 answers are one-offs in different currencies, see `web/src/lib/salary.ts`);
-a question-bank match; otherwise `generate`, with each question's expected
+a question-bank match; otherwise the model, with each question's expected
 answer shape ("answer exactly Yes or No") as a hint. The system prompt tells
 the model to leave a personal fact it doesn't have empty rather than guess.
 
@@ -133,7 +126,7 @@ per new question — up to three of the closest `questions.json` entries as
 few-shot examples (`lib/questionBank.ts`'s `topMatches`, which ignores the
 reuse-match threshold on purpose: even a loose match is useful as a
 tone/consistency reference for a genuinely new question). All of it is
-assembled client-side and sent in one request; `apps-script/generate.js`
+assembled client-side and sent in one request; `server/src/drafting.ts`
 turns it into a prompt and, in automatic mode, asks for a JSON array of
 answers, one per question, in order.
 

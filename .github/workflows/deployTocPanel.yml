@@ -13,7 +13,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            server/package-lock.json
 
       # Without VITE_API_URL the client falls back to mock mode (see
       # web/src/config.ts) and would ship a fake-data app to production rather
@@ -29,8 +31,17 @@ jobs:
           test -n "$VITE_API_URL" || { echo "::error::VITE_API_URL secret is empty — the build would ship in mock mode."; exit 1; }
           test -n "$VITE_GOOGLE_CLIENT_ID" || { echo "::error::VITE_GOOGLE_CLIENT_ID secret is empty — sign-in would be disabled."; exit 1; }
 
+      # The web app shares code with the backend, and its tests run the backend itself.
+      - name: Install the backend's dependencies
+        run: npm ci
+        working-directory: server
+
       - name: Install dependencies
         run: npm ci
+        working-directory: web
+
+      - name: Test
+        run: npm test
         working-directory: web
 
       - name: Build SPA
@@ -75,5 +86,6 @@ jobs:
             **/.git*/**
             **/node_modules/**
             **/private/**
+            files.php
             **/cpanel/**
             **/backup/**

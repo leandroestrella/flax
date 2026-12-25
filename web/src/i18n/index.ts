@@ -1,30 +1,17 @@
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
+import { createI18n, LANGUAGES, type LanguageCode } from '@lndrstrll/pomuku-i18n'
 import en from './locales/en.json'
 import it from './locales/it.json'
 import es from './locales/es.json'
 
-/** The languages the UI ships in, with the flag shown in the switcher. */
-export const LANGUAGES = [
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'it', label: 'Italiano', flag: '🇮🇹' },
-  { code: 'es', label: 'Español', flag: '🇪🇸' },
-] as const
+/**
+ * The interface's translations: i18next, set up by pomuku in english, italiano
+ * and español. The language is, in order: `?lng=` in the address, the choice
+ * saved on this device, the browser's own. flax's strings are laid over the
+ * ones every pomuku app shares (loading, sign-in, try again), so giving the
+ * same key here rewords a shared string.
+ */
+const i18n = createI18n({ app: 'flax', resources: { en, it, es } })
 
-export type LanguageCode = (typeof LANGUAGES)[number]['code']
-
-void i18next
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources: {
-      en: { translation: en },
-      it: { translation: it },
-      es: { translation: es },
-    },
-    fallbackLng: 'en',
-    interpolation: { escapeValue: false },
-  })
-
-export default i18next
+export { LANGUAGES }
+export type { LanguageCode }
+export default i18n

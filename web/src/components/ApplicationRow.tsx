@@ -13,15 +13,9 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { BellIcon, ExternalLinkIcon, GhostIcon, MoreHorizontalIcon } from 'lucide-react'
 import { StatusBadge } from '@/components/StatusBadge'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import {
+  Badge,
+  Button,
   Dialog,
   DialogClose,
   DialogContent,
@@ -29,7 +23,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@lndrstrll/pomuku-ui'
 import { TruncatedText } from '@/components/TruncatedText'
 import { isSafeHttpUrl } from '@/lib/url'
 import { isFollowUpDue, isGhostingSuggested, isOverdue } from '@/lib/activity'

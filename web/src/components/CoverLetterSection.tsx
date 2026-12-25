@@ -59,10 +59,16 @@ import { promptToText } from '@/lib/guidedFlow'
 import { checkVoice } from '@/lib/voiceCheck'
 import { downloadBlob } from '@/lib/download'
 import { AiRunner } from '@/components/guided/AiRunner'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from 'cn'
+import {
+  Button,
+  cn,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
 
 const LANGUAGE_NAME: Record<CvLanguage, string> = { en: 'English', it: 'Italian', es: 'Spanish' }
 
@@ -447,7 +453,9 @@ export function CoverLetterSection({
             runLabel={draft.trim() && note.trim() ? t('detail.coverLetter.regenerate') : t('detail.coverLetter.generateAi')}
             onRun={async () => {
               const [answer] = await generateAnswers(await buildAiRequest())
-              applyDraft(answer ?? '')
+              // With no facts about the person the model rightly leaves it empty.
+              if (!answer?.trim()) throw new Error(t('detail.coverLetter.emptyDraft'))
+              applyDraft(answer)
             }}
             buildPrompt={async () => promptToText(await buildPrompt(await buildAiRequest()))}
             onPaste={(reply) => {

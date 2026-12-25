@@ -1,17 +1,18 @@
 /**
- * Typed API client for the Flax backend.
+ * Everything the pages read and save, over the backend in `../server`.
  *
- * Two modes:
- *  - **backend mode** (a `VITE_API_URL` is configured): reads via GET, writes
- *    via POST to the Apps Script web app. Every call — reads included, unlike
- *    a public catalog — carries the signed-in user's Google ID token, since
- *    an application pipeline holds salary expectations, phone numbers and
- *    cover-letter text (see `apps-script/Code.js`'s `requireUser_`).
- *  - **mock mode** (no backend): serves and mutates an in-memory copy of the
- *    fixtures so the whole UI works offline. Mutations persist for the
- *    session; `fetchMe` reports a fake signed-in identity.
+ * Two ways it answers:
+ *  - from the backend, for someone signed in. Every call needs a session,
+ *    reads included: an application pipeline holds salary expectations, phone
+ *    numbers and letters. None of it is kept on the device.
+ *  - from the invented data in `mock.ts`, when no backend is configured or
+ *    nobody is signed in: a visitor gets a working app, and no request for
+ *    real data ever leaves the browser. Changes last until the page reloads.
  */
-import { config, hasBackend } from '@/config'
+import { OutdatedDataError, type Row } from '@lndrstrll/pomuku-data'
+import { auth, onVisitor, real } from '@/backend'
+import i18n from '@/i18n'
+import { toApplication, toInterview } from '../../../server/src/shapes'
 import { generateId } from './ids'
 import { applicationMarkdownPath, buildApplicationMarkdown, normalizeMdPath } from '@/lib/applicationMarkdown'
 import {
@@ -47,67 +48,65 @@ import {
 import { defaultAppSettings, todayDateString } from '@/lib/activity'
 import { guidedStatePath, parseGuidedState, type GuidedState } from '@/lib/guidedFlow'
 
-/** Shape of every backend JSON response. */
-type ApiEnvelope<T> = ({ ok: true } & T) | { ok: false; error: string }
-
-/** Raised when the backend returns `{ ok: false }` or the request fails. */
-export class ApiError extends Error {}
-
-/** Supplies the current signed-in ID token; wired up by AuthProvider. */
-let getIdToken: () => string | null = () => null
-
-/** Registers the provider used to obtain the ID token for reads and writes. */
-export function setIdTokenProvider(provider: () => string | null): void {
-  getIdToken = provider
-}
-
 // ---------------------------------------------------------------------------
-// Demo mode
+// The backend
 // ---------------------------------------------------------------------------
 
-let demoMode = false
-
-/**
- * Turns the sample-data demo on or off. On means every read *and* write is
- * answered from the in-memory fixtures instead of the network, even though a
- * real backend is configured — so a signed-out visitor gets a working app
- * without any request for real data ever leaving the browser. That matters
- * more here than in a public catalogue: these rows carry salary expectations,
- * phone numbers and contact details, which is why reads are gated at all.
- *
- * Entering resets the fixtures, so each visit starts from the same clean
- * sample rather than inheriting the last visitor's edits.
- */
-export function setDemoMode(on: boolean): void {
-  if (demoMode === on) return
-  demoMode = on
-  if (on) __resetMockStore()
+/** What the pages show when something couldn't be read or saved. */
+export class ApiError extends Error {
+  /** No name, so that a page printing the error shows the message alone. */
+  override name = ''
 }
 
-/** True when this call must be answered from the fixtures rather than the network. */
-function servingMock(): boolean {
-  return !hasBackend || demoMode
+/** A save refused because the row changed elsewhere since it was read; `latest` is how it stands now. */
+export class OutdatedError extends ApiError {
+  readonly latest: Application | Interview | null
+  constructor(latest: Application | Interview | null) {
+    super(i18n.t('data.outdated'))
+    this.latest = latest
+  }
 }
 
-/** The caller's identity + allowlist status, as reported by the backend. */
-export interface Me {
-  authorized: boolean
-  email: string
-  owner: string
-  reason: string
+/** The backend, or null when the fixtures answer. Asked on every call, so signing in or out needs no wiring here. */
+const backend = () => (real && auth.getState().status !== 'anonymous' ? real : null)
+
+/** A visitor always starts from the clean sample, never from what someone changed before them. */
+onVisitor(() => __resetMockStore())
+
+type ApplicationRow = Parameters<typeof toApplication>[0] & Row
+type InterviewRow = Parameters<typeof toInterview>[0] & Row
+type Tables = 'applications' | 'interviews'
+
+const applicationsTable = real?.table<ApplicationRow>('applications', { scope: 'account' })
+const interviewsTable = real?.table<InterviewRow>('interviews', { scope: 'account' })
+
+/** The version of each row the pages are showing: sent with a save, so that it never overwrites one it hasn't seen. */
+const revs = new Map<string, number>()
+/** The last save of each row. The next one waits for it, and so carries the version it left. */
+const saving = new Map<string, Promise<unknown>>()
+
+const shownApplication = (row: ApplicationRow) => (revs.set(row.id, row.rev), toApplication(row) as Application)
+const shownInterview = (row: InterviewRow) => (revs.set(row.id, row.rev), toInterview(row) as Interview)
+
+/** Runs a call to the backend; what it refuses comes back as this module's own errors. */
+async function call<T>(table: Tables | null, work: () => Promise<T>): Promise<T> {
+  try {
+    return await work()
+  } catch (error) {
+    if (!(error instanceof OutdatedDataError)) throw new ApiError(error instanceof Error ? error.message : String(error), { cause: error })
+    const shown = table === 'applications' ? shownApplication : shownInterview
+    throw new OutdatedError(error.row ? shown(error.row as ApplicationRow & InterviewRow) : null)
+  }
 }
 
-/**
- * Reports the signed-in caller's authorization status. With no backend there
- * is no real sign-in, so this reports a fake authorized identity instead.
- *
- * That canned "authorized" is a trap in demo mode: calling this while the
- * demo is on would answer from the fixtures and admit anyone. `AuthProvider`
- * leaves the demo *before* asking who the caller is, for exactly that reason.
- */
-export async function fetchMe(): Promise<Me> {
-  if (servingMock()) return { authorized: true, email: 'dev@local', owner: 'leandro', reason: '' }
-  return post<Me>({ action: 'me' })
+/** Runs a save of one row once the save before it is done. */
+function inTurn<T>(id: string, save: () => Promise<T>): Promise<T> {
+  const turn = (saving.get(id) ?? Promise.resolve()).then(save, save)
+  const settled = turn.catch(() => undefined).then(() => {
+    if (saving.get(id) === settled) saving.delete(id)
+  })
+  saving.set(id, settled)
+  return turn
 }
 
 // ---------------------------------------------------------------------------
@@ -116,9 +115,8 @@ export async function fetchMe(): Promise<Me> {
 
 /** Fetches every application. */
 export async function getApplications(): Promise<Application[]> {
-  if (servingMock()) return clone(mock.applications)
-  const data = await get<{ applications: Application[] }>('applications')
-  return data.applications
+  if (!backend()) return clone(mock.applications)
+  return (await call('applications', () => applicationsTable!.list())).map(shownApplication)
 }
 
 /**
@@ -126,13 +124,14 @@ export async function getApplications(): Promise<Application[]> {
  * Also generates its markdown file and stamps `mdPath` — the only place a
  * file is written automatically. After creation the file is only ever
  * rewritten by an explicit "regenerate" (see `ApplicationDetailPage`), never
- * on a routine edit, since a hand-authored file (the 331 migrated
- * applications' cover letters and interview notes) has no other copy.
+ * on a routine edit, since a hand-written file (the letters and interview
+ * notes that came with older applications) has no other copy.
  */
 export async function addApplication(input: NewApplication): Promise<Application> {
-  const created = servingMock()
-    ? mockAddApplication(input)
-    : (await post<{ application: Application }>({ action: 'addApplication', application: input })).application
+  const server = backend()
+  const created = server
+    ? shownApplication((await call('applications', () => server.request<{ row: ApplicationRow }>('POST', '/tracker', input))).row)
+    : mockAddApplication(input)
   const path = applicationMarkdownPath(created.id)
   await writeApplicationMarkdown(path, buildApplicationMarkdown(created, []))
   return updateApplication(created.id, { mdPath: path })
@@ -140,15 +139,18 @@ export async function addApplication(input: NewApplication): Promise<Application
 
 /** Applies a partial patch to an existing application. */
 export async function updateApplication(id: string, patch: ApplicationPatch): Promise<Application> {
-  if (servingMock()) return mockPatchApplication(id, patch)
-  const data = await post<{ application: Application }>({ action: 'updateApplication', id, patch })
-  return data.application
+  const server = backend()
+  if (!server) return mockPatchApplication(id, patch)
+  return inTurn(id, async () => {
+    const { row } = await call('applications', () => server.request<{ row: ApplicationRow }>('PATCH', `/tracker/${encodeURIComponent(id)}`, { ...patch, rev: revs.get(id) }))
+    return shownApplication(row)
+  })
 }
 
 /** Deletes an application outright — the sheet row is the source of truth for existence. */
 export async function deleteApplication(id: string): Promise<void> {
-  if (servingMock()) return mockDeleteApplication(id)
-  await post<Record<string, never>>({ action: 'deleteApplication', id })
+  if (!backend()) return mockDeleteApplication(id)
+  await inTurn(id, () => call('applications', () => applicationsTable!.remove(id)))
 }
 
 // ---------------------------------------------------------------------------
@@ -157,45 +159,37 @@ export async function deleteApplication(id: string): Promise<void> {
 
 /** Fetches interviews, optionally scoped to one application. */
 export async function getInterviews(applicationId?: string): Promise<Interview[]> {
-  if (servingMock()) {
-    const all = clone(mock.interviews)
-    return applicationId ? all.filter((i) => i.applicationId === applicationId) : all
-  }
-  const data = applicationId
-    ? await get<{ interviews: Interview[] }>('interviews', { applicationId })
-    : await get<{ interviews: Interview[] }>('interviews')
-  return data.interviews
+  const all = backend() ? (await call('interviews', () => interviewsTable!.list())).map(shownInterview) : clone(mock.interviews)
+  return applicationId ? all.filter((i) => i.applicationId === applicationId) : all
 }
 
 /** Creates an interview under an application. */
 export async function addInterview(input: NewInterview): Promise<Interview> {
-  if (servingMock()) return mockAddInterview(input)
-  const data = await post<{ interview: Interview }>({ action: 'addInterview', interview: input })
-  return data.interview
+  if (!backend()) return mockAddInterview(input)
+  return shownInterview(await call('interviews', () => interviewsTable!.create(input)))
 }
 
 /** Applies a partial patch to an existing interview. */
 export async function updateInterview(id: string, patch: InterviewPatch): Promise<Interview> {
-  if (servingMock()) return mockPatchInterview(id, patch)
-  const data = await post<{ interview: Interview }>({ action: 'updateInterview', id, patch })
-  return data.interview
+  if (!backend()) return mockPatchInterview(id, patch)
+  return inTurn(id, async () => shownInterview(await call('interviews', () => interviewsTable!.update(id, patch, revs.get(id)))))
 }
 
 /** Deletes an interview outright. */
 export async function deleteInterview(id: string): Promise<void> {
-  if (servingMock()) return mockDeleteInterview(id)
-  await post<Record<string, never>>({ action: 'deleteInterview', id })
+  if (!backend()) return mockDeleteInterview(id)
+  await inTurn(id, () => call('interviews', () => interviewsTable!.remove(id)))
 }
 
 // ---------------------------------------------------------------------------
-// Activity (changelog) — see apps-script/Code.js's logActivity_
+// Activity (changelog) — see server/src/activity.ts
 // ---------------------------------------------------------------------------
 
 /** Fetches the changelog, newest first — creation/status-change/deletion events for applications and interviews. */
 export async function getActivity(): Promise<ActivityEntry[]> {
-  if (servingMock()) return clone(mock.activity)
-  const data = await get<{ activity: ActivityEntry[] }>('activity')
-  return data.activity
+  const server = backend()
+  if (!server) return clone(mock.activity)
+  return (await call(null, () => server.read<{ activity: ActivityEntry[] }>('activity', '/activity', 'account'))).activity
 }
 
 // ---------------------------------------------------------------------------
@@ -229,11 +223,12 @@ export async function writeCoverLetterBody(path: string, content: string): Promi
 
 /** Overwrites a cover letter's generated PDF in full. */
 export async function writeCoverLetterPdf(path: string, bytes: Uint8Array): Promise<void> {
-  if (servingMock()) {
+  const server = backend()
+  if (!server) {
     mock.files[path] = `<pdf, ${bytes.length} bytes>`
     return
   }
-  await post<Record<string, never>>({ action: 'writeFile', path, content: bytesToBase64(bytes) })
+  await call(null, () => server.request('POST', '/files/write', { path, content: bytesToBase64(bytes) }))
 }
 
 /**
@@ -242,13 +237,13 @@ export async function writeCoverLetterPdf(path: string, bytes: Uint8Array): Prom
  * not an error — the file host ignores a delete of something already gone.
  */
 export async function deleteCoverLetterFiles(bodyPath: string, pdfPath: string): Promise<void> {
-  if (servingMock()) {
+  const server = backend()
+  if (!server) {
     delete mock.files[bodyPath]
     delete mock.files[pdfPath]
     return
   }
-  await post<Record<string, never>>({ action: 'deleteFile', path: bodyPath })
-  await post<Record<string, never>>({ action: 'deleteFile', path: pdfPath })
+  for (const path of [bodyPath, pdfPath]) await call(null, () => server.request('POST', '/files/delete', { path }))
 }
 
 /** Fetches a language's cover-letter template; `''` if it's never been customized (callers fall back to `defaultCoverLetterTemplate`). */
@@ -339,23 +334,23 @@ export async function saveCv(lang: CvLanguage, content: string): Promise<void> {
 
 /** Reads a text file from private storage; `''` if it doesn't exist yet (first-ever save). */
 async function readMemoryFile(path: string): Promise<string> {
-  if (servingMock()) return mock.files[path] ?? ''
-  try {
-    const data = await post<{ content: string }>({ action: 'readFile', path })
-    return base64ToUtf8(data.content)
-  } catch (err) {
-    if (err instanceof ApiError && /not found/i.test(err.message)) return ''
-    throw err
+  const server = backend()
+  if (!server) return mock.files[path] ?? ''
+  const missing = (error: unknown) => {
+    if ((error as { status?: number }).status === 404) return { content: '' }
+    throw error
   }
+  return base64ToUtf8((await call(null, () => server.request<{ content: string }>('POST', '/files/read', { path }).catch(missing))).content)
 }
 
 /** Writes a text file to private storage, creating parent folders as needed. */
 async function writeMemoryFile(path: string, content: string): Promise<void> {
-  if (servingMock()) {
+  const server = backend()
+  if (!server) {
     mock.files[path] = content
     return
   }
-  await post<Record<string, never>>({ action: 'writeFile', path, content: utf8ToBase64(content) })
+  await call(null, () => server.request('POST', '/files/write', { path, content: utf8ToBase64(content) }))
 }
 
 /** Base64-encodes arbitrary bytes — shared by text writes (utf8ToBase64) and binary writes (writeCoverLetterPdf). */
@@ -381,14 +376,14 @@ function base64ToUtf8(b64: string): string {
 
 /**
  * Answers every question in `request`, in order — one backend call
- * regardless of question count (see apps-script/generate.js). Requires a
+ * regardless of question count (see server/src/drafting.ts). Requires a
  * provider key server-side; throws a clear `ApiError` naming the free
  * options otherwise, rather than silently returning nothing.
  */
 export async function generateAnswers(request: GenerateRequest): Promise<string[]> {
-  if (servingMock()) return mockGenerateAnswers(request)
-  const data = await post<{ answers: string[] }>({ action: 'generate', ...request })
-  return data.answers
+  const server = backend()
+  if (!server) return mockGenerateAnswers(request)
+  return (await call(null, () => server.request<{ answers: string[] }>('POST', '/drafting/answers', request))).answers
 }
 
 /**
@@ -398,9 +393,9 @@ export async function generateAnswers(request: GenerateRequest): Promise<string[
  * assistant the user already has.
  */
 export async function buildPrompt(request: GenerateRequest): Promise<GeneratedPrompt> {
-  if (servingMock()) return mockBuildPrompt(request)
-  const data = await post<{ prompt: GeneratedPrompt }>({ action: 'buildPrompt', ...request })
-  return data.prompt
+  const server = backend()
+  if (!server) return mockBuildPrompt(request)
+  return (await call(null, () => server.request<{ prompt: GeneratedPrompt }>('POST', '/drafting/prompt', request))).prompt
 }
 
 /**
@@ -456,9 +451,9 @@ async function mockGenerateAnswers(request: GenerateRequest): Promise<string[]> 
  * key server-side, same as `generateAnswers`.
  */
 export async function completePrompt(request: CompleteRequest): Promise<string> {
-  if (servingMock()) return mockComplete(request)
-  const data = await post<{ text: string }>({ action: 'complete', ...request })
-  return data.text
+  const server = backend()
+  if (!server) return mockComplete(request)
+  return (await call(null, () => server.request<{ text: string }>('POST', '/drafting/complete', request))).text
 }
 
 /**
@@ -494,17 +489,17 @@ async function mockComplete(request: CompleteRequest): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------
-// Job postings — see apps-script/jobFetch.js
+// Job postings — see server/src/postings.ts
 // ---------------------------------------------------------------------------
 
-/** Fetches each job posting URL through the backend's adapters; a URL that can't be read comes back `found: false` with a reason. */
+/** Fetches each job posting URL through the backend's readers; a URL that can't be read comes back `found: false` with a reason. */
 export async function fetchJobPostings(urls: string[]): Promise<JobPosting[]> {
-  if (servingMock()) {
+  const server = backend()
+  if (!server) {
     await new Promise((resolve) => setTimeout(resolve, 400))
     return urls.map(mockJobPosting)
   }
-  const data = await post<{ postings: JobPosting[] }>({ action: 'fetchJobPostings', urls })
-  return data.postings
+  return (await call(null, () => server.request<{ postings: JobPosting[] }>('POST', '/postings', { urls }))).postings
 }
 
 // ---------------------------------------------------------------------------
@@ -519,60 +514,6 @@ export async function getGuidedState(applicationId: string): Promise<GuidedState
 /** Overwrites an application's guided-flow progress. */
 export async function saveGuidedState(state: GuidedState): Promise<void> {
   await writeMemoryFile(guidedStatePath(state.applicationId), JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2))
-}
-
-// ---------------------------------------------------------------------------
-// HTTP transport (backend mode)
-// ---------------------------------------------------------------------------
-
-/**
- * Generous on purpose. Apps Script serialises a user's executions, so several
- * reads queue rather than overlap, and /generate needs every store before it
- * can start; a blocking model call on top of that runs 20 to 40 seconds by
- * itself. 45s left both close enough to the edge that an imported question
- * bank of a few hundred KB tipped them over.
- */
-const FETCH_TIMEOUT_MS = 120_000
-
-async function get<T>(action: string, params?: Record<string, string>): Promise<T> {
-  // Reads are gated the same as writes (see apps-script/Code.js) — GET has no
-  // body, so the token rides along as a query param instead.
-  const token = getIdToken()
-  const query = new URLSearchParams({ action, ...params })
-  if (token) query.set('idToken', token)
-  try {
-    const res = await fetch(`${config.apiUrl}?${query.toString()}`, {
-      method: 'GET',
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    })
-    return unwrap<T>(await res.json())
-  } catch (err) {
-    if (err instanceof ApiError) throw err
-    throw new ApiError(`Network error contacting the backend: ${String(err)}`)
-  }
-}
-
-async function post<T>(body: Record<string, unknown>): Promise<T> {
-  const token = getIdToken()
-  const payload = token ? { ...body, idToken: token } : body
-  try {
-    // text/plain avoids a CORS preflight, which Apps Script web apps can't answer.
-    const res = await fetch(config.apiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    })
-    return unwrap<T>(await res.json())
-  } catch (err) {
-    if (err instanceof ApiError) throw err
-    throw new ApiError(`Network error contacting the backend: ${String(err)}`)
-  }
-}
-
-function unwrap<T>(envelope: ApiEnvelope<T>): T {
-  if (!envelope.ok) throw new ApiError(envelope.error)
-  return envelope
 }
 
 // ---------------------------------------------------------------------------
@@ -615,7 +556,7 @@ function interviewActivityLabel(interview: Pick<Interview, 'round' | 'contactNam
   return interview.contactName ? `${round} with ${interview.contactName}` : round
 }
 
-/** Mirrors logActivity_ in apps-script/Code.js — mock mode logs the same events production does. */
+/** The sample data keeps the same changelog the backend's history gives (see server/src/activity.ts). */
 function mockLogActivity(
   entityType: ActivityEntry['entityType'],
   entityId: string,
@@ -647,9 +588,9 @@ function mockAddApplication(input: NewApplication): Application {
 }
 
 /**
- * Same auto-stamp `updateApplication_` does server-side (apps-script/Code.js):
- * a patch that moves status into a terminal one gets today's date for free
- * unless the app already has one or the patch sets it itself.
+ * Stamps the day an application ends, as the backend does: a patch that moves
+ * it to a terminal status gets today's date, unless it already has one or the
+ * patch sets it itself.
  */
 function mockPatchApplication(id: string, patch: ApplicationPatch): Application {
   const app = mock.applications.find((a) => a.id === id)

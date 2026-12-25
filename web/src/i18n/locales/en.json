@@ -13,13 +13,6 @@
     "repo": "source on github",
     "back": "back to applications"
   },
-  "auth": {
-    "signIn": "sign in",
-    "notConfigured": "sign-in not configured (VITE_GOOGLE_CLIENT_ID unset)",
-    "authorized": "signed in as {{owner}}",
-    "notAuthorized": "signed in, not on the allowlist",
-    "signOut": "sign out"
-  },
   "status": {
     "Draft": "Draft",
     "Applied": "Applied",
@@ -72,6 +65,7 @@
       "cancel": "cancel"
     },
     "coverLetter": {
+      "emptyDraft": "nothing to write from yet: add your profile, evidence or cv in settings, or write it by hand.",
       "title": "cover letter",
       "loading": "loading…",
       "empty": "no cover letter written yet for this language.",

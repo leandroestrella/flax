@@ -14,7 +14,7 @@
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { addApplication, deleteApplication, getApplications, getAppSettings, getInterviews, updateApplication } from './client'
+import { addApplication, deleteApplication, getApplications, getAppSettings, getInterviews, OutdatedError, updateApplication } from './client'
 import {
   APPLICATION_STATUSES,
   type Application,
@@ -85,8 +85,8 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
     setSettings(await getAppSettings())
   }, [])
 
-  // `locked` is the shell's own gate: reads carry an ID token, so asking for
-  // the list before sign-in resolves would only ever get a 401. In the demo
+  // `locked` is the shell's own gate: every read needs a session, so asking for
+  // the list before sign-in resolves would only ever be refused. In the demo
   // it is false and the same call is answered from the fixtures instead.
   //
   // `demo` is also a dependency, not just `locked`: going straight from the
@@ -116,9 +116,17 @@ export function ApplicationsProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const update = useCallback(async (id: string, patch: ApplicationPatch) => {
-    const app = await updateApplication(id, patch)
-    setApplications((prev) => prev.map((a) => (a.id === id ? app : a)))
-    return app
+    const show = (app: Application) => setApplications((prev) => prev.map((a) => (a.id === id ? app : a)))
+    try {
+      const app = await updateApplication(id, patch)
+      show(app)
+      return app
+    } catch (error) {
+      // Refused because it changed elsewhere, in the sheet say: show it as it
+      // stands now, so the change can be looked at again and repeated.
+      if (error instanceof OutdatedError && error.latest) show(error.latest as Application)
+      throw error
+    }
   }, [])
 
   const remove = useCallback(async (id: string) => {

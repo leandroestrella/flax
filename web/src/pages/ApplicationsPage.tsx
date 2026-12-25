@@ -1,5 +1,5 @@
 /**
- * List view — the home view (no kanban board), per plan.md §5.
+ * List view — the home view (no kanban board).
  * Rows are grouped by status with collapsible sections; every group starts
  * collapsed. A persistent filter bar covers text search and status. Clicking
  * a row opens the application's own page; editing stays in the dialog.
@@ -8,7 +8,6 @@
  * here, so coming back from a detail page finds the list as it was left.
  */
 import { useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AlarmClockIcon, BellIcon, ChevronDownIcon, GhostIcon, PlusIcon, SearchIcon, SparklesIcon, XIcon } from 'lucide-react'
@@ -16,21 +15,22 @@ import { useApplications } from '@/api/ApplicationsProvider'
 import { ApplicationRow } from '@/components/ApplicationRow'
 import { ApplicationFormDialog } from '@/components/ApplicationFormDialog'
 import { StatusBadge } from '@/components/StatusBadge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import {
+  Button,
+  cn,
+  HeaderAction,
+  Input,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+  SubHeader,
+} from '@lndrstrll/pomuku-ui'
 import { FieldHelp, StatusHelp } from '@/components/FieldHelp'
-import { useAdminSlotContainer, useSubHeaderContainer } from '@/components/subheader'
 import { APPLICATION_STATUSES, TERMINAL_STATUSES, type Application, type ApplicationStatus } from '@/api/types'
 import { STATUS_DISPLAY_ORDER } from '@/lib/status'
 import { isActionDue, isFollowUpDue, isGhostingSuggested } from '@/lib/activity'
-import { cn } from 'cn'
 
 export function ApplicationsPage() {
   const { t } = useTranslation()
@@ -51,8 +51,6 @@ export function ApplicationsPage() {
     collapsed,
     toggleGroup,
   } = useApplications()
-  const adminSlot = useAdminSlotContainer()
-  const subHeader = useSubHeaderContainer()
 
   const [editing, setEditing] = useState<Application | undefined>(undefined)
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -128,71 +126,67 @@ export function ApplicationsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3 p-3 sm:p-4">
-      {/* The primary write action lives beside sign-in (see useAdminSlotContainer). */}
-      {adminSlot &&
-        createPortal(
-          <div className="flex gap-2">
-            <Button onClick={openCreate} size="sm">
-              <PlusIcon />
-              {t('filter.add')}
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/applications/guided">
-                <SparklesIcon />
-                {t('filter.guided')}
-              </Link>
-            </Button>
-          </div>,
-          adminSlot,
-        )}
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-3">
+      {/* The primary write action lives beside sign-in. */}
+      <HeaderAction>
+        <div className="flex gap-2">
+          <Button onClick={openCreate} size="sm">
+            <PlusIcon />
+            {t('filter.add')}
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/applications/guided">
+              <SparklesIcon />
+              {t('filter.guided')}
+            </Link>
+          </Button>
+        </div>
+      </HeaderAction>
 
       {/* The rest of the toolbar lives in the sticky header slot so it anchors while scrolling. */}
-      {subHeader &&
-        createPortal(
-          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-2 px-4 pb-3 sm:px-6">
-            <div className="relative min-w-40 flex-1">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('filter.search')}
-                className={cn('pl-8', query && 'pr-8')}
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  aria-label={t('filter.clearSearch')}
-                  className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
-                >
-                  <XIcon className="size-3.5" />
-                </button>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
-                <SelectTrigger className="w-40">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
-                  {STATUS_DISPLAY_ORDER.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {t(`status.${s}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {/* What the eight statuses mean — attached to the filter, which is
-                  the one place every status name is listed together. */}
-              <FieldHelp label={t('field.status')}>
-                <StatusHelp />
-              </FieldHelp>
-            </div>
-          </div>,
-          subHeader,
-        )}
+      <SubHeader>
+        <div className="flex flex-wrap items-center gap-2 pb-3">
+          <div className="relative min-w-40 flex-1">
+            <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('filter.search')}
+              className={cn('pl-8', query && 'pr-8')}
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label={t('filter.clearSearch')}
+                className="absolute top-1/2 right-1 flex size-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
+              >
+                <XIcon className="size-3.5" />
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ApplicationStatus | 'all')}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t('filter.allStatuses')}</SelectItem>
+                {STATUS_DISPLAY_ORDER.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`status.${s}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {/* What the eight statuses mean — attached to the filter, which is
+                the one place every status name is listed together. */}
+            <FieldHelp label={t('field.status')}>
+              <StatusHelp />
+            </FieldHelp>
+          </div>
+        </div>
+      </SubHeader>
 
       {loading && <p className="p-4 text-sm text-muted-foreground">{t('list.loading')}</p>}
       {error && <p className="p-4 text-sm text-destructive">{error}</p>}

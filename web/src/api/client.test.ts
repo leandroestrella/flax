@@ -9,7 +9,6 @@ import {
   addInterview,
   deleteApplication,
   deleteInterview,
-  fetchMe,
   generateAnswers,
   getApplications,
   getCv,
@@ -24,7 +23,6 @@ import {
   saveProfile,
   saveQuestionBank,
   saveVoice,
-  setDemoMode,
   updateApplication,
   updateInterview,
   writeApplicationMarkdown,
@@ -57,13 +55,6 @@ const draftApplication = (over: Partial<NewApplication> = {}): NewApplication =>
   ...over,
 })
 
-describe('fetchMe', () => {
-  it('reports a fake authorized identity with no backend', async () => {
-    const me = await fetchMe()
-    expect(me).toEqual({ authorized: true, email: 'dev@local', owner: 'leandro', reason: '' })
-  })
-})
-
 describe('applications', () => {
   it('getApplications returns the fixtures', async () => {
     const apps = await getApplications()
@@ -86,7 +77,7 @@ describe('applications', () => {
   })
 
   it('reads and writes a legacy private/-prefixed mdPath at its real, unprefixed location', async () => {
-    // The 331 applications migrated from the old tracking doc stored `private/applications/<slug>.md`
+    // Applications brought over from an older tracker stored `private/applications/<slug>.md`
     // in their md_path — one level too deep for the file API, which is already rooted at private/.
     await writeApplicationMarkdown('applications/legacy-slug.md', '# Legacy Co')
     expect(await readApplicationMarkdown('private/applications/legacy-slug.md')).toBe('# Legacy Co')
@@ -217,31 +208,5 @@ describe('memory stores', () => {
     await saveCv('it', 'cv italiana')
     expect(await getCv('it')).toBe('cv italiana')
     expect(await getCv('es')).not.toBe('cv italiana')
-  })
-})
-
-describe('demo mode', () => {
-  afterEach(() => {
-    setDemoMode(false)
-    __resetMockStore()
-  })
-
-  it('starts each visit from a clean sample, so one visitor never sees the last one\'s edits', async () => {
-    const before = (await getApplications()).length
-    await addApplication(draftApplication({ company: 'Left Behind' }))
-    expect((await getApplications()).length).toBe(before + 1)
-
-    setDemoMode(true)
-
-    const after = await getApplications()
-    expect(after.length).toBe(before)
-    expect(after.some((app) => app.company === 'Left Behind')).toBe(false)
-  })
-
-  it('leaves the fixtures alone when the mode does not actually change', async () => {
-    setDemoMode(true)
-    await addApplication(draftApplication({ company: 'Kept' }))
-    setDemoMode(true)
-    expect((await getApplications()).some((app) => app.company === 'Kept')).toBe(true)
   })
 })

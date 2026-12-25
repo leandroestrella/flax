@@ -1,7 +1,7 @@
 /**
  * Visual mapping for application status: an icon (so meaning survives without
  * colour) plus a colour class, per Linear/Jira/Monday/Trello's pattern of a
- * status pill carrying shape and colour together — see plan.md §5.
+ * status pill carrying shape and colour together.
  */
 import {
   CircleDashedIcon,
@@ -33,7 +33,7 @@ const TERMINAL_ORDER: ApplicationStatus[] = ['Ghosted', 'Withdrawn', 'Rejected']
  *
  * Deliberately not `APPLICATION_STATUSES`' order: that one mirrors the sheet's
  * own flow order and the backend's "fall back to the first status" behaviour
- * (see apps-script/applications.js), so it stays the data model and this stays
+ * (see server/src/schema.ts), so it stays the data model and this stays
  * presentation.
  */
 export const STATUS_DISPLAY_ORDER: ApplicationStatus[] = [...ACTIVE_ORDER, ...TERMINAL_ORDER]

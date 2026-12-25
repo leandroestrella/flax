@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useApplications } from '@/api/ApplicationsProvider'
 import { computeStats } from '@/lib/stats'
 import type { ApplicationStatus } from '@/api/types'
-import { cn } from 'cn'
+import { cn } from '@lndrstrll/pomuku-ui'
 
 /** Solid fill for the bar chart — STATUS_META's classes are the soft badge tint, not a bar-strength color. */
 const BAR_FILL: Record<ApplicationStatus, string> = {
@@ -55,7 +55,7 @@ export function StatsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4">
       <h1 className="text-lg font-semibold">{t('stats.title')}</h1>
 
       {stats.total === 0 ? (

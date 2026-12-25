@@ -1,6 +1,6 @@
 /**
  * The changelog — creation, a status transition, or deletion, for an
- * application or an interview (see apps-script/Code.js's logActivity_).
+ * application or an interview (see server/src/activity.ts).
  * Deliberately not a full field-level audit trail: plain edits aren't
  * logged, only the handful of events actually worth reading as a feed.
  *
@@ -18,7 +18,7 @@ import { ArrowRightIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { getActivity } from '@/api/client'
 import { useApplications } from '@/api/ApplicationsProvider'
 import type { ActivityEntry } from '@/api/types'
-import { cn } from 'cn'
+import { cn } from '@lndrstrll/pomuku-ui'
 
 const ACTION_ICON: Record<ActivityEntry['action'], typeof PlusIcon> = {
   created: PlusIcon,
@@ -45,7 +45,7 @@ export function ActivityPage() {
   }, [])
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4">
       <h1 className="text-lg font-semibold">{t('activity.title')}</h1>
       <p className="text-sm text-muted-foreground">{t('activity.intro')}</p>
 

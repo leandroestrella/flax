@@ -52,9 +52,7 @@ import { isSafeHttpUrl } from '@/lib/url'
 import { CoverLetterSection, type CoverLetterHandle } from '@/components/CoverLetterSection'
 import { QuestionsStep, type QuestionsContext } from '@/components/guided/QuestionsStep'
 import { ReviewStep } from '@/components/guided/ReviewStep'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Button, Input, Label } from '@lndrstrll/pomuku-ui'
 
 function StepHeader({ step }: { step: GuidedStep }) {
   const { t } = useTranslation()
@@ -316,7 +314,7 @@ export function GuidedApplicationPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-3 sm:p-4">
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4">
       <h2 className="text-base font-semibold">{application ? `${t('guided.title')}: ${application.company} · ${application.role}` : t('guided.title')}</h2>
       {step === 1 && <p className="text-sm leading-relaxed text-muted-foreground">{t('guided.intro')}</p>}
       <StepHeader step={step} />

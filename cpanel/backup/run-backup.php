@@ -6,7 +6,7 @@
  * one addition for flax (see below). Everything georgie already learned the
  * hard way applies unchanged:
  *
- *   - Pulls the sheet FROM Google rather than having Apps Script push it: an
+ *   - Pulls the sheet FROM Google rather than having a script there push it: an
  *     inbound WAF on this hosting 403s every request originating from
  *     Google's servers, with no configurable exception.
  *   - Authenticates with a Google service account holding Viewer access to

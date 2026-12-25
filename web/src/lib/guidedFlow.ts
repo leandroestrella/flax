@@ -3,7 +3,7 @@
  * posting URL to a submitted (or saved-as-draft) application:
  *
  *  1. the posting URLs
- *  2. fetch the job description (backend adapters, see apps-script/jobFetch.js)
+ *  2. fetch the job description (by the backend, see server/src/postings.ts)
  *  3. review what was found → the application is saved as a Draft
  *  4. the application form's questions: found by the adapter, pasted as text,
  *     or read from screenshots — then answered (profile → question bank → AI)

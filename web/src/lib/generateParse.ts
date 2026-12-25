@@ -3,7 +3,7 @@
  * needs no API key at all: copy the prompt into whichever assistant you
  * already have, paste the reply here).
  *
- * Deliberately more forgiving than `apps-script/generate.js`'s
+ * Deliberately more forgiving than `server/src/drafting.ts`'s
  * `parseAnswers_`, which parses a reply the backend requested itself and can
  * therefore insist on the exact shape it asked for. A human pasting out of a
  * chat window brings along code fences, a stray "Here you go:", or — for a

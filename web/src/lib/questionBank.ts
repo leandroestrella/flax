@@ -2,7 +2,7 @@
  * Fuzzy matching for the question bank: collapses re-phrasings of the same
  * question — "What is your notice period?", "Qual è il tuo preavviso?" and
  * "When can you start?" — onto one canonical entry, so a recurring question
- * is answered by lookup instead of a fresh model call. See plan.md §4
+ * is answered by lookup instead of a fresh model call.
  * ("question bank"): plain token overlap, no embeddings, no network call,
  * milliseconds at this scale.
  */

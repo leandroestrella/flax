@@ -9,10 +9,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { InfoIcon } from 'lucide-react'
-import { Label } from '@/components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { cn, Label, Popover, PopoverContent, PopoverTrigger } from '@lndrstrll/pomuku-ui'
 import { APPLICATION_STATUSES } from '@/api/types'
-import { cn } from 'cn'
 
 export function FieldHelp({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation()

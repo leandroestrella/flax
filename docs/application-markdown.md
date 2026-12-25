@@ -38,6 +38,5 @@ that data exists to extend it with.
 
 The detail page fetches the file's content and copy/download it, same as
 any other private file on cPanel (see [memory-stores.md](memory-stores.md)
-for the read/write path through `apps-script/Code.js` and
-`cpanel/files.php` — nothing here is a new backend action, `writeFile_` /
-`readFile_` are already path-agnostic).
+for the read/write path through `server/src/files.ts` and
+`cpanel/files.php`, which take any path).

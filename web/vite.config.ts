@@ -10,6 +10,9 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
+    // pomuku's packages must use this app's copy of React and i18next: two
+    // copies of either break hooks and translations.
+    dedupe: ['react', 'react-dom', 'react-i18next', 'i18next'],
   },
   server: {
     fs: {

@@ -12,15 +12,22 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
-import { addInterview, deleteInterview, getInterviews, updateInterview } from '@/api/client'
+import { addInterview, deleteInterview, getInterviews, OutdatedError, updateInterview } from '@/api/client'
 import type { Application, ApplicationPatch, Interview, NewInterview } from '@/api/types'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { cn } from 'cn'
+import {
+  Button,
+  Checkbox,
+  cn,
+  Input,
+  Label,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from '@lndrstrll/pomuku-ui'
+import { keepEdits } from '@/lib/keepEdits'
 
 /** Stored verbatim (they are product names), so they are not translated. */
 const FORMATS = ['Phone', 'Google Meet', 'Teams', 'Webex', 'In person'] as const
@@ -183,6 +190,13 @@ export function InterviewSection({ application, onPatchApplication }: Props) {
       setEditingId(null)
       await load()
     } catch (err) {
+      // It changed elsewhere: show it as it stands now, under what was typed.
+      if (err instanceof OutdatedError && err.latest) {
+        const latest = err.latest as Interview
+        const opened = interviews.find((i) => i.id === latest.id)
+        if (opened) setForm((typed) => keepEdits(typed, toFormState(opened), toFormState(latest)))
+        setInterviews((prev) => prev.map((i) => (i.id === latest.id ? latest : i)).sort(byDate))
+      }
       setError(String(err))
     } finally {
       setSaving(false)

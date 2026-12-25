@@ -9,14 +9,10 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { generateId } from '@/api/ids'
 import { emptyLocalizedText, type EvidenceItem } from '@/api/types'
-import { Button } from '@/components/ui/button'
+import { Button, cn, Input, Label, Textarea } from '@lndrstrll/pomuku-ui'
 import { CsvInput, LinesInput } from '@/components/ListInput'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { JsonPort } from '@/components/settings/JsonPort'
 import { parseEvidence } from '@/lib/memoryImport'
-import { cn } from 'cn'
 
 interface Props {
   value: EvidenceItem[]

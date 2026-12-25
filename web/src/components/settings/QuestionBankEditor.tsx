@@ -11,14 +11,10 @@ import { ChevronDownIcon, PlusIcon, TrashIcon } from 'lucide-react'
 import { generateId } from '@/api/ids'
 import type { QuestionBankEntry } from '@/api/types'
 import { matchQuestion, slugifyKey, type QuestionMatch } from '@/lib/questionBank'
-import { Button } from '@/components/ui/button'
+import { Button, cn, Input, Label, Textarea } from '@lndrstrll/pomuku-ui'
 import { CsvInput, LinesInput } from '@/components/ListInput'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { JsonPort } from '@/components/settings/JsonPort'
 import { parseQuestionBank } from '@/lib/memoryImport'
-import { cn } from 'cn'
 
 interface Props {
   value: QuestionBankEntry[]

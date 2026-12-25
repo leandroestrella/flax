@@ -8,8 +8,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CheckIcon, ClipboardPasteIcon, CopyIcon, SparklesIcon } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+import { Button, Textarea } from '@lndrstrll/pomuku-ui'
 
 interface Props {
   /** The built-in button's label, e.g. "fill in the fields with ai". */

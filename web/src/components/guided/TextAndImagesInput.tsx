@@ -6,9 +6,7 @@ import { useRef, useState, type ClipboardEvent, type DragEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ImagePlusIcon, XIcon } from 'lucide-react'
 import { imageFilesFrom, readImageFile, type LocalImage } from '@/lib/images'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { cn } from 'cn'
+import { Button, cn, Textarea } from '@lndrstrll/pomuku-ui'
 
 const MAX_IMAGES = 8
 

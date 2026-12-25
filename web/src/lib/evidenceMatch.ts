@@ -1,7 +1,6 @@
 /**
  * Picks which evidence.json proof points to feed the generator for a given
- * job description — plan.md §4 ("similarity retrieval"): tag overlap against
- * the JD's own words, no embeddings. Reuses `questionBank.ts`'s tokenizer so
+ * job description — tag overlap against the JD's own words, no embeddings. Reuses `questionBank.ts`'s tokenizer so
  * "cloud" in a JD matches the `cloud` tag the same way a question re-phrasing
  * matches a bank entry.
  *
@@ -74,7 +73,7 @@ export function scoreEvidence(evidence: EvidenceItem[], jdText: string): { item:
  * The `limit` evidence items whose tags best match the JD, highest first. An
  * item with no matching tags is excluded — the generator is meant to see two
  * or three *relevant* proof points, not a random filler to hit a count (see
- * plan.md's "no evidence beats an inflated claim" ethos).
+ * the "no evidence beats an inflated claim" ethos).
  */
 export function pickEvidence(evidence: EvidenceItem[], jdText: string, limit = 3): EvidenceItem[] {
   return scoreEvidence(evidence, jdText)

@@ -85,7 +85,7 @@ export function isActionDue(nextActionDate: string, now: Date = new Date()): boo
   return daysBetween(new Date(nextActionDate), now) >= 0
 }
 
-/** Local `YYYY-MM-DD`, matching what an `<input type="date">` reads and writes — mirrors apps-script/applications.js's `todayDateString`. */
+/** Local `YYYY-MM-DD`, matching what an `<input type="date">` reads and writes. */
 export function todayDateString(now: Date = new Date()): string {
   const month = now.getMonth() + 1
   const day = now.getDate()

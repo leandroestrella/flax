@@ -121,7 +121,7 @@ Suggested layout under `private/`, kept flat enough to be obvious:
   — the same letter, assembled with its language's boilerplate and rendered
   to PDF (see `lib/coverLetter.ts`)
 - `memory/profile.json`, `memory/evidence.json`, `memory/voice.md` — the
-  memory stores from [`plan.md`](../plan.md)
+  memory stores (see [docs/memory-stores.md](../docs/memory-stores.md))
 - `cv/<variant>.pdf` — CV variants
 
 ## Known traps (already paid for once, in the sibling project `georgie`)

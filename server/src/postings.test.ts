@@ -1,4 +1,4 @@
-/** The posting reader, run against real answers captured from each source and trimmed (fixtures/). */
+/** The posting reader, run against invented postings in the shape each source answers with (fixtures/). */
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
